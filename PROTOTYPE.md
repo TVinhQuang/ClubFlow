@@ -1,70 +1,92 @@
-# ClubFlow — PA2 responsive prototype
+# ClubFlow - PA2 responsive prototype
 
 ## 1. Team
 
 | Member | Student ID | Responsibility |
 | --- | --- | --- |
-| Trần Vinh Quang (A) | 24127523 | Shared UI foundation, rules file and Screen 1 — Create Recruitment Campaign (`index.html`) |
-| Lê Tấn Thành (B) | 24127540 | Screen 2 — Application Review (`applications.html`) |
-| Nguyễn Thái Cường (C) | 24127336 | Screen 3 — Interview Scheduling (`schedule.html`); on 2026-11-09 also the role pages, public pages and cross-screen fixes (see `AI-LOG.md`) |
+| Trần Vinh Quang | 24127523 | Shared UI foundation, project rules and Screen 1: Create Recruitment Campaign |
+| Lê Tấn Thành | 24127540 | Screen 2: Application Review |
+| Nguyễn Thái Cường | 24127336 | Screen 3: Interview Scheduling; supplementary role/public pages and integration recorded in Git history |
 
 ## 2. How to open it
 
-- **Open `index.html`** straight from the folder. No network connection is needed: CSS, the Inter font files and the icons are all local, and no framework or CDN is loaded.
-- With **JavaScript turned off** (how PA2 is marked) every page shows its full content as static HTML, and every link opens the next page through relative `<a href>` links.
-- JavaScript adds interaction (saving drafts, filtering and sorting, editing the schedule, switching sample accounts). It is written as ES modules, which browsers do not run from `file://`. To try the interactive version, install Node.js 22 or newer and run `npm run dev` (no `npm install` needed), then open <http://127.0.0.1:4173/>. Data is kept in this browser's localStorage only.
-- `npm run generate` rebuilds the 12 HTML pages from `src/`; `npm test`, `npm run check` and `npm run build` are the automated checks.
+**Open index.html** from the extracted repository folder. **No network connection, dependency installation or build step is required.** HTML, CSS, icons, Inter fonts and images are local. With JavaScript disabled, all three scored screens show their full static sample content and relative page links work from the folder.
 
-## 3. Screens
+For interactive controls, install Node.js >=22, run npm run dev (npm.cmd run dev on Windows when needed), and open <http://127.0.0.1:4173/>. The interactive version uses ES modules and browser storage. It starts as the sample Executive; login.html switches sample roles. This enhancement does not replace the static PA2 pages.
 
-The main flow is the three pages below, in this order. Every page also has the shared header (logo → `discover.html`; nav → `discover.html`, `recruitment.html`, `events.html`; "Không gian CLB" → `index.html`) and the three-step bar (01 → `index.html`, 02 → `applications.html`, 03 → `schedule.html`).
+## 3. Screens and navigation
 
-| File | ClubFlow screen | What the user (club Executive) does there | Links on the page open |
+The scored sequence is **Create Recruitment Campaign -> Application Review -> Interview Scheduling**, corresponding to the three ClubFlow screens in section 5 of the updated final-project brief. index.html is the first page.
+
+| File | ClubFlow brief screen | User task | Page destinations |
 | --- | --- | --- | --- |
-| `index.html` | Create Recruitment Campaign | Edits campaign name, club, description, opening/closing date-time and instructions; adds, edits and removes departments/positions with quota, description and requirements; Save as Draft, Preview, Publish (validation with an error summary) | "Xem hồ sơ ứng tuyển" → `applications.html`; breadcrumb → `discover.html`, `index.html` |
-| `applications.html` | Application Review | Sees application statistics; searches, filters by status and position, sorts and pages the list; opens an application beside the list (statement, CV preview, internal note); Shortlist or Reject; exports CSV | "Tiếp tục đến lịch phỏng vấn" → `schedule.html`; breadcrumb → `discover.html`, `index.html` |
-| `schedule.html` | Interview Scheduling | Sets the interview date, time window, 15/20/30-minute duration, interviewers per position with availability, and rooms; generates a draft; reviews Proposed / Conflict / Unassigned rows with reasons; Edit / Resolve / Assign a slot; Save; export CSV; Approve & Confirm (blocked with listed reasons until intake closes, no reviews are pending, nothing is unassigned and no conflict remains) | "Về duyệt hồ sơ" → `applications.html`; after confirmation "Xem kết quả tuyển" → `results.html`; links in the conflict and unassigned notices jump to the table row |
+| index.html | Screen 1: Create Recruitment Campaign | Enter campaign/club description, opening and closing date-times, instructions; manage departments, positions, quotas, descriptions and requirements; save a draft, preview and publish after validation | Main-flow CTA -> applications.html; workflow steps -> index.html, applications.html, schedule.html; breadcrumbs -> discover.html, index.html |
+| applications.html | Screen 2: Application Review | See application statistics, applicants, positions, submission times and status; search/filter/sort/page/export; read CV/statement beside the list, add an internal note, shortlist or reject one application | Main-flow CTA -> schedule.html; workflow steps -> all three main-flow files; breadcrumbs -> discover.html, index.html |
+| schedule.html | Screen 3: Interview Scheduling | Set date/window/duration, qualified interviewers/availability and rooms; generate/edit/resolve/assign/save/export; inspect genuine conflicts and unassigned reasons; review confirmation blockers and confirm only when eligible | Back -> applications.html; workflow steps -> all three files; breadcrumbs -> discover.html, index.html; confirmed-state results link -> results.html; issue links -> rows within this page |
 
-Extra pages (not part of the scored main flow): `discover.html`, `recruitment.html`, `events.html` (public club page, open positions, recruitment timeline), `login.html` (sample accounts), `apply.html` and `my-applications.html` (applicant), `interviews.html` (interviewer), `results.html` (Executive results), `profile.html`.
+Shared static navigation on every page: logo -> discover.html; navigation -> discover.html, recruitment.html, events.html; workspace CTA -> index.html. The static workflow links remain usable without JavaScript. Account menus and notifications are interactive enhancements.
 
-One timeline is used on every page: applications open 08/11/2026 08:00 and close 20/11/2026 23:00, sample applications arrive 08–09/11, interviews are on 23/11/2026. Sample data includes a deliberately long name, "Công Tằng Tôn Nữ Phương Thảo Nguyên" (HS-009), shown on Screens 2 and 3.
+The following supporting pages earn no additional PA2 marks. Their links are included for completeness:
 
-## 4. Our design choices
+| File | Purpose | Feature-specific page destinations |
+| --- | --- | --- |
+| discover.html | Public club overview, positions, FAQ and journey | recruitment.html and its position anchors; role-specific CTA -> index.html, apply.html, interviews.html, events.html or login.html |
+| recruitment.html | Recruitment details and position cards | apply.html?position=<id>, login.html; internal position anchors |
+| events.html | Recruitment timeline | Role/phase CTA -> recruitment, application, review, scheduling, personal tracking or results page as applicable |
+| login.html | Select a provided sample account | Role landing destinations after selection; current-account link when signed in |
+| profile.html | Current sample role and its tasks | Role-appropriate management, application or interview pages; login.html |
+| apply.html | Fixed PDF/motivation/availability form | my-applications.html; login.html; position context from recruitment.html |
+| my-applications.html | Applicant's own screening, interview and result states | apply.html and recruitment.html; internal existing-application anchors |
+| interviews.html | Interviewer's assigned confirmed interviews and assessments | Account navigation; CV/assessment actions remain dialogs on this page |
+| results.html | Executive's assessment review and final decisions | schedule.html; result publication is an action on this page |
 
-- **One shell for the whole flow**: a horizontal header and a sticky three-step bar ("Chuẩn bị đợt tuyển → Tìm người đồng hành → Sắp xếp cuộc gặp") instead of separate layouts per screen, so the Executive always sees where they are in the flow.
-- **Screen 1** keeps the large form on the left with a live preview on the right; below 1100px the preview stacks, and on phones the full preview opens from the "Xem trước" button.
-- **Screen 2** shows the selected application in a side panel beside the list rather than an overlay drawer, so the list stays readable at every width (a "Fix these" problem in the brief); on phones the panel follows the list and has a back control.
-- **Screen 3** puts the configuration above the timetable at every width: beside it, the seven-column table became too narrow to read. On phones the table turns into one card per interview. Statistics are counted from the same rows as the table, so the totals line always adds up.
-- **Real confirmation rules**: "Approve & Confirm" is blocked until applications close (20/11/2026), so on the hand-in date it lists its blockers instead of confirming. We chose not to add a fake clock.
-- **Accounts and roles**: there is no real sign-in. `login.html` switches between sample accounts (Executive, Applicant, Interviewer) to show what each role sees.
-- Interviewers and applicants are different people in the sample data; no "verified" wording; the footer contains no template text.
+Sample applications belong to the same campaign. Intake is **8 November 2026, 08:00 -> 20 November 2026, 23:00**, sample submissions are dated 8-9 November, and interviews are on **23 November 2026**. Scheduling includes a genuine applicant/interviewer/room overlap and an unassigned case. A deliberately long name, **Công Tằng Tôn Nữ Phương Thảo Nguyên**, demonstrates wrapping in review and scheduling.
 
-## 5. Not wired yet
+## 4. Design choices and the PA1 exemption
 
-- **Sign-in, sign-out and accounts**: sample accounts only, no passwords or authentication; "Đăng xuất" only switches this browser to visitor mode.
-- **Notifications** (bell in the header) exist only inside this browser; no email is sent.
-- **CV files**: the application form checks a PDF's name, type and size but does not upload or store the file; "Xem CV" shows a sample preview.
-- **Server and shared data**: no backend; every change is stored in this browser's localStorage, so another browser starts from the sample data.
-- **With JavaScript off**: action buttons (Save, Publish, Preview, Shortlist/Reject, Generate draft, Approve & Confirm, CSV export, theme toggle, account menu) do nothing; all navigation still works through links.
-- Interviewer assessments and result publication (`interviews.html`, `results.html`) are built but can only be reached after a schedule is confirmed, which the real dates block until after 20/11/2026.
+The updated ClubFlow final-project brief states that the team's original PA1 proposal keeps its mark and nobody redoes PA1. The accompanying course notice confirms that the PA1 resubmission line does not apply. Accordingly this PA2 submission uses the new ClubFlow flow, excludes unrelated original-topic PA1 artifacts, and makes no claim to reproduce those screens. This section replaces the old rubric's PA1 comparison requirement.
 
-## 6. CSS
+We retain the team's horizontal header and sticky three-step workflow, blue/navy palette and Inter typography. Screen 1 places the campaign form beside a preview on a laptop; the preview stacks below 1100px and its duplicate sidebar hides on phones, where the complete student preview is accessible through Preview. Screen 2 keeps the detail panel beside the list on wider screens and below it on narrow screens, so it does not obscure the list. Screen 3 places configuration above the timetable and converts interviews to cards on phones. The list may scroll within its own table wrapper; the page itself fits the viewport.
 
-- **Plain CSS**, no framework, no `!important` (checked by `npm run check`). Files in `src/styles/`: `tokens.css` (colours, radius, elevation, motion; light and dark theme), `base.css`, `shell.css`, `common.css`, then one stylesheet per feature (`campaign`, `applications`, `schedule`, `results`, `interviews`, `applicant`, `account`, `public`).
-- **Colours**: brand blue `#006bff` and navy `#181c31` as tokens; body text and buttons meet 4.5:1 contrast.
-- **Type**: Inter (self-hosted woff2), body and form text 16px.
-- **Spacing scale**: 4, 8, 12, 16, 24, 32, 40, 48px. All CSS written for Screen 3, the role pages and the public pages uses only these values. The earlier shell, Screen 1 and Screen 2 CSS still contains some values outside the scale (for example 14px, 18px, 22px, 28px); normalising them is left for the team.
-- **Breakpoints**: 767px (phone → tablet), 1099px (stacked → two-column layouts) and 1439px; the header also adapts at 1023px (menu button) and 1279px. They are written as `max-width` media queries.
-- **Tap targets**: buttons and stand-alone links are at least 44px tall; tables scroll inside their own wrapper on small screens or become cards.
+The brief's **Fix these** list is addressed directly:
 
-## Evidence and status
+- One shared timeline replaces conflicting dates; interviews occur after intake closes.
+- Screen 2 has its own application-review title and status.
+- Its detail panel does not cover the list.
+- Screen 3 statistics and total are derived from the same rows.
+- The conflict is a real overlapping assignment, with affected people/room and reasons.
+- Applicants and interviewers are separate sample people.
+- There is no university-verification claim or verified badge.
+- The footer identifies the ClubFlow prototype without the old template's copyright or policy/support links.
 
-| Item | Where |
+The real date is retained. On the submission date, confirmation correctly lists blockers because intake has not closed. There is no fake clock in the product. Tests inject time to verify the later valid confirmation, assessment and publication paths.
+
+## 5. Not wired yet and prototype limits
+
+- Accounts are provided samples, without passwords, secure authentication, registration or a backend access boundary. Role guards demonstrate the intended interface; all sample data remains client-side.
+- Browser storage is local to this origin/profile. Another browser starts with sample data. Storage failures are reported honestly rather than claimed as durable success.
+- PDF checks validate name/type/size, but files are not uploaded or retained; CV views are sample previews.
+- Notifications remain inside this browser; no email or external message is sent.
+- With JavaScript disabled, action controls (Draft, Preview, Publish, Shortlist/Reject, note save, filters, generation/editing/confirmation, CSV, theme and account selection) are static. The three screens and relative navigation remain complete.
+- Confirmation is blocked until after 20 November 2026 and all review/scheduling conditions hold. Assessment requires a completed assigned interview; result publication requires assessments and final decisions. Later paths are behavior-tested with injected dates, not represented as live recruitment or email delivery.
+- Public events content represents the recruitment timeline, not an event-management service.
+
+## 6. CSS and responsive design
+
+**Plain CSS**, no framework/CDN and no !important. Shared color, spacing, radius, elevation and motion tokens drive feature styles. The light palette uses blue #006bff, navy #181c31, muted text #5f6279, white surfaces and #f5f7fb page ground; dark mode uses #f5f6ff text, #1c2136 cards and #141828 ground. The exact visual contract is written in AGENTS.md.
+
+Inter is self-hosted with Segoe UI/sans-serif fallback. Body and form controls start at 16px; captions and metadata use a smaller secondary hierarchy. Shared spacing follows a **4px rhythm: 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 56 and 72px**, exposed as --space-*; 2px is reserved for compact metadata/optical gaps. One-pixel clipping/alignment, borders, icon dimensions, font sizes and table column widths are separate from layout spacing.
+
+The layout fits phones first in use, while inherited styles implement adaptations with **max-width** queries: **767px** for phone cards/single columns, **1099px** for stacked main layouts, **1439px** for wide campaign sizing; header/navigation adjustments also use **1023px** and **1279px**, and review-panel width uses **1199px**. Content is fluid within **1440px**. Standalone buttons/links have targets at least 44px tall; links inside sentences are exempt. Focus remains visible; labels, semantic landmarks, heading hierarchy and reduced-motion preferences are preserved.
+
+## Evidence
+
+| Requirement | Evidence |
 | --- | --- |
-| Nine screenshots, JavaScript off, full page | `screenshots/index-*.png`, `screenshots/applications-*.png`, `screenshots/schedule-*.png` (method in `screenshots/README.md`) |
-| W3C Nu results for every page (file upload, 0 errors) | `checks/validator-<page>.txt`, raw JSON and hashes in `checks/w3c/` |
-| Automated checks, browser checks, keyboard and no-JS checks | `checks/README.md` |
-| Rules file | `AGENTS.md` |
-| Prompts given to the assistant / assistant log | `brief.md`, `AI-LOG.md` |
-
-Open items: Quang and Thành still need to review the 2026-11-09 changes to the shared files and to Screens 1 and 2; `SELF_ASSESSMENT_REPORT.md` and the submission zip are the team's to complete.
+| Nine full-page screenshots, JavaScript off | screenshots/index-{360,768,1280}.png, screenshots/applications-{360,768,1280}.png, screenshots/schedule-{360,768,1280}.png; method in screenshots/README.md |
+| Browser layout/semantics/link checks | checks/browser-audit.json, checks/FINAL_REVIEW.md |
+| Final HTML validation and earlier public file uploads | checks/validator-<page>.txt; final local Nu reports/hashes in checks/nu-local/summary.json; historical public W3C uploads in checks/w3c/summary.json (10 current hashes; applications/schedule changed and are covered by the final local run) |
+| Test/build evidence and limitations | checks/FINAL_REVIEW.md; named tests under tests/ |
+| Actual prompts, rules and assistant involvement | brief.md, AGENTS.md, AI-LOG.md |
+| Criterion-by-criterion marks | SELF_ASSESSMENT_REPORT.md |
+| Team history | Included .git; first rules commit 074f44f, campaign c428571, review 916b664, schedule 2d0ba82, responsive pass 3d8976d, merge 16a87f2 |

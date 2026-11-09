@@ -1,29 +1,29 @@
 /* Page-level utilities shared by several features (headings, empty/access states, fact lists, tables). */
-.eyebrow { margin: 0 0 8px; color: var(--link); font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+.eyebrow { margin: 0 0 var(--space-2); color: var(--link); font-size: 14px; font-weight: 600; letter-spacing: .02em; }
 .muted-text { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
-.page-section { margin-bottom: 40px; }
-.page-section > h2 { margin: 0 0 16px; font-size: 23px; font-weight: 600; line-height: 1.4; letter-spacing: -.015em; }
-.page-empty { padding: 48px 24px; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--surface); }
-.page-empty h2 { margin: 0 0 8px; font-size: 20px; color: var(--ink); }
-.page-empty .button { margin-top: 24px; }
-.info-panel { padding: 24px 32px; border-radius: var(--radius); background: var(--subtle); }
-.info-panel p { margin: 0 0 8px; line-height: 1.8; white-space: pre-line; }
-.dialog-subhead { margin: 24px 0 8px; font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.page-section { margin-bottom: var(--space-10); }
+.page-section > h2 { margin: 0 0 var(--space-4); font-size: 23px; font-weight: 600; line-height: 1.4; letter-spacing: -.015em; }
+.page-empty { padding: var(--space-12) var(--space-6); border: 1px dashed var(--line); border-radius: var(--radius); background: var(--surface); }
+.page-empty h2 { margin: 0 0 var(--space-2); font-size: 20px; color: var(--ink); }
+.page-empty .button { margin-top: var(--space-6); }
+.info-panel { padding: var(--space-6) var(--space-8); border-radius: var(--radius); background: var(--subtle); }
+.info-panel p { margin: 0 0 var(--space-2); line-height: 1.8; white-space: pre-line; }
+.dialog-subhead { margin: var(--space-6) 0 var(--space-2); font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 
 /* Access notice (wrong role) and success panels */
-.access-panel { max-width: 640px; margin: 40px auto; padding: 40px 32px; text-align: center; border: 1px solid var(--panel-stroke); border-radius: var(--radius); background: var(--surface); box-shadow: var(--panel-shadow); outline: none; }
-.access-panel h1 { margin: 16px 0 12px; font-size: 29px; line-height: 1.35; letter-spacing: -.02em; text-wrap: balance; }
+.access-panel { max-width: 640px; margin: var(--space-10) auto; padding: var(--space-10) var(--space-8); text-align: center; border: 1px solid var(--panel-stroke); border-radius: var(--radius); background: var(--surface); box-shadow: var(--panel-shadow); outline: none; }
+.access-panel h1 { margin: var(--space-4) 0 var(--space-3); font-size: 29px; line-height: 1.35; letter-spacing: -.02em; text-wrap: balance; }
 .access-panel p { margin: 0 auto; max-width: 52ch; color: var(--muted); line-height: 1.8; }
 .access-icon { display: inline-grid; place-items: center; flex-shrink: 0; width: 64px; height: 64px; border-radius: 50%; background: var(--mint); color: var(--link); }
 .access-icon .icon { width: 28px; height: 28px; }
 .success-panel .access-icon { background: var(--success-bg); color: var(--success); }
-.access-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+.access-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-8); }
 
 /* Definition lists of facts (campaign card, applicant interview, interviewer dialog) */
-.fact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.fact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
 .fact-grid div { min-width: 0; }
 .fact-grid dt { color: var(--muted); font-size: 13px; }
-.fact-grid dd { margin: 4px 0 0; font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.fact-grid dd { margin: var(--space-1) 0 0; font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
 /* Shared table and card polish */
 .data-table thead th { border-bottom: 0; }
@@ -35,12 +35,12 @@
 .stat-card { border: 1px solid var(--panel-stroke); }
 .stat-value { color: var(--ink); }
 .toast { border-radius: var(--radius); }
-.list-panel + .review-bottom-nav { margin-top: 24px; }
+.list-panel + .review-bottom-nav { margin-top: var(--space-6); }
 
 @media (max-width: 767px) {
-  .access-panel { padding: 32px 16px; margin: 24px 0; }
+  .access-panel { padding: var(--space-8) var(--space-4); margin: var(--space-6) 0; }
   .access-actions .button { flex: 1 1 100%; }
-  .info-panel { padding: 24px 16px; }
+  .info-panel { padding: var(--space-6) var(--space-4); }
   .fact-grid { grid-template-columns: minmax(0, 1fr); }
 }
 

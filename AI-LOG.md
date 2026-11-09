@@ -1,5 +1,37 @@
 # AI assistance log
 
+## 2026-11-09 - Accepted final snapshot and local commit
+
+Tool: OpenAI Codex, with an independent read-only release preflight.
+
+Asked for: Record Quang's acceptance and commit the completed final PA2 version.
+
+Kept: The reviewed implementation, member attribution, 99/100 assessment, screenshots and honestly scoped local/public validation evidence.
+
+Changed: Updated acceptance and local-release status, refreshed submission-file hashes, and prepared the final commit and archive with its Git history.
+
+Rejected: Inferring authorization for a GitHub push or public W3C upload from the local commit request; changing accepted application behavior during release.
+
+By hand: Quang reported checking all completed work and finding it satisfactory. This is user-reported acceptance, not an additional assistant-performed manual test.
+
+Verification: Release checks and exact archive verification are retained in checks/FINAL_REVIEW.md and the archive's companion verification JSON. Git history records the actual commit outcome.
+
+## 2026-11-09 - Final integrated PA2 review and submission preparation
+
+Tool: OpenAI Codex with collaborating review/implementation assistants; Node.js tests and temporary Playwright/Chrome/PDF reading tools outside the application repository.
+
+Asked for: Synchronize the completed team repository, review all implementation areas while preserving member work, write detailed standalone rules and finish the PA2 submission and evidence.
+
+Kept: All three members' feature architecture, custom CSS, blue/navy/Inter design, generated static pages, local services, original Git history and actual historical prompts. Fetched GitHub and fast-forwarded the clean local checkout from a12878d to 16a87f2; both member feature branches are already ancestors of main. No new push is inferred from this local finalization.
+
+Changed: Integration review reproduced and fixed confirmed-campaign session edits overriding the displayed published snapshot; falsely successful application saves and lost failed submissions; a stale schedule ribbon; label-based position filters; intake captured too early on the submission page; assessment eligibility at start rather than end; a false public timeline phase after confirmation; failed account writes; malformed notifications; and tab-only result-decision feedback. Behavioral regressions failed before fixes. Browser checks exposed avatar/count-badge contrast failures, including translucent badge backgrounds, and dark hover colors with insufficient white-text contrast; corrected token use and dark button states. Standardized margin/padding/gap through shared spacing tokens, retained layouts, and raised statement/CV/note text to 16px. Rewrote AGENTS, README and PROTOTYPE, completed self-assessment and requirement mapping, and recaptured the required screenshots.
+
+Rejected: Replacing members' implementations, migrating the stack, inventing manual authorship/owner approval, rewriting old prompts, including unrelated PA1 material, bypassing real confirmation dates, claiming server/email/CV-upload behavior or treating a structural check as W3C validation. The first contrast-audit pass read theme-transition frames and closed-details content; those false observations were discarded after waiting for settled styles and checking actual visibility. A public W3C rerun was initially blocked by automatic approval review; no upload workaround was used.
+
+By hand: Quang supplied the finalization request and clarified that PA1 resubmission no longer applies. This entry does not claim that team members manually authored assistant fixes or approved each changed file. Prior attribution is retained.
+
+Verification: Final commands, browser audit, screenshots, external-validation status and archive verification are recorded in checks/FINAL_REVIEW.md. Historical entries below describe their original dates and may have limitations superseded by this final evidence.
+
 This log records assistant involvement in the current ClubFlow handoff. It does not attribute assistant-generated code to a human team member. The team owns the submitted result and must be able to explain it. Earlier prompts, manual edits or checks are not reconstructed without evidence.
 
 ## 2026-11-09 — Fixes from a rubric self-check (Nguyễn Thái Cường)

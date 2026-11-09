@@ -85,8 +85,8 @@ test('applicants see their own applications without internal notes; interviews o
   assert.equal([...renderApply({campaign:initialCampaign,intake:'open',user:huy,mine:[],config:initialScheduleConfig}).matchAll(/<h1\b/g)].length,1);
 });
 
-test('interviewers only get their own interviews and assess after the start time, once',()=>{
-  const items=buildInterviewItems(nam,{rows:confirmedRows,config:initialScheduleConfig,confirmedAt:'x'},[],'2026-11-23T08:10');
+test('interviewers only get their own interviews and assess after the end time, once',()=>{
+  const items=buildInterviewItems(nam,{rows:confirmedRows,config:initialScheduleConfig,confirmedAt:'x'},[],'2026-11-23T08:20');
   assert.ok(items.every(i=>i.row.assignment.interviewerId==='iv-nam'));
   assert.equal(items.find(i=>i.row.candidate.id==='HS-002').canAssess,true);
   assert.equal(buildInterviewItems(nam,{rows:confirmedRows,config:initialScheduleConfig,confirmedAt:null},[]).length,0);

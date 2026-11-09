@@ -3,8 +3,8 @@ export const NOTIFICATIONS_KEY='clubflow.pa2.notifications.v1';
 
 export function createNotifications(storage,{now=()=>new Date().toISOString()}={}){
   let list=[];
-  try{const parsed=JSON.parse(storage?.getItem(NOTIFICATIONS_KEY)||'[]');if(Array.isArray(parsed))list=parsed.filter(n=>n&&typeof n.id==='string'&&typeof n.userId==='string'&&typeof n.message==='string');}catch{}
-  const write=()=>{try{storage?.setItem(NOTIFICATIONS_KEY,JSON.stringify(list));return true;}catch{return false;}};
+  try{const parsed=JSON.parse(storage?.getItem(NOTIFICATIONS_KEY)||'[]');if(Array.isArray(parsed))list=parsed.filter(n=>n&&typeof n.id==='string'&&typeof n.userId==='string'&&typeof n.message==='string'&&typeof n.createdAt==='string');}catch{}
+  const write=()=>{try{if(!storage)throw Error();storage.setItem(NOTIFICATIONS_KEY,JSON.stringify(list));return true;}catch{return false;}};
   return {
     list:userId=>list.filter(n=>n.userId===userId).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)),
     unread:userId=>list.filter(n=>n.userId===userId&&!n.read).length,

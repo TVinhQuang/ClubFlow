@@ -1,0 +1,2289 @@
+{
+  "checkedAt": "2026-11-09T11:34:24.628Z",
+  "browser": "Chrome",
+  "mode": "file://, JavaScript disabled",
+  "results": [
+    {
+      "page": "index",
+      "width": 360,
+      "viewport": 360,
+      "scrollWidth": 360,
+      "height": 3762,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "applications.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Thiết kế đợt tuyển của bạn",
+            "level": 1
+          },
+          {
+            "name": "Thông tin đợt tuyển",
+            "level": 2
+          },
+          {
+            "name": "Vị trí đang tìm đồng đội",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "applications",
+      "width": 360,
+      "viewport": 360,
+      "scrollWidth": 360,
+      "height": 4450,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "schedule.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Duyệt hồ sơ ứng tuyển",
+            "level": 1
+          },
+          {
+            "name": "Danh sách hồ sơ",
+            "level": 2
+          },
+          {
+            "name": "Nguyễn Minh Anh",
+            "level": 2
+          },
+          {
+            "name": "VỊ TRÍ ỨNG TUYỂN",
+            "level": 3
+          },
+          {
+            "name": "ĐÔI LỜI TỪ ỨNG VIÊN",
+            "level": 3
+          },
+          {
+            "name": "CV ĐÍNH KÈM",
+            "level": 3
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "schedule",
+      "width": 360,
+      "viewport": 360,
+      "scrollWidth": 360,
+      "height": 8099,
+      "overflow": [],
+      "tiny": [
+        {
+          "element": "a",
+          "text": "HS-002 · Trần Gia Huy",
+          "x": 93,
+          "y": 3929,
+          "w": 152,
+          "h": 17
+        },
+        {
+          "element": "a",
+          "text": "HS-005 · Phạm Quốc Bảo",
+          "x": 93,
+          "y": 4002,
+          "w": 172,
+          "h": 17
+        },
+        {
+          "element": "a",
+          "text": "HS-008 · Trần Gia Huy",
+          "x": 93,
+          "y": 4164,
+          "w": 152,
+          "h": 17
+        }
+      ],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "#schedule-row-HS-002",
+        "#schedule-row-HS-005",
+        "#schedule-row-HS-008",
+        "applications.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Xếp lịch phỏng vấn",
+            "level": 1
+          },
+          {
+            "name": "Cấu hình buổi phỏng vấn",
+            "level": 2
+          },
+          {
+            "name": "Người phỏng vấn",
+            "level": 3
+          },
+          {
+            "name": "Phòng phỏng vấn",
+            "level": 3
+          },
+          {
+            "name": "Bảng lịch phỏng vấn",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "results",
+      "width": 360,
+      "viewport": 360,
+      "scrollWidth": 360,
+      "height": 1040,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "schedule.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Kết quả tuyển",
+            "level": 1
+          },
+          {
+            "name": "Cần xác nhận lịch phỏng vấn trước",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "interviews",
+      "width": 360,
+      "viewport": 360,
+      "scrollWidth": 360,
+      "height": 944,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Lịch phỏng vấn của tôi",
+            "level": 1
+          },
+          {
+            "name": "Chưa có lịch chính thức",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "apply",
+      "width": 360,
+      "viewport": 360,
+      "scrollWidth": 360,
+      "height": 2805,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "my-applications.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Nộp đơn ứng tuyển",
+            "level": 1
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "my-applications",
+      "width": 360,
+      "viewport": 360,
+      "scrollWidth": 360,
+      "height": 1656,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "apply.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Hồ sơ ứng tuyển của tôi",
+            "level": 1
+          },
+          {
+            "name": "Thiết kế đồ họa",
+            "level": 2
+          },
+          {
+            "name": "Tổ chức sự kiện",
+            "level": 2
+          },
+          {
+            "name": "LỊCH PHỎNG VẤN",
+            "level": 3
+          },
+          {
+            "name": "KẾT QUẢ",
+            "level": 3
+          },
+          {
+            "name": "LỊCH PHỎNG VẤN",
+            "level": 3
+          },
+          {
+            "name": "KẾT QUẢ",
+            "level": 3
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "discover",
+      "width": 360,
+      "viewport": 360,
+      "scrollWidth": 360,
+      "height": 4343,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "index.html",
+        "recruitment.html",
+        "recruitment.html",
+        "recruitment.html#role-position-content",
+        "recruitment.html#role-position-design",
+        "recruitment.html#role-position-photo",
+        "recruitment.html#role-position-events",
+        "events.html",
+        "index.html",
+        "recruitment.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Cùng nhau kể những câu chuyện sinh viên đáng nhớ",
+            "level": 1
+          },
+          {
+            "name": "Tuyển thành viên mùa Thu 2026",
+            "level": 2
+          },
+          {
+            "name": "Vị trí đang tuyển",
+            "level": 2
+          },
+          {
+            "name": "Hành trình ứng tuyển",
+            "level": 2
+          },
+          {
+            "name": "Câu hỏi thường gặp",
+            "level": 2
+          },
+          {
+            "name": "Sẵn sàng đồng hành cùng câu lạc bộ?",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "recruitment",
+      "width": 360,
+      "viewport": 360,
+      "scrollWidth": 360,
+      "height": 2887,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "#role-position-content",
+        "#role-position-design",
+        "#role-position-photo",
+        "#role-position-events"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Tuyển thành viên mùa Thu 2026",
+            "level": 1
+          },
+          {
+            "name": "4 vị trí · 23 thành viên",
+            "level": 2
+          },
+          {
+            "name": "Hướng dẫn ứng tuyển",
+            "level": 2
+          },
+          {
+            "name": "Sáng tạo nội dung",
+            "level": 3
+          },
+          {
+            "name": "Mô tả công việc",
+            "level": 4
+          },
+          {
+            "name": "Yêu cầu",
+            "level": 4
+          },
+          {
+            "name": "Thiết kế đồ họa",
+            "level": 3
+          },
+          {
+            "name": "Mô tả công việc",
+            "level": 4
+          },
+          {
+            "name": "Yêu cầu",
+            "level": 4
+          },
+          {
+            "name": "Nhiếp ảnh",
+            "level": 3
+          },
+          {
+            "name": "Mô tả công việc",
+            "level": 4
+          },
+          {
+            "name": "Yêu cầu",
+            "level": 4
+          },
+          {
+            "name": "Tổ chức sự kiện",
+            "level": 3
+          },
+          {
+            "name": "Mô tả công việc",
+            "level": 4
+          },
+          {
+            "name": "Yêu cầu",
+            "level": 4
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "events",
+      "width": 360,
+      "viewport": 360,
+      "scrollWidth": 360,
+      "height": 1631,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Lịch trình đợt tuyển",
+            "level": 1
+          },
+          {
+            "name": "Mở nhận đơn",
+            "level": 2
+          },
+          {
+            "name": "Đóng nhận đơn",
+            "level": 2
+          },
+          {
+            "name": "Xác nhận lịch phỏng vấn",
+            "level": 2
+          },
+          {
+            "name": "Ngày phỏng vấn",
+            "level": 2
+          },
+          {
+            "name": "Công bố kết quả",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "profile",
+      "width": 360,
+      "viewport": 360,
+      "scrollWidth": 360,
+      "height": 1650,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "results.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Trần Vinh Quang",
+            "level": 1
+          },
+          {
+            "name": "Tổng quan",
+            "level": 2
+          },
+          {
+            "name": "Đi nhanh",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "login",
+      "width": 360,
+      "viewport": 360,
+      "scrollWidth": 360,
+      "height": 1764,
+      "overflow": [],
+      "tiny": [
+        {
+          "element": "a",
+          "text": "Về trang của tôi",
+          "x": 72,
+          "y": 1578,
+          "w": 120,
+          "h": 20
+        }
+      ],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "index.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Đăng nhập ClubFlow",
+            "level": 1
+          },
+          {
+            "name": "Ban điều hành",
+            "level": 2
+          },
+          {
+            "name": "Ứng viên",
+            "level": 2
+          },
+          {
+            "name": "Người phỏng vấn",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "index",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "height": 3915,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "applications.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Thiết kế đợt tuyển của bạn",
+            "level": 1
+          },
+          {
+            "name": "Thông tin đợt tuyển",
+            "level": 2
+          },
+          {
+            "name": "Vị trí đang tìm đồng đội",
+            "level": 2
+          },
+          {
+            "name": "Tuyển thành viên mùa Thu 2026",
+            "level": 3
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "applications",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "height": 3538,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "schedule.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Duyệt hồ sơ ứng tuyển",
+            "level": 1
+          },
+          {
+            "name": "Danh sách hồ sơ",
+            "level": 2
+          },
+          {
+            "name": "Nguyễn Minh Anh",
+            "level": 2
+          },
+          {
+            "name": "VỊ TRÍ ỨNG TUYỂN",
+            "level": 3
+          },
+          {
+            "name": "ĐÔI LỜI TỪ ỨNG VIÊN",
+            "level": 3
+          },
+          {
+            "name": "CV ĐÍNH KÈM",
+            "level": 3
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "schedule",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "height": 4339,
+      "overflow": [],
+      "tiny": [
+        {
+          "element": "a",
+          "text": "HS-002 · Trần Gia Huy",
+          "x": 109,
+          "y": 2412,
+          "w": 152,
+          "h": 17
+        },
+        {
+          "element": "a",
+          "text": "HS-005 · Phạm Quốc Bảo",
+          "x": 109,
+          "y": 2462,
+          "w": 172,
+          "h": 17
+        },
+        {
+          "element": "a",
+          "text": "HS-008 · Trần Gia Huy",
+          "x": 109,
+          "y": 2601,
+          "w": 152,
+          "h": 17
+        }
+      ],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "#schedule-row-HS-002",
+        "#schedule-row-HS-005",
+        "#schedule-row-HS-008",
+        "applications.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Xếp lịch phỏng vấn",
+            "level": 1
+          },
+          {
+            "name": "Cấu hình buổi phỏng vấn",
+            "level": 2
+          },
+          {
+            "name": "Người phỏng vấn",
+            "level": 3
+          },
+          {
+            "name": "Phòng phỏng vấn",
+            "level": 3
+          },
+          {
+            "name": "Bảng lịch phỏng vấn",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "results",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "height": 900,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "schedule.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Kết quả tuyển",
+            "level": 1
+          },
+          {
+            "name": "Cần xác nhận lịch phỏng vấn trước",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "interviews",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "height": 900,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Lịch phỏng vấn của tôi",
+            "level": 1
+          },
+          {
+            "name": "Chưa có lịch chính thức",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "apply",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "height": 2319,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "my-applications.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Nộp đơn ứng tuyển",
+            "level": 1
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "my-applications",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "height": 1122,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "apply.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Hồ sơ ứng tuyển của tôi",
+            "level": 1
+          },
+          {
+            "name": "Thiết kế đồ họa",
+            "level": 2
+          },
+          {
+            "name": "Tổ chức sự kiện",
+            "level": 2
+          },
+          {
+            "name": "LỊCH PHỎNG VẤN",
+            "level": 3
+          },
+          {
+            "name": "KẾT QUẢ",
+            "level": 3
+          },
+          {
+            "name": "LỊCH PHỎNG VẤN",
+            "level": 3
+          },
+          {
+            "name": "KẾT QUẢ",
+            "level": 3
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "discover",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "height": 2804,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "index.html",
+        "recruitment.html",
+        "recruitment.html",
+        "recruitment.html#role-position-content",
+        "recruitment.html#role-position-design",
+        "recruitment.html#role-position-photo",
+        "recruitment.html#role-position-events",
+        "events.html",
+        "index.html",
+        "recruitment.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Cùng nhau kể những câu chuyện sinh viên đáng nhớ",
+            "level": 1
+          },
+          {
+            "name": "Tuyển thành viên mùa Thu 2026",
+            "level": 2
+          },
+          {
+            "name": "Vị trí đang tuyển",
+            "level": 2
+          },
+          {
+            "name": "Hành trình ứng tuyển",
+            "level": 2
+          },
+          {
+            "name": "Câu hỏi thường gặp",
+            "level": 2
+          },
+          {
+            "name": "Sẵn sàng đồng hành cùng câu lạc bộ?",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "recruitment",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "height": 2102,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "#role-position-content",
+        "#role-position-design",
+        "#role-position-photo",
+        "#role-position-events"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Tuyển thành viên mùa Thu 2026",
+            "level": 1
+          },
+          {
+            "name": "4 vị trí · 23 thành viên",
+            "level": 2
+          },
+          {
+            "name": "Hướng dẫn ứng tuyển",
+            "level": 2
+          },
+          {
+            "name": "Sáng tạo nội dung",
+            "level": 3
+          },
+          {
+            "name": "Mô tả công việc",
+            "level": 4
+          },
+          {
+            "name": "Yêu cầu",
+            "level": 4
+          },
+          {
+            "name": "Thiết kế đồ họa",
+            "level": 3
+          },
+          {
+            "name": "Mô tả công việc",
+            "level": 4
+          },
+          {
+            "name": "Yêu cầu",
+            "level": 4
+          },
+          {
+            "name": "Nhiếp ảnh",
+            "level": 3
+          },
+          {
+            "name": "Mô tả công việc",
+            "level": 4
+          },
+          {
+            "name": "Yêu cầu",
+            "level": 4
+          },
+          {
+            "name": "Tổ chức sự kiện",
+            "level": 3
+          },
+          {
+            "name": "Mô tả công việc",
+            "level": 4
+          },
+          {
+            "name": "Yêu cầu",
+            "level": 4
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "events",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "height": 1263,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Lịch trình đợt tuyển",
+            "level": 1
+          },
+          {
+            "name": "Mở nhận đơn",
+            "level": 2
+          },
+          {
+            "name": "Đóng nhận đơn",
+            "level": 2
+          },
+          {
+            "name": "Xác nhận lịch phỏng vấn",
+            "level": 2
+          },
+          {
+            "name": "Ngày phỏng vấn",
+            "level": 2
+          },
+          {
+            "name": "Công bố kết quả",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "profile",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "height": 1073,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "results.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Trần Vinh Quang",
+            "level": 1
+          },
+          {
+            "name": "Tổng quan",
+            "level": 2
+          },
+          {
+            "name": "Đi nhanh",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "login",
+      "width": 768,
+      "viewport": 768,
+      "scrollWidth": 768,
+      "height": 1284,
+      "overflow": [],
+      "tiny": [
+        {
+          "element": "a",
+          "text": "Về trang của tôi",
+          "x": 392,
+          "y": 1090,
+          "w": 120,
+          "h": 20
+        }
+      ],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "index.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Đăng nhập ClubFlow",
+            "level": 1
+          },
+          {
+            "name": "Ban điều hành",
+            "level": 2
+          },
+          {
+            "name": "Ứng viên",
+            "level": 2
+          },
+          {
+            "name": "Người phỏng vấn",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "index",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "height": 2989,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "applications.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Thiết kế đợt tuyển của bạn",
+            "level": 1
+          },
+          {
+            "name": "Thông tin đợt tuyển",
+            "level": 2
+          },
+          {
+            "name": "Vị trí đang tìm đồng đội",
+            "level": 2
+          },
+          {
+            "name": "Tuyển thành viên mùa Thu 2026",
+            "level": 3
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "applications",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "height": 2323,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "schedule.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Duyệt hồ sơ ứng tuyển",
+            "level": 1
+          },
+          {
+            "name": "Danh sách hồ sơ",
+            "level": 2
+          },
+          {
+            "name": "Nguyễn Minh Anh",
+            "level": 2
+          },
+          {
+            "name": "VỊ TRÍ ỨNG TUYỂN",
+            "level": 3
+          },
+          {
+            "name": "ĐÔI LỜI TỪ ỨNG VIÊN",
+            "level": 3
+          },
+          {
+            "name": "CV ĐÍNH KÈM",
+            "level": 3
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "schedule",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "height": 3328,
+      "overflow": [],
+      "tiny": [
+        {
+          "element": "a",
+          "text": "HS-002 · Trần Gia Huy",
+          "x": 109,
+          "y": 1750,
+          "w": 152,
+          "h": 17
+        },
+        {
+          "element": "a",
+          "text": "HS-005 · Phạm Quốc Bảo",
+          "x": 109,
+          "y": 1777,
+          "w": 172,
+          "h": 17
+        },
+        {
+          "element": "a",
+          "text": "HS-008 · Trần Gia Huy",
+          "x": 109,
+          "y": 1893,
+          "w": 152,
+          "h": 17
+        }
+      ],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "#schedule-row-HS-002",
+        "#schedule-row-HS-005",
+        "#schedule-row-HS-008",
+        "applications.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Xếp lịch phỏng vấn",
+            "level": 1
+          },
+          {
+            "name": "Cấu hình buổi phỏng vấn",
+            "level": 2
+          },
+          {
+            "name": "Người phỏng vấn",
+            "level": 3
+          },
+          {
+            "name": "Phòng phỏng vấn",
+            "level": 3
+          },
+          {
+            "name": "Bảng lịch phỏng vấn",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "results",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "height": 900,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "schedule.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Kết quả tuyển",
+            "level": 1
+          },
+          {
+            "name": "Cần xác nhận lịch phỏng vấn trước",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "interviews",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "height": 900,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Lịch phỏng vấn của tôi",
+            "level": 1
+          },
+          {
+            "name": "Chưa có lịch chính thức",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "apply",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "height": 2239,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "my-applications.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Nộp đơn ứng tuyển",
+            "level": 1
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "my-applications",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "height": 995,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "apply.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Hồ sơ ứng tuyển của tôi",
+            "level": 1
+          },
+          {
+            "name": "Thiết kế đồ họa",
+            "level": 2
+          },
+          {
+            "name": "Tổ chức sự kiện",
+            "level": 2
+          },
+          {
+            "name": "LỊCH PHỎNG VẤN",
+            "level": 3
+          },
+          {
+            "name": "KẾT QUẢ",
+            "level": 3
+          },
+          {
+            "name": "LỊCH PHỎNG VẤN",
+            "level": 3
+          },
+          {
+            "name": "KẾT QUẢ",
+            "level": 3
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "discover",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "height": 1987,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "index.html",
+        "recruitment.html",
+        "recruitment.html",
+        "recruitment.html#role-position-content",
+        "recruitment.html#role-position-design",
+        "recruitment.html#role-position-photo",
+        "recruitment.html#role-position-events",
+        "events.html",
+        "index.html",
+        "recruitment.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Cùng nhau kể những câu chuyện sinh viên đáng nhớ",
+            "level": 1
+          },
+          {
+            "name": "Tuyển thành viên mùa Thu 2026",
+            "level": 2
+          },
+          {
+            "name": "Vị trí đang tuyển",
+            "level": 2
+          },
+          {
+            "name": "Hành trình ứng tuyển",
+            "level": 2
+          },
+          {
+            "name": "Câu hỏi thường gặp",
+            "level": 2
+          },
+          {
+            "name": "Sẵn sàng đồng hành cùng câu lạc bộ?",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "recruitment",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "height": 1594,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "#role-position-content",
+        "#role-position-design",
+        "#role-position-photo",
+        "#role-position-events"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Tuyển thành viên mùa Thu 2026",
+            "level": 1
+          },
+          {
+            "name": "4 vị trí · 23 thành viên",
+            "level": 2
+          },
+          {
+            "name": "Hướng dẫn ứng tuyển",
+            "level": 2
+          },
+          {
+            "name": "Sáng tạo nội dung",
+            "level": 3
+          },
+          {
+            "name": "Mô tả công việc",
+            "level": 4
+          },
+          {
+            "name": "Yêu cầu",
+            "level": 4
+          },
+          {
+            "name": "Thiết kế đồ họa",
+            "level": 3
+          },
+          {
+            "name": "Mô tả công việc",
+            "level": 4
+          },
+          {
+            "name": "Yêu cầu",
+            "level": 4
+          },
+          {
+            "name": "Nhiếp ảnh",
+            "level": 3
+          },
+          {
+            "name": "Mô tả công việc",
+            "level": 4
+          },
+          {
+            "name": "Yêu cầu",
+            "level": 4
+          },
+          {
+            "name": "Tổ chức sự kiện",
+            "level": 3
+          },
+          {
+            "name": "Mô tả công việc",
+            "level": 4
+          },
+          {
+            "name": "Yêu cầu",
+            "level": 4
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "events",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "height": 1252,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Lịch trình đợt tuyển",
+            "level": 1
+          },
+          {
+            "name": "Mở nhận đơn",
+            "level": 2
+          },
+          {
+            "name": "Đóng nhận đơn",
+            "level": 2
+          },
+          {
+            "name": "Xác nhận lịch phỏng vấn",
+            "level": 2
+          },
+          {
+            "name": "Ngày phỏng vấn",
+            "level": 2
+          },
+          {
+            "name": "Công bố kết quả",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "profile",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "height": 1061,
+      "overflow": [],
+      "tiny": [],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "results.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Trần Vinh Quang",
+            "level": 1
+          },
+          {
+            "name": "Tổng quan",
+            "level": 2
+          },
+          {
+            "name": "Đi nhanh",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    },
+    {
+      "page": "login",
+      "width": 1280,
+      "viewport": 1280,
+      "scrollWidth": 1280,
+      "height": 900,
+      "overflow": [],
+      "tiny": [
+        {
+          "element": "a",
+          "text": "Về trang của tôi",
+          "x": 396,
+          "y": 712,
+          "w": 120,
+          "h": 20
+        }
+      ],
+      "badHeadings": [],
+      "labels": [],
+      "h1": 1,
+      "landmarks": [],
+      "missingAlt": 0,
+      "links": [
+        "#main",
+        "discover.html",
+        "discover.html",
+        "recruitment.html",
+        "events.html",
+        "index.html",
+        "profile.html",
+        "index.html",
+        "results.html",
+        "login.html",
+        "discover.html",
+        "index.html",
+        "index.html",
+        "applications.html",
+        "schedule.html",
+        "index.html"
+      ],
+      "contrast": [],
+      "accessibility": {
+        "source": "Chrome accessibility tree",
+        "headings": [
+          {
+            "name": "Đăng nhập ClubFlow",
+            "level": 1
+          },
+          {
+            "name": "Ban điều hành",
+            "level": 2
+          },
+          {
+            "name": "Ứng viên",
+            "level": 2
+          },
+          {
+            "name": "Người phỏng vấn",
+            "level": 2
+          }
+        ],
+        "unnamedControls": []
+      }
+    }
+  ]
+}

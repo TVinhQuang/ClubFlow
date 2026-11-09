@@ -1,9 +1,15 @@
-W3C Nu Html Checker result — applications.html
-Checker: https://validator.w3.org/nu/ (file content uploaded as text/html; JSON output)
-Checked at: 2026-11-09T03:27:34.841Z (UTC)
-Submitted file SHA-256: 6eb6d5c8e22ecbeec03d70142508cc33463575a857046f22a8bae746660a183d
-Errors: 0    Warnings: 0
+Nu HTML validation - applications.html
+Final check: 2026-11-09T11:31:44.566Z
+Validator: Nu Html Checker 26.11.9 (524d973)
+Method: Local Java CLI, HTML bytes via standard input, no document upload or external URL fetch
+Errors: 0
+Warnings: 0
+HTML SHA-256: 704bed0c40b97dc6f98a4f9c9022988573ae51cd552ebbd8c6dcf86eed9cccf7
+Raw final report: checks/nu-local/applications.json
 
-Document checking completed. No errors or warnings to show.
-
-Raw checker response: checks/w3c/applications.json
+Earlier public W3C file-upload check: 2026-11-09T03:27:34.841Z
+Endpoint: https://validator.w3.org/nu/?out=json
+Earlier public errors/warnings: 0/0
+Earlier public report matches current HTML bytes: false
+Earlier public raw report: checks/w3c/applications.json
+The final local check validates current HTML; the retained earlier public result must not be represented as a new upload.

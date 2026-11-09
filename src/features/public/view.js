@@ -177,7 +177,8 @@ export function renderEvents(data){
   const currentIndex=items.findIndex(i=>i.state==='current');
   // A milestone is a moment; "now" is the phase leading up to it.
   const phases=[null,['Đang nhận hồ sơ','Ứng viên nộp hồ sơ, ban tuyển dụng duyệt CV song song.'],['Đang xếp lịch phỏng vấn','Ban điều hành xếp và xác nhận lịch cho các hồ sơ qua vòng CV.'],['Đang phỏng vấn','Các buổi phỏng vấn diễn ra theo lịch đã xác nhận.'],['Chờ công bố kết quả','Người phỏng vấn gửi đánh giá, ban điều hành ghi quyết định.']];
-  const phase=currentIndex>0?phases[currentIndex]:null;
+  const waitingForInterview=data.confirmedAt&&data.now<`${data.config.date}T${data.config.start}`;
+  const phase=waitingForInterview?['Chờ ngày phỏng vấn','Lịch đã xác nhận. Xem thời gian, phòng và người phỏng vấn trong tài khoản của bạn.']:currentIndex>0?phases[currentIndex]:null;
   const next=items.find(i=>i.state==='upcoming'||i.state==='current'&&i.at&&i.at>data.now);
   const days=next?.at?Math.ceil((stamp(next.at)-stamp(data.now))/DAY):null;
   return `<div class="page-heading"><div><h1>Lịch trình đợt tuyển</h1><p>Các mốc chính của ${data.campaign?esc(data.campaign.name):'đợt tuyển'}, cập nhật theo trạng thái hiện tại.</p></div></div>

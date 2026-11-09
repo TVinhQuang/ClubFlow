@@ -1,5 +1,7 @@
 # Verification
 
+**Current final evidence:** [FINAL_REVIEW.md](FINAL_REVIEW.md). Sections below are retained historical development records; their old blank-screen/unfinished-browser notes do not describe the completed submission.
+
 Rubric evidence: W3C results per page are `checks/validator-<page>.txt`; screenshots are in `screenshots/` (JavaScript off).
 
 ## 2026-11-09 — full prototype on `feature/c` (Nguyễn Thái Cường + Claude Code)

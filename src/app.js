@@ -109,7 +109,7 @@ document.addEventListener('click',event=>{
   else if(action==='notifications'){const open=notifyPanel.hidden;closeMenus();notifyPanel.hidden=!open;notifyButton.setAttribute('aria-expanded',String(open));}
   else if(action==='notifications-read'){notifications.markAllRead(user.id);renderNotifications();notifyPanel.hidden=false;notifyButton.focus();}
   else if(action==='theme'){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');}
-  else if(action==='sign-out'){session.signOut();window.location.href='discover.html';}
+  else if(action==='sign-out'){if(session.signOut())window.location.href='discover.html';else ui.toast(session.getMeta().warning);}
   if(!event.target.closest('.account-wrap')&&action!=='account'){account.hidden=true;accountButton.setAttribute('aria-expanded','false');}
   if(!event.target.closest('.notify-wrap')&&action!=='notifications'){notifyPanel.hidden=true;notifyButton.setAttribute('aria-expanded','false');}
   if(!event.target.closest('#site-navigation')&&action!=='menu'){menu.classList.remove('is-open');menuButton.setAttribute('aria-expanded','false');}

@@ -1,16 +1,13 @@
 # Screenshot evidence
 
-Full-page screenshots of the three main-flow pages at 360px, 768px and 1280px, **with JavaScript turned off** (as PA2 static pages are marked), captured on 2026-11-09 by Nguyễn Thái Cường with Claude Code.
+The final nine full-page screenshots show the three PA2 main-flow pages at 360px, 768px and 1280px **with JavaScript disabled**, recaptured by OpenAI Codex during the 9 November 2026 final integration review. Earlier captures remain only in Git history.
 
 | Page | 360px | 768px | 1280px |
 | --- | --- | --- | --- |
-| `index.html` — Create Recruitment Campaign | [index-360.png](index-360.png) | [index-768.png](index-768.png) | [index-1280.png](index-1280.png) |
-| `applications.html` — Application Review | [applications-360.png](applications-360.png) | [applications-768.png](applications-768.png) | [applications-1280.png](applications-1280.png) |
-| `schedule.html` — Interview Scheduling | [schedule-360.png](schedule-360.png) | [schedule-768.png](schedule-768.png) | [schedule-1280.png](schedule-1280.png) |
+| index.html | [index-360.png](index-360.png) | [index-768.png](index-768.png) | [index-1280.png](index-1280.png) |
+| applications.html | [applications-360.png](applications-360.png) | [applications-768.png](applications-768.png) | [applications-1280.png](applications-1280.png) |
+| schedule.html | [schedule-360.png](schedule-360.png) | [schedule-768.png](schedule-768.png) | [schedule-1280.png](schedule-1280.png) |
 
-## How they were captured
+Method: headless Google Chrome driven by temporary Playwright tooling outside this repository; direct file:// opening, JavaScript disabled at browser-context creation, exact CSS viewport width, deviceScaleFactor 1, 900px viewport height, local fonts ready, reduced motion, fullPage screenshot. Every measured document scrollWidth equals its viewport width. No image cropping is used for final evidence. The designated application/schedule table wrapper may scroll internally; its later columns are not page overflow. On phones schedule rows become labeled cards. Header navigation remains expanded without JavaScript.
 
-- Google Chrome headless driven through the DevTools Protocol: `Emulation.setScriptExecutionDisabled` (JavaScript off), `Emulation.setDeviceMetricsOverride` for the width (device scale factor 1), then `Page.captureScreenshot` over the measured page height. This matches DevTools' device toolbar + "Capture full size screenshot".
-- Pages served by `npm run dev`; with JavaScript off they are the same static HTML that opens from the folder, so the content is the sample data written into the pages.
-- Every capture measured `scrollWidth` equal to the viewport width: no horizontal scroll at any width.
-- A first attempt with Chrome's `--window-size=360` was discarded: headless Chrome enforces a minimum window width of about 500px, which cropped a wider layout. Earlier JavaScript-on images named `campaign-*.png` were replaced by these files.
+[capture-manifest.json](capture-manifest.json) records capture time, browser version, dimensions and SHA-256 for each HTML/image. Browser checks are in [../checks/browser-audit.json](../checks/browser-audit.json); verification scope is in [../checks/FINAL_REVIEW.md](../checks/FINAL_REVIEW.md). QA thumbnails/crops are temporary inspection aids and are excluded from submission.

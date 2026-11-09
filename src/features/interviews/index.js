@@ -1,5 +1,5 @@
 /** Interviewer controller: assigned interviews and one assessment per interview. */
-import {scheduleSnapshot,interviewStart} from '../schedule/snapshot.js';
+import {scheduleSnapshot} from '../schedule/snapshot.js';
 import {localNow} from '../schedule/model.js';
 import {accounts} from '../../shared/accounts.js';
 import {renderInterviews,renderCandidateFile,renderAssessmentForm,renderAssessmentView} from './view.js';
@@ -7,7 +7,7 @@ import {renderInterviews,renderCandidateFile,renderAssessmentForm,renderAssessme
 /** Assigned rows for one interviewer in a confirmed schedule. */
 export function buildInterviewItems(user,{rows,config,confirmedAt},assessments,now=localNow()){
   if(!confirmedAt)return [];
-  return rows.filter(r=>r.assignment?.interviewerId===user.id).map(row=>({row,assessment:assessments.find(a=>a.applicationId===row.candidate.id)||null,canAssess:now>=interviewStart(config,row)}));
+  return rows.filter(r=>r.assignment?.interviewerId===user.id).map(row=>({row,assessment:assessments.find(a=>a.applicationId===row.candidate.id)||null,canAssess:now>=`${config.date}T${row.end}`}));
 }
 
 export function mount(container,services){

@@ -22,7 +22,7 @@ export function renderInterviews({user,confirmed,config,items,positions=[]}){
       </div>
       <div class="interview-actions">
         <button type="button" class="button button-secondary button-small" data-interview-cv="${esc(c.id)}" aria-label="Xem hồ sơ của ${esc(c.name)}">${icon('eye')}Xem hồ sơ</button>
-        ${assessment?`<button type="button" class="button button-quiet button-small" data-interview-view="${esc(c.id)}" aria-label="Xem đánh giá đã gửi cho ${esc(c.name)}">Xem đánh giá</button>`:canAssess?`<button type="button" class="button button-primary button-small" data-interview-assess="${esc(c.id)}" aria-label="Đánh giá ${esc(c.name)}">${icon('star')}Đánh giá</button>`:`<span class="interview-wait">${icon('clock')}Đánh giá sau ${esc(a.start)} ngày ${esc(dateOnly(config.date))}</span>`}
+        ${assessment?`<button type="button" class="button button-quiet button-small" data-interview-view="${esc(c.id)}" aria-label="Xem đánh giá đã gửi cho ${esc(c.name)}">Xem đánh giá</button>`:canAssess?`<button type="button" class="button button-primary button-small" data-interview-assess="${esc(c.id)}" aria-label="Đánh giá ${esc(c.name)}">${icon('star')}Đánh giá</button>`:`<span class="interview-wait">${icon('clock')}Đánh giá sau ${esc(row.end)} ngày ${esc(dateOnly(config.date))}</span>`}
       </div>
     </li>`;}).join('')}</ol>`:`<div class="empty-state page-empty">${icon('calendar')}<h2>Bạn chưa được giao buổi nào</h2><p>Lịch đã xác nhận không có buổi phỏng vấn nào của bạn.</p></div>`}`;
 }

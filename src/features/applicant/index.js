@@ -62,7 +62,8 @@ export function mount(container,services){
     const v=read(event.target);values={...v,cv:null};
     const position=campaign?.positions.find(p=>p.id===v.positionId);
     const duplicate=position?applicationsStore.findDuplicate(user.studentId,v.positionId):null;
-    const errors=validateApplication(v,{campaign,intake,duplicate});
+    const currentIntake=campaign?getIntakeStatus(campaign,{published:true}):'draft';
+    const errors=validateApplication(v,{campaign,intake:currentIntake,duplicate});
     if(errors.length){showErrors(errors);return;}
     const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).replace(' ','T');
     const result=applicationsStore.create({
@@ -70,7 +71,12 @@ export function mount(container,services){
       positionId:position.id,role:position.name,department:position.department,submitted:now,year:v.year,major:v.major.trim(),
       sop:v.motivation.trim(),cv:v.cv.name,cvSize:v.cv.size,availability:mergeBlocks(v.availability)
     });
-    if(!result.ok){showErrors([{field:'positionId',message:`Bạn đã nộp hồ sơ ${result.duplicate.id} cho vị trí này.`,href:`my-applications.html#app-${result.duplicate.id}`}]);return;}
+    if(!result.ok){
+      showErrors(result.duplicate
+        ?[{field:'positionId',message:`Bạn đã nộp hồ sơ ${result.duplicate.id} cho vị trí này.`,href:`my-applications.html#app-${result.duplicate.id}`}]
+        :[{field:'form',message:result.error||'Trình duyệt chưa lưu được hồ sơ. Thông tin vẫn được giữ ở đây; hãy bật lưu trữ và thử nộp lại.'}]);
+      return;
+    }
     const executive=accounts.find(a=>a.role==='executive');
     notifications.add([
       {userId:user.id,message:`Đã nhận hồ sơ ${result.application.id} — ${position.name}.`,href:`my-applications.html#app-${result.application.id}`},

@@ -12,7 +12,7 @@ export function mount(container,{campaignStore:store,ui,getApplications=()=>[],s
   try{
     session=sessionStorage;
     const raw=session.getItem(WORKING_KEY);
-    if(raw){const saved=JSON.parse(raw);if(saved?.schemaVersion===1&&saved.campaign?.id===campaign.id&&Array.isArray(saved.campaign.positions)&&saved.savedAt===store.getMeta().persistedSavedAt){campaign=normalizeCampaign(saved.campaign);dirty=JSON.stringify(campaign)!==JSON.stringify(store.getDraft());workingSaved=true;}}
+    if(raw&&!locked){const saved=JSON.parse(raw);if(saved?.schemaVersion===1&&saved.campaign?.id===campaign.id&&Array.isArray(saved.campaign.positions)&&saved.savedAt===store.getMeta().persistedSavedAt){campaign=normalizeCampaign(saved.campaign);dirty=JSON.stringify(campaign)!==JSON.stringify(store.getDraft());workingSaved=true;}}
   }catch{}
   const remember=()=>{
     try{if(!session)throw Error('No session storage');session.setItem(WORKING_KEY,JSON.stringify({schemaVersion:1,campaign,savedAt:store.getMeta().persistedSavedAt}));workingSaved=true;}catch{workingSaved=false;}

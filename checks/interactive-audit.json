@@ -1,0 +1,72 @@
+{
+  "checkedAt": "2026-11-09T11:33:51.982Z",
+  "browser": "157.0.8103.38",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "checks": [
+    {
+      "name": "keyboard skip link",
+      "passed": true
+    },
+    {
+      "name": "campaign invalid publish retains form and targets visible error",
+      "passed": true
+    },
+    {
+      "name": "preview dialog Escape restores focus",
+      "passed": true
+    },
+    {
+      "name": "campaign publish stores separate published snapshot",
+      "passed": true
+    },
+    {
+      "name": "position ID filter",
+      "passed": true
+    },
+    {
+      "name": "review note and decision affect selected application",
+      "passed": true
+    },
+    {
+      "name": "review CSV download",
+      "passed": true
+    },
+    {
+      "name": "schedule ribbon follows duration immediately",
+      "passed": true
+    },
+    {
+      "name": "confirmation dialog blocks unmet real-date/review/assignment requirements",
+      "passed": true
+    },
+    {
+      "name": "applicant direct access to executive schedule blocked",
+      "passed": true
+    },
+    {
+      "name": "failed application save preserves actual PDF and text, no success navigation",
+      "passed": true
+    },
+    {
+      "name": "valid applicant submission succeeds after retry in a fresh page",
+      "passed": true
+    },
+    {
+      "name": "personal tracking contains submitted role and excludes internal note",
+      "passed": true
+    },
+    {
+      "name": "dark theme survives navigation",
+      "passed": true
+    },
+    {
+      "name": "interactive mobile header and schedule fit 360px",
+      "passed": true
+    },
+    {
+      "name": "no browser page errors",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

@@ -1,9 +1,15 @@
-W3C Nu Html Checker result — login.html
-Checker: https://validator.w3.org/nu/ (file content uploaded as text/html; JSON output)
-Checked at: 2026-11-09T03:27:34.841Z (UTC)
-Submitted file SHA-256: 984e59a967fb9b0dc5b3b49acee9c56a6496dfe898b555ccdf01b5eb01f2e865
-Errors: 0    Warnings: 0
+Nu HTML validation - login.html
+Final check: 2026-11-09T11:31:44.566Z
+Validator: Nu Html Checker 26.11.9 (524d973)
+Method: Local Java CLI, HTML bytes via standard input, no document upload or external URL fetch
+Errors: 0
+Warnings: 0
+HTML SHA-256: 984e59a967fb9b0dc5b3b49acee9c56a6496dfe898b555ccdf01b5eb01f2e865
+Raw final report: checks/nu-local/login.json
 
-Document checking completed. No errors or warnings to show.
-
-Raw checker response: checks/w3c/login.json
+Earlier public W3C file-upload check: 2026-11-09T03:27:34.841Z
+Endpoint: https://validator.w3.org/nu/?out=json
+Earlier public errors/warnings: 0/0
+Earlier public report matches current HTML bytes: true
+Earlier public raw report: checks/w3c/login.json
+The final local check validates current HTML; the retained earlier public result must not be represented as a new upload.

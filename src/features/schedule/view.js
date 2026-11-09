@@ -16,6 +16,7 @@ const dayText=date=>{
   return new Intl.DateTimeFormat('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,d)));
 };
 const positionsOf=campaign=>Array.isArray(campaign?.positions)?campaign.positions:[];
+export const scheduleSummary=config=>`Phỏng vấn ${dayText(config.date)} · ${config.start}–${config.end} · ${config.duration} phút/buổi`;
 
 function fieldError(id){return `<span class="field-error" id="${id}-error" hidden></span>`;}
 
@@ -133,7 +134,7 @@ export function renderSchedule({rows,stats,campaign,config,meta={},dirty=false})
     <div class="heading-actions"><button type="button" class="button button-secondary" data-schedule-action="export">${icon('download')}Xuất lịch (CSV)</button></div>
   </div>
   <div class="campaign-ribbon" role="region" aria-label="Thông tin buổi phỏng vấn">
-    <div class="ribbon-main">${icon('calendar')}<div><strong>${esc(campaign?.name||'Chưa có đợt tuyển đã công bố')}</strong><small>Phỏng vấn ${esc(dayText(config.date))} · ${esc(config.start)}–${esc(config.end)} · ${esc(config.duration)} phút/buổi</small></div></div>
+    <div class="ribbon-main">${icon('calendar')}<div><strong>${esc(campaign?.name||'Chưa có đợt tuyển đã công bố')}</strong><small id="schedule-session-summary">${esc(scheduleSummary(config))}</small></div></div>
     <div class="ribbon-meta">${readOnly?statusBadge('confirmed'):'<span class="pill draft">Bản nháp</span>'}</div>
   </div>
   ${meta.warning?`<div class="notice notice-warning" role="status">${icon('info')}<div><strong>Lưu trữ trên trình duyệt</strong><p>${esc(meta.warning)}</p></div></div>`:''}

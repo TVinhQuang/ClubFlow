@@ -1,0 +1,116 @@
+{
+  "checkedAt": "2026-11-09T11:31:44.566Z",
+  "validator": "Nu Html Checker 26.11.9 (524d973)",
+  "method": "Local Java CLI, HTML bytes via standard input, no document upload or external URL fetch",
+  "scope": "Generated static HTML only; does not validate JavaScript-rendered states, external CSS or responsive behavior.",
+  "results": [
+    {
+      "file": "index.html",
+      "view": "campaign",
+      "sha256": "3d77eb53c951cd0291b5af3f2cf79619ea8a5720a8724f923d8a86f67afe2e3c",
+      "errors": 0,
+      "warnings": 0,
+      "exitCode": 0,
+      "report": "campaign.json"
+    },
+    {
+      "file": "applications.html",
+      "view": "applications",
+      "sha256": "704bed0c40b97dc6f98a4f9c9022988573ae51cd552ebbd8c6dcf86eed9cccf7",
+      "errors": 0,
+      "warnings": 0,
+      "exitCode": 0,
+      "report": "applications.json"
+    },
+    {
+      "file": "schedule.html",
+      "view": "schedule",
+      "sha256": "c110243144792035652c0630daa45625cd6e758fa7fe8bb9e371b5f25db1a55a",
+      "errors": 0,
+      "warnings": 0,
+      "exitCode": 0,
+      "report": "schedule.json"
+    },
+    {
+      "file": "results.html",
+      "view": "results",
+      "sha256": "9759471f361d64c6dd9c2ce6fb511e6536d8ca09347c1abcf384337d3008b01b",
+      "errors": 0,
+      "warnings": 0,
+      "exitCode": 0,
+      "report": "results.json"
+    },
+    {
+      "file": "interviews.html",
+      "view": "interviews",
+      "sha256": "85025535489ae9057923cc56c68af4a4bcd6e8b0f4e117ad46a2e32e3ac2fa87",
+      "errors": 0,
+      "warnings": 0,
+      "exitCode": 0,
+      "report": "interviews.json"
+    },
+    {
+      "file": "apply.html",
+      "view": "apply",
+      "sha256": "782c0f96fe7d808a7cf805c1ed03a6e32d6acc4e795fce69f7b7d403b893868c",
+      "errors": 0,
+      "warnings": 0,
+      "exitCode": 0,
+      "report": "apply.json"
+    },
+    {
+      "file": "my-applications.html",
+      "view": "mine",
+      "sha256": "48177848c7d9ee9a76f2bafe51521f682e8f944fd0886a07ed019ae7d16cbfe1",
+      "errors": 0,
+      "warnings": 0,
+      "exitCode": 0,
+      "report": "mine.json"
+    },
+    {
+      "file": "discover.html",
+      "view": "discover",
+      "sha256": "7e9da762c730e8bb19f9b21c0e59ab5c5f972a21656eee79949fdb667de942e8",
+      "errors": 0,
+      "warnings": 0,
+      "exitCode": 0,
+      "report": "discover.json"
+    },
+    {
+      "file": "recruitment.html",
+      "view": "recruitment",
+      "sha256": "ccbf96b53751f156cf61cb4aad87d1a7457b343ef784d3cac4b6f3bedeb7e607",
+      "errors": 0,
+      "warnings": 0,
+      "exitCode": 0,
+      "report": "recruitment.json"
+    },
+    {
+      "file": "events.html",
+      "view": "events",
+      "sha256": "e2f88de03e7c51b5e673a23e423eff84c358a113967ca7b2c0dacfb44a491807",
+      "errors": 0,
+      "warnings": 0,
+      "exitCode": 0,
+      "report": "events.json"
+    },
+    {
+      "file": "profile.html",
+      "view": "profile",
+      "sha256": "eec6aca4dada8a08d8d2722ab77ca3b308d8bc1ec5b1b6749164fc9f276c15fb",
+      "errors": 0,
+      "warnings": 0,
+      "exitCode": 0,
+      "report": "profile.json"
+    },
+    {
+      "file": "login.html",
+      "view": "login",
+      "sha256": "984e59a967fb9b0dc5b3b49acee9c56a6496dfe898b555ccdf01b5eb01f2e865",
+      "errors": 0,
+      "warnings": 0,
+      "exitCode": 0,
+      "report": "login.json"
+    }
+  ]
+}

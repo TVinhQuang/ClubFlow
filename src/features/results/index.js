@@ -25,7 +25,7 @@ export function mount(container,services){
       const id=decide.dataset.decide,value=decide.getAttribute('aria-pressed')==='true'?null:decide.dataset.value;
       const result=resultsStore.setDecision(id,value);if(!result.ok){ui.toast(result.error);return;}
       render();container.querySelector(`[data-decide="${CSS.escape(id)}"][data-value="${decide.dataset.value}"]`)?.focus();
-      ui.toast(value?`${id}: ${decisionLabels[value]}.`:`Đã bỏ quyết định của ${id}.`);
+      ui.toast(result.persisted?(value?`${id}: ${decisionLabels[value]}.`:`Đã bỏ quyết định của ${id}.`):'Trình duyệt chưa lưu được quyết định. Thay đổi chỉ giữ trong tab này; hãy bật lưu trữ và chọn lại.');
       return;
     }
     if(event.target.closest('[data-results-publish]')){

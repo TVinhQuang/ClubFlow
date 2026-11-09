@@ -1,10 +1,11 @@
 /** Owner: Nguyễn Thái Cường — 24127336. Screen 3 controller: interview scheduling. */
 import {downloadCsv} from '../../shared/ui.js';
 import {initialCampaign} from '../campaign/seed.js';
+import {withCampaignPositions} from '../applications/model.js';
 import {createScheduleStore} from './store.js';
 import {initialApplicantAvailability} from './seed.js';
 import {validateConfig,generateDraft,evaluateSchedule,computeStats,canConfirm,normalizeConfig} from './model.js';
-import {renderSchedule,renderBoard,renderEditor,renderEditorCheck,renderConfirmSummary,scheduleCsvRows} from './view.js';
+import {renderSchedule,renderBoard,renderEditor,renderEditorCheck,renderConfirmSummary,scheduleCsvRows,scheduleSummary} from './view.js';
 
 const errorTarget=field=>field.startsWith('interviewer.')?`schedule-iv-${field.slice(12)}`:{date:'schedule-date',start:'schedule-start',end:'schedule-end',duration:'schedule-duration',interviewers:'schedule-interviewers',rooms:'schedule-rooms'}[field];
 
@@ -14,7 +15,7 @@ export function mount(container,services){
   const store=services.scheduleStore||createScheduleStore(storage);
   const published=campaignStore?.getPublished?.()||null;
   const campaign=published||initialCampaign;
-  const applications=()=>applicationsStore?.getAll?.()||[];
+  const applications=()=>withCampaignPositions(applicationsStore?.getAll?.()||[],published);
   const candidates=()=>applications().filter(a=>a.status==='shortlisted');
   const availability=initialApplicantAvailability;
   let config=store.getConfig(),assignments=store.getAssignments(),dirty=false,editing=null;
@@ -25,6 +26,8 @@ export function mount(container,services){
   function renderMain(){
     const r=rows(),main=container.querySelector('#schedule-main');
     if(main)main.innerHTML=renderBoard(r,computeStats(r),{readOnly:readOnly()});
+    const summary=container.querySelector('#schedule-session-summary');
+    if(summary)summary.textContent=scheduleSummary(config);
     const state=container.querySelector('#schedule-save-state');
     if(state&&!readOnly())state.lastChild.textContent=dirty?'Có thay đổi chưa lưu':'Đã lưu nháp';
   }

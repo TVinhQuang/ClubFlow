@@ -1,96 +1,73 @@
-# ClubFlow
+# ClubFlow - PA2 responsive prototype
 
-ClubFlow is the team's PA2 recruitment prototype, built with static HTML, custom CSS and vanilla JavaScript ES modules. This repository implements Quang's shared foundation and screen 1, while leaving application review, interview scheduling and the other navigation content blank for their owners.
+ClubFlow helps one student club prepare a recruitment campaign, review applications and confirm an interview schedule. This repository contains all three members' work, integrated from GitHub main at 16a87f2 on 9 November 2026, followed by the final local review. Both feature/b-applications and feature/c are ancestors of that merge; no member branch was replaced or discarded.
 
-## UI structure included in this repository
+## Open the prototype
 
-Open [`index.html`](index.html) through the local server below to see the implemented layout. No separate demo folder is needed.
+**Open index.html directly from the extracted ClubFlow folder.** No build, installation or network connection is required. The three PA2 screens contain their full sample content with JavaScript disabled, and navigation uses relative HTML links.
 
-- The shared header contains the ClubFlow logo, navigation, light/dark switch and avatar account menu.
-- Management pages have a sticky three-step bar: campaign creation, application review and interview scheduling.
-- Screen 1 uses a large campaign form on the left and a live preview on the right. Below 1100px the content stacks; on phones the complete preview is available through the Preview button.
-- Blue `#006bff`, navy `#181c31`, locally hosted Inter fonts and a 1440px maximum content width define the common appearance.
+To try the additional interactions, use Node.js **22 or newer**:
 
-The actual UI sources are [`src/templates/layout.js`](src/templates/layout.js) for the shared shell, [`src/features/campaign/view.js`](src/features/campaign/view.js) for screen 1, and [`src/styles/`](src/styles/) for colors, spacing and responsive layouts. [`AGENTS.md`](AGENTS.md) specifies the rules for extending them.
-
-## Folder structure
-
-```text
-ClubFlow/
-├─ *.html                 12 generated pages; kept at the root so relative links work and index.html is the first page
-├─ README.md AGENTS.md    project overview and team rules
-├─ PROTOTYPE.md AI-LOG.md brief.md   PA2 submission documents
-├─ package.json           Node scripts only, no dependencies
-├─ assets/
-│  ├─ favicon.svg
-│  ├─ fonts/              Inter woff2 files, fonts.css, OFL licence
-│  ├─ images/             avatar and other images
-│  └─ licenses/           third-party licence of the original UI template
-├─ src/
-│  ├─ app.js              entry: services, role guard, header, theme
-│  ├─ templates/layout.js shared page shell (header, workflow bar, footer)
-│  ├─ shared/             ui (icons, dialog, toast, CSV), shell, accounts, session, notifications
-│  ├─ features/           one folder per feature; each exports mount(container, services)
-│  │  ├─ campaign/        Screen 1 · index.html            (Quang)
-│  │  ├─ applications/    Screen 2 · applications.html     (Thành)
-│  │  ├─ schedule/        Screen 3 · schedule.html         (Cường)
-│  │  ├─ results/         results.html (Executive)
-│  │  ├─ interviews/      interviews.html (Interviewer) + assessment store
-│  │  ├─ applicant/       apply.html, my-applications.html
-│  │  ├─ account/         login.html, profile.html
-│  │  └─ public/          discover.html, recruitment.html, events.html
-│  └─ styles/             tokens, base, shell, common + one stylesheet per feature
-├─ scripts/               dev server, generate, check, build, W3C upload
-├─ tests/                 node --test suites
-├─ docs/                  implementation plan
-├─ checks/                verification notes and W3C reports
-└─ screenshots/           submission screenshots
-```
-
-Feature folders follow the same split where it applies: `seed.js` (sample data), `model.js` (pure rules), `store.js` (browser storage), `view.js` (HTML strings, also used by `scripts/generate.mjs`) and `index.js` (controller). Screen 1 keeps its original `controller.js` name.
-
-## Run locally
-
-Install Node.js **22 or newer**, then run from this directory:
-
-```sh
+~~~sh
 npm run dev
-```
+~~~
 
-Open <http://127.0.0.1:4173/>. No dependency installation is required. The static pages also open straight from the folder (`index.html`), with full content and working links even with JavaScript off; the interactive JavaScript (ES modules) needs this HTTP server because browsers do not run modules from `file://`.
+Open <http://127.0.0.1:4173/>. On Windows, use npm.cmd run dev if PowerShell blocks npm.ps1. No npm install is needed. JavaScript ES modules require this HTTP server; the static version opens through file://.
 
-On Windows PowerShell, use `npm.cmd run dev` if the `npm.ps1` alias is blocked by the execution policy. The same `npm.cmd` prefix works for the other commands below; no policy change is needed.
+The initial sample account is an Executive. The account menu and login.html switch between provided Executive, Applicant and Interviewer accounts. This is a local prototype: there is no secure authentication, backend, email delivery or actual CV upload.
+
+## Screens and ownership
+
+| Page | Purpose / original owner |
+| --- | --- |
+| [index.html](index.html) | Screen 1: campaign details, departments, positions, quotas, Draft, Preview and Publish - Trần Vinh Quang, 24127523 |
+| [applications.html](applications.html) | Screen 2: statistics, search/filter/sort, pagination, CV/detail panel, internal notes and screening decisions - Lê Tấn Thành, 24127540 |
+| [schedule.html](schedule.html) | Screen 3: availability, rooms, draft generation, conflicts, manual assignments, export and confirmation - Nguyễn Thái Cường, 24127336 |
+| discover.html, recruitment.html, events.html | Public club overview, recruitment positions and recruitment timeline |
+| login.html, profile.html | Sample account selection and role-aware profile |
+| apply.html, my-applications.html | Applicant submission and personal application tracking |
+| interviews.html, results.html | Assigned interview assessments and Executive result publication |
+
+Cường's integration commits also completed supplementary pages and shared contracts; attribution is retained in Git history and [AI-LOG.md](AI-LOG.md). Final integration preserves these implementations and corrects reproducible inconsistencies.
+
+## Project configuration and source layout
+
+Static HTML, custom CSS and vanilla JavaScript ES modules; no runtime dependencies, framework or CDN. Local Inter fonts, SVG icons and images are included. The website uses blue #006bff, navy #181c31, light/dark tokens and a 1440px content limit. [AGENTS.md](AGENTS.md) describes the design, responsive layouts, interactions and data rules in detail.
+
+~~~text
+ClubFlow/
+  *.html                  12 generated pages; index.html starts the scored flow
+  AGENTS.md               standalone product, design and development rules
+  PROTOTYPE.md            PA2 scope, opening instructions, screens and CSS
+  SELF_ASSESSMENT_REPORT.md
+  brief.md, AI-LOG.md      actual requests and assistant-use record
+  assets/                 local fonts, images, favicon and licences
+  src/app.js              service creation, role guard and feature mounting
+  src/templates/          shared header, workflow, main and footer
+  src/shared/             UI, sample accounts, session and notifications
+  src/features/           campaign, applications, schedule, public and role pages
+  src/styles/             shared tokens/base/shell and feature stylesheets
+  scripts/                local server, generation, checks, build and validation
+  tests/                  Node behavior/regression tests
+  screenshots/            3 scored pages x 3 widths, JavaScript disabled
+  checks/                 browser audit, verification notes and W3C reports
+  docs/                   development and finalization records
+  .git/                   original team history, included in the submission ZIP
+~~~
+
+Edit feature views and src/templates/layout.js, then regenerate the root HTML. Generated HTML is included as static source so the marker can open it without a build. Each interactive feature mounts through mount(container, services) and uses shared stores rather than another page's DOM.
 
 | Command | Purpose |
 | --- | --- |
-| `npm run generate` | Regenerate all twelve root HTML pages from the shared template and feature views |
-| `npm test` | Run the Node test suite |
-| `npm run check` | Check local references, one `h1`, unique IDs, labels and basic CSS structure |
-| `npm run build` | Generate pages and create the static `dist/` output |
+| npm run dev | Serve the interactive prototype on port 4173 |
+| npm run generate | Generate all 12 static HTML pages |
+| npm test | Run behavior and regression tests |
+| npm run check | Check references, unique IDs, labels and CSS structure |
+| npm run build | Generate and copy the static site into dist/ |
+| npm run validate:w3c | Submit generated sample HTML to the public W3C Nu validator |
 
-## Pages and ownership
+## PA2 submission
 
-| Page | Owner / state |
-| --- | --- |
-| [`index.html`](index.html) | A — Trần Vinh Quang (24127523): campaign form, positions, Draft, Preview and Publish |
-| [`applications.html`](applications.html) | B — Lê Tấn Thành (24127540): application review with sorting, pagination and detail panel |
-| [`schedule.html`](schedule.html) | C — Nguyễn Thái Cường (24127336): interview scheduling, conflicts and confirmation |
-| [`results.html`](results.html) | Executive: assessments, Pass/Fail and in-app result notifications |
-| [`login.html`](login.html), [`apply.html`](apply.html), [`my-applications.html`](my-applications.html), [`interviews.html`](interviews.html) | Sample-account sign-in, applicant and interviewer pages |
-| [`discover.html`](discover.html), [`recruitment.html`](recruitment.html), [`events.html`](events.html), [`profile.html`](profile.html) | Public club, campaign and timeline pages; role-aware profile |
+[PROTOTYPE.md](PROTOTYPE.md) and [SELF_ASSESSMENT_REPORT.md](SELF_ASSESSMENT_REPORT.md) define the submission and evidence. [checks/FINAL_REVIEW.md](checks/FINAL_REVIEW.md) records the final verification, and [screenshots/README.md](screenshots/README.md) identifies the nine images. The later ClubFlow brief and course notice replace the original-topic/PA1 resubmission requirement: PA1 artifacts are excluded.
 
-The default account is the Executive, so the three management screens open directly. Use **Đổi tài khoản** in the avatar menu (or `login.html`) to switch to an Applicant or Interviewer.
-
-The root HTML contains static content for JavaScript-disabled viewing. JavaScript adds campaign editing, validation, browser storage and dialogs. Published campaigns are local browser snapshots; there is no backend or authentication.
-
-## Continue the team work
-
-Read [`AGENTS.md`](AGENTS.md) before editing. Change shared HTML in `src/templates/layout.js`, campaign HTML in `src/features/campaign/view.js`, then regenerate. Shared styles are under `src/styles/`; dialogs, toast and icons are in `src/shared/ui.js`.
-
-Thành starts in `src/features/applications/index.js`; Cường starts in `src/features/schedule/index.js`. Each exports `mount(container, services)` and returns cleanup. Use `services.campaignStore.getPublished()` for campaign data and agree application/schedule contracts before connecting screens. B/C content is blank in this starter and ready for its owners to implement.
-
-[`PROTOTYPE.md`](PROTOTYPE.md) records scope and outstanding submission evidence. [`AI-LOG.md`](AI-LOG.md) records assistant involvement; [`brief.md`](brief.md) preserves the requests. This starter is ready for B/C to continue; their screens and the full three-screen PA2 submission remain unfinished.
-
-On 2026-11-08, Quang reported finishing his manual checks, accepted the handoff and explicitly requested W3C validation followed by a push of the completed work to `origin/main` at <https://github.com/TVinhQuang/ClubFlow>. The earlier review gate is satisfied. All seven generated HTML pages passed the W3C Nu check with zero errors and zero warnings; see [`checks/README.md`](checks/README.md) and the retained [`validator summary`](checks/w3c/summary.json) for results and limitations. This checks the submitted HTML; it does not certify external CSS or responsive behavior. The browser and network limitations recorded on 2026-11-07 are historical. This push is authorized; publication state is recorded in the GitHub commit history. Later repository publication still needs an explicit user request.
-
-On 2026-11-09, after the team's screens and the role pages were added, Cường authorized a new W3C Nu run: all twelve generated pages returned zero errors and zero warnings (reports and hashes in [`checks/w3c/`](checks/w3c/summary.json)).
+The submission archive contains the ClubFlow/ folder itself, including hidden .git, the application, required documents and evidence; node_modules and unrelated local material are excluded. Quang accepted the completed work and requested its final local commit on 9 November 2026. The archive is refreshed with that commit; publication to GitHub remains separate.

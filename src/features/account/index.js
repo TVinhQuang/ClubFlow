@@ -38,6 +38,7 @@ export function mount(container,services){
     const click=event=>{
       const button=event.target.closest('[data-sign-in]');if(!button)return;
       if(services.session.signIn(button.dataset.signIn))window.location.href=roleHome[services.session.getUser().role];
+      else services.ui.toast(services.session.getMeta().warning);
     };
     container.addEventListener('click',click);
     return ()=>container.removeEventListener('click',click);

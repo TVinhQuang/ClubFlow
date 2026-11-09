@@ -1,4 +1,5 @@
 import { escapeHtml as esc, icon, formatDateTime } from '../../shared/ui.js';
+import { withCampaignPositions } from './model.js';
 
 const statusLabels = {
   pending: 'Chờ duyệt',
@@ -187,6 +188,7 @@ export function renderRows(applications, selectedId) {
 }
 
 export function renderApplications(applications, campaign = {}, options = {}) {
+  applications = withCampaignPositions(applications, campaign);
   const {
     selectedId = applications[0]?.id || null,
     filter = 'all',
@@ -195,13 +197,14 @@ export function renderApplications(applications, campaign = {}, options = {}) {
     sort = 'submitted-desc',
     page = 1,
     readOnly = false,
-    intakeStatus = 'open'
+    intakeStatus = 'open',
+    storageMeta = {}
   } = options;
   const pageInfo = paginate(applications, { sort, page });
   const [intakeText, intakeClass] = intakeLabels[intakeStatus] || intakeLabels.open;
   const ariaSort = column => sort.startsWith(column) ? ` aria-sort="${sort.endsWith('asc') ? 'ascending' : 'descending'}"` : '';
 
-  const roles = [...new Set(applications.map(a => a.role))];
+  const roles = [...new Map(applications.map(a => [a.positionId, { id: a.positionId, name: a.role, department: a.department }])).values()];
   const pendingCount = applications.filter(a => a.status === 'pending').length;
   const shortlistedCount = applications.filter(a => a.status === 'shortlisted').length;
   const rejectedCount = applications.filter(a => a.status === 'rejected').length;
@@ -238,6 +241,8 @@ export function renderApplications(applications, campaign = {}, options = {}) {
       <span class="pill pill-${intakeClass}">${intakeText}</span>${readOnly ? '<span class="pill pill-shortlisted">Lịch đã xác nhận</span>' : ''}
     </div>
   </div>
+
+  <div class="notice notice-warning" id="applications-storage-warning" role="status"${storageMeta.warning ? '' : ' hidden'}>${icon('info')}<div><strong>Lưu trữ hồ sơ</strong><p>${esc(storageMeta.warning || '')}</p></div></div>
 
   <div class="stats-strip" role="region" aria-label="Thống kê hồ sơ">
     <div class="stat-card">
@@ -285,7 +290,7 @@ export function renderApplications(applications, campaign = {}, options = {}) {
           <label class="toolbar-label" for="role-filter">Vị trí</label>
           <select id="role-filter">
             <option value="all">Tất cả vị trí</option>
-            ${roles.map(r => `<option value="${esc(r)}"${role === r ? ' selected' : ''}>${esc(r)}</option>`).join('')}
+            ${roles.map(r => `<option value="${esc(r.id)}"${role === r.id ? ' selected' : ''}>${esc(r.name)}${r.department ? ` · ${esc(r.department)}` : ''}</option>`).join('')}
           </select>
         </div>
       </div>

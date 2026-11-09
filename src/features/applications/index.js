@@ -6,6 +6,7 @@
  */
 
 import { createApplicationsStore } from './store.js';
+import { withCampaignPositions } from './model.js';
 import { initialCampaign } from '../campaign/seed.js';
 import { getIntakeStatus } from '../campaign/model.js';
 import { renderApplications, renderDetailPanel, renderRows, renderPager, renderCvPreview, paginate, sortOptions } from './view.js';
@@ -29,9 +30,10 @@ export function mount(container, services) {
   const ui = services?.ui;
   const readOnly = Boolean(services?.scheduleStore?.isConfirmed?.());
   const intakeStatus = getIntakeStatus(campaign, { published: Boolean(published) });
+  const readApplications = () => withCampaignPositions(store.getAll(), campaign);
 
   let state = {
-    applications: store.getAll(),
+    applications: readApplications(),
     selectedId: null,
     filter: 'all',
     role: 'all',
@@ -43,8 +45,8 @@ export function mount(container, services) {
   function getFiltered() {
     return state.applications.filter(a => {
       const matchFilter = state.filter === 'all' || a.status === state.filter;
-      const matchRole = state.role === 'all' || a.role === state.role;
-      const haystack = normalize(`${a.name} ${a.studentId} ${a.id} ${a.role} ${a.major}`);
+      const matchRole = state.role === 'all' || a.positionId === state.role;
+      const haystack = normalize(`${a.name} ${a.studentId} ${a.id} ${a.role} ${a.department} ${a.major}`);
       const needle = normalize(state.query);
       const matchQuery = !needle || haystack.includes(needle);
       return matchFilter && matchRole && matchQuery;
@@ -62,8 +64,20 @@ export function mount(container, services) {
       sort: state.sort,
       page: state.page,
       readOnly,
-      intakeStatus
+      intakeStatus,
+      storageMeta: store.getMeta?.() || {}
     });
+  }
+
+  function updatePersistenceWarning() {
+    const meta = store.getMeta?.() || {};
+    const notice = container.querySelector('#applications-storage-warning');
+    if (notice) {
+      notice.hidden = !meta.warning;
+      const message = notice.querySelector('p');
+      if (message) message.textContent = meta.warning || '';
+    }
+    return meta;
   }
 
   function updateTable() {
@@ -167,12 +181,13 @@ export function mount(container, services) {
       if (readOnly) return;
       const decision = decisionBtn.dataset.decision;
       const updated = store.updateStatus(decisionBtn.dataset.app, decision);
-      state.applications = store.getAll();
+      state.applications = readApplications();
       updateStats();
       updateTable();
       updateDetail();
       container.querySelector(`[data-decision="${decision}"]`)?.focus();
-      ui?.toast(`${updated.name}: Đã ${decision === 'shortlisted' ? 'cho qua vòng CV' : 'loại'}.`);
+      const meta = updatePersistenceWarning();
+      ui?.toast(meta.persisted === false ? `${updated.name}: Quyết định chỉ đang giữ trong tab này, chưa lưu được trên trình duyệt.` : `${updated.name}: Đã ${decision === 'shortlisted' ? 'cho qua vòng CV' : 'loại'}.`);
       return;
     }
 
@@ -210,9 +225,10 @@ export function mount(container, services) {
       updateTable();
     } else if (e.target.id === 'review-note' && !readOnly) {
       store.updateNote(e.target.dataset.app, e.target.value);
-      state.applications = store.getAll();
+      state.applications = readApplications();
+      const meta = updatePersistenceWarning();
       const savedEl = container.querySelector('#note-saved');
-      if (savedEl) savedEl.innerHTML = `${icon('check')} Đã lưu ghi chú`;
+      if (savedEl) savedEl.innerHTML = meta.persisted === false ? `${icon('alert')} Chưa lưu được ghi chú` : `${icon('check')} Đã lưu ghi chú`;
     }
   };
 

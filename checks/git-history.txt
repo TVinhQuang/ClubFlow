@@ -1,0 +1,14 @@
+﻿16a87f2 2026-11-09T17:56:59+07:00 Tran Vinh Quang <24127523@student.hcmus.edu.vn> Merge pull request #1 from TVinhQuang/feature/c
+9bcb462 2026-11-09T10:30:18+07:00 Thai Cuong Nguyen <thaicuongpk@gmail.com> docs: PA2 evidence, prototype sections and AI log
+3d8976d 2026-11-09T10:30:18+07:00 Thai Cuong Nguyen <thaicuongpk@gmail.com> style: responsive and visual pass across the shell
+ed66f72 2026-11-09T10:30:18+07:00 Thai Cuong Nguyen <thaicuongpk@gmail.com> feat(pages): add role pages and fill public pages
+33f6e5d 2026-11-09T10:30:18+07:00 Thai Cuong Nguyen <thaicuongpk@gmail.com> feat(campaign): lock Screen 1 after the schedule is confirmed
+c63174f 2026-11-09T10:30:18+07:00 Thai Cuong Nguyen <thaicuongpk@gmail.com> feat(applications): complete Screen 2 per the brief
+67503a1 2026-11-09T10:30:17+07:00 Thai Cuong Nguyen <thaicuongpk@gmail.com> feat(shared): role-aware shell, sample accounts and 12-page generation
+2d0ba82 2026-11-09T10:30:17+07:00 Thai Cuong Nguyen <thaicuongpk@gmail.com> feat(schedule): implement Screen 3 interview scheduling
+e7eb0da 2026-11-08T16:15:40+07:00 Le Tan Thanh <letanthanh160606@gmail.com> docs(screenshots): add responsive screenshots for Screen 2 (360px, 768px, 1280px)
+916b664 2026-11-08T16:04:21+07:00 Le Tan Thanh <letanthanh160606@gmail.com> feat(applications): implement Screen 2 application review for Le Tan Thanh
+a12878d 2026-11-08T14:57:41+07:00 TVinhQuang <24127523@student.hcmus.edu.vn> docs: make PA2 handoff self-contained and remove unrelated PA1 copies
+f6fbea0 2026-11-08T14:42:56+07:00 TVinhQuang <24127523@student.hcmus.edu.vn> docs: record W3C validation and approved team handoff
+c428571 2026-11-08T14:42:01+07:00 TVinhQuang <24127523@student.hcmus.edu.vn> feat: add campaign screen and shared team starter
+074f44f 2026-11-08T14:39:55+07:00 TVinhQuang <24127523@student.hcmus.edu.vn> docs: establish ClubFlow team ownership and UI rules

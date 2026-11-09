@@ -5,6 +5,22 @@
  * Brand colours stay #006bff / #181c31 (AGENTS.md).
  */
 :root {
+  /* Shared spacing: 4px rhythm; 2px for compact metadata and optical gaps. */
+  --space-micro: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-11: 44px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-18: 72px;
   --primary: #006bff;
   --primary-hover: #005de0;
   --primary-pressed: #0050c2;
@@ -49,8 +65,8 @@
 }
 
 html[data-theme="dark"] {
-  --primary-hover: #2a82ff;
-  --primary-pressed: #4a95ff;
+  --primary-hover: #005de0;
+  --primary-pressed: #0050c2;
   --ink: #f5f6ff;
   --muted: #b6b8ce;
   --line: #313852;
