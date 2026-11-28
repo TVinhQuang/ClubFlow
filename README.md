@@ -8,6 +8,8 @@ Use Node 22.12 or newer. From this repository, run `npm run mock` in one termina
 
 Open [FRONTEND.md](FRONTEND.md) for demo accounts, browser routes and the module handoff. See [docs/api/](docs/api/README.md) for the API contract. Frontend source lives in `client/src/`, and the production build goes to `client/dist/`.
 
+Before adding a feature, read [the team's development rules](AGENTS.md) for the existing UI, API-based tests and directory layout.
+
 ## Verify
 
 Run `npm test` from this repository for the mock and API contract checks. The browser check and its optional local HTML validation are described in FRONTEND.md.

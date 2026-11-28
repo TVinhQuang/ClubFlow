@@ -215,3 +215,9 @@ Verification: On 2026-11-07 generation, 19/19 Node tests, seven-page structural 
 - Asked for — Diagnose the blank page when opening client/index.html through Live Server.
 - Changed — Confirmed a 404 for the React module on port 5500. Added startup help and a link to the Vite preview in the HTML entry. Rechecked the Live Server response, the Vite build and the campaign API through the preview proxy.
 - By hand — Quang reported and showed the failing URL.
+
+### 2026-11-28 — Team development rules
+
+- Tool used — OpenAI Codex.
+- Asked for — Quang asked to preserve the current interface, use the agreed API for code and tests, document the directory layout and publish the foundation for his teammates.
+- Changed — Expanded AGENTS.md with the existing UI conventions, a sign-in contract example and the paths for a new feature. Linked it from README.md.
