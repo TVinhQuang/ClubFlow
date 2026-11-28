@@ -221,3 +221,9 @@ Verification: On 2026-11-07 generation, 19/19 Node tests, seven-page structural 
 - Tool used — OpenAI Codex.
 - Asked for — Quang asked to preserve the current interface, use the agreed API for code and tests, document the directory layout and publish the foundation for his teammates.
 - Changed — Expanded AGENTS.md with the existing UI conventions, a sign-in contract example and the paths for a new feature. Linked it from README.md.
+
+### 2026-11-28 — Starting PA3 from an existing PA2 clone
+
+- Tool used — OpenAI Codex.
+- Checked — GitHub's default branch and both earlier feature branches contain PA2. The PA3 client, mock, contract examples and dependency lockfile are on `pa3/foundation`.
+- Changed — Added first-clone and existing-clone commands to the README, with a suggested branch for each teammate and the pull request target for integration.
