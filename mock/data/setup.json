@@ -1,0 +1,63 @@
+{
+  "rooms": [
+    {
+      "id": "room-i23",
+      "name": "Phòng I.23 · Nhà I"
+    },
+    {
+      "id": "room-i24",
+      "name": "Phòng I.24 · Nhà I"
+    }
+  ],
+  "interviewers": [
+    {
+      "id": "iv-content",
+      "name": "Võ Khánh Linh"
+    },
+    {
+      "id": "iv-comms",
+      "name": "Đặng Hoài Nam"
+    }
+  ],
+  "slots": [
+    {
+      "id": "slot-am1",
+      "startsAt": "2026-12-01T09:00",
+      "endsAt": "2026-12-01T10:00"
+    },
+    {
+      "id": "slot-am2",
+      "startsAt": "2026-12-01T10:00",
+      "endsAt": "2026-12-01T11:00"
+    }
+  ],
+  "settings": {
+    "duration": 20,
+    "roomIds": [
+      "room-i23",
+      "room-i24"
+    ],
+    "assignments": [
+      {
+        "interviewerId": "iv-content",
+        "positionIds": [
+          "position-content"
+        ],
+        "slotIds": [
+          "slot-am1",
+          "slot-am2"
+        ]
+      },
+      {
+        "interviewerId": "iv-comms",
+        "positionIds": [
+          "position-comms"
+        ],
+        "slotIds": [
+          "slot-am1",
+          "slot-am2"
+        ]
+      }
+    ]
+  }
+}
