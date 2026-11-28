@@ -14,4 +14,6 @@ JSON errors use `{"error":{"code":"VALIDATION","message":"…","fields":{"name":
 
 ## Changes
 
+2026-11-28 — Verified module responses for team integration. CSV responses keep their bytes and download headers. When empty mode changes a JSON body, the mock discards its old Content-Length so clients can finish reading the new body.
+
 2026-11-28 — Initial contract for the shared PA3 foundation.

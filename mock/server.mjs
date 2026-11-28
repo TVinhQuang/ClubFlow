@@ -1,7 +1,7 @@
 import http from 'node:http';
 import {readFile, readdir} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
-import {ApiError, readJson} from './http.mjs';
+import {ApiError, readJson, sendResult} from './http.mjs';
 
 const dataDir = new URL('./data/', import.meta.url);
 const routeDir = new URL('./routes/', import.meta.url);
@@ -54,15 +54,7 @@ const server = http.createServer(async (request, response) => {
     if (route.roles.length && !route.roles.includes(account.role)) throw new ApiError(403,'FORBIDDEN','Bạn không có quyền truy cập.');
     const user = account ? {id:account.id, name:account.name, role:account.role} : null;
     const result = await route.handle({request, url, params, user, state, json:() => readJson(request)});
-    if (result instanceof Response) {
-      response.writeHead(result.status, Object.fromEntries(result.headers));
-      if (mode === 'empty' && result.headers.get('content-type')?.includes('application/json')) {
-        response.end(JSON.stringify(await result.json(), emptyLists));
-      } else response.end(Buffer.from(await result.arrayBuffer()));
-    } else {
-      response.writeHead(route.status ?? 200, {'Content-Type':'application/json; charset=utf-8'});
-      response.end(JSON.stringify(result, mode === 'empty' && !login ? emptyLists : undefined));
-    }
+    await sendResult(response, result, route.status ?? 200, mode === 'empty' && !login);
   } catch (err) {
     const known = err instanceof ApiError;
     if (!known) console.error(err);
@@ -70,6 +62,5 @@ const server = http.createServer(async (request, response) => {
     response.end(JSON.stringify({error:{code:known ? err.code : 'SERVER_ERROR', message:known ? err.message : 'Lỗi máy chủ.', fields:known ? err.fields : {}}}));
   }
 });
-function emptyLists(key, value) { return Array.isArray(value) ? [] : value; }
 const port = Number(process.env.PORT ?? 3001);
 server.listen(port, () => console.log('ClubFlow mock (' + mode + ') listening on ' + server.address().port));

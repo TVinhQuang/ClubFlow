@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {fileURLToPath} from 'node:url';
-import {requireCampaign} from '../mock/http.mjs';
+import {requireCampaign, sendResult} from '../mock/http.mjs';
 const root = fileURLToPath(new URL('../',import.meta.url));
 async function withMock(mode, run) {
   const child = spawn(process.execPath,['mock/server.mjs'],{cwd:root,env:{...process.env,MOCK_MODE:mode,PORT:'0'},stdio:['ignore','pipe','inherit']});
@@ -51,4 +51,25 @@ test('schedule confirmation locks campaign writes', () => {
   const state = {campaign:{draft:{id:'test'},confirmed:true}};
   assert.throws(()=>requireCampaign(state,'current',true),err=>err.status===409);
   assert.equal(requireCampaign(state,'current').confirmed,true);
+});
+
+test('team handlers can return a CSV or a Response with a nested list in empty mode', async () => {
+  const capture = {
+    writeHead(status, headers) { this.status = status; this.headers = new Headers(headers); },
+    end(body) { this.body = body; }
+  };
+  const csv = 'Hồ sơ,Vị trí\r\nA01,Nội dung';
+  await sendResult(capture, new Response(csv, {
+    status: 200, headers: {'Content-Type':'text/csv; charset=utf-8', 'Content-Disposition':'attachment; filename="applications.csv"'}
+  }), 200, true);
+  assert.equal(Buffer.from(capture.body).toString(), csv);
+  assert.match(capture.headers.get('content-disposition'), /applications\.csv/);
+  const payload = JSON.stringify({page:{items:['A01','A02']}});
+  await sendResult(capture, new Response(payload, {
+    status:201, headers:{'content-type':'application/json','content-length':String(Buffer.byteLength(payload))}
+  }), 200, true);
+  assert.equal(capture.status,201);
+  assert.deepEqual(JSON.parse(capture.body),{page:{items:[]}});
+  const length = capture.headers.get('content-length');
+  assert.ok(length === null || Number(length) === Buffer.byteLength(capture.body));
 });

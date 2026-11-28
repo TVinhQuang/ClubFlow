@@ -27,3 +27,23 @@ export function requireCampaign(state, id, writing = false) {
   if (writing && record.confirmed) throw new ApiError(409, 'LOCKED', 'Lịch đã xác nhận. Đợt tuyển hiện chỉ đọc.');
   return record;
 }
+
+export async function sendResult(response, result, status, empty) {
+  const emptyLists = (_key, value) => Array.isArray(value) ? [] : value;
+  if (result instanceof Response) {
+    const headers = new Headers(result.headers);
+    let body;
+    if (empty && result.body && headers.get('content-type')?.includes('application/json')) {
+      body = JSON.stringify(await result.json(), emptyLists);
+      headers.delete('content-length');
+    } else {
+      body = Buffer.from(await result.arrayBuffer());
+    }
+    response.writeHead(result.status, Object.fromEntries(headers));
+    response.end(body);
+    return;
+  }
+  const body = JSON.stringify(result, empty ? emptyLists : undefined);
+  response.writeHead(status, {'Content-Type':'application/json; charset=utf-8'});
+  response.end(body);
+}
