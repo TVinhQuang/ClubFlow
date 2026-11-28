@@ -1,4 +1,12 @@
-# ClubFlow - PA2 responsive prototype
+# ClubFlow
+
+## PA3 React application
+
+Start the mock with `node mock/server.mjs` at the repository root. In a second terminal, enter `client/`, run `npm ci` and then `npm run dev`. The terminal prints the address of the React application.
+
+For demo accounts, direct routes, build instructions and feature integration, see [FRONTEND.md](FRONTEND.md). The executable API examples are in [docs/api/](docs/api/README.md).
+
+## PA2 responsive prototype archive
 
 ClubFlow helps one student club prepare a recruitment campaign, review applications and confirm an interview schedule. This repository contains all three members' work, integrated from GitHub main at 16a87f2 on 9 November 2026, followed by the final local review. Both feature/b-applications and feature/c are ancestors of that merge; no member branch was replaced or discarded.
 

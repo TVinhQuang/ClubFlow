@@ -162,3 +162,32 @@ Rejected: Carrying completed application-review or scheduling-demo logic into th
 By hand: The user supplied the approved direction, team ownership, student IDs, repository URL and review-before-push instruction. No manually authored code changes by team members are claimed in this entry. Quang's review and B/C implementation are pending and should be recorded when they happen.
 
 Verification: On 2026-11-07 generation, 19/19 Node tests, seven-page structural checks and the static build passed. Separate code reviews found and corrected failed-storage navigation loss, misleading saved messages and missing static mobile navigation; regression coverage was added where appropriate. The browser check stopped because Computer Use could not verify the current Chrome URL. The automatic approval reviewer rejected uploading HTML to the W3C validator without destination approval; the user then chose to let the team run that check manually later. See `checks/README.md`. No browser screenshot or manual team-authored code is claimed. No commit or push occurred.
+
+## PA#3
+
+### 2026-11-28 — Quang's contract and shared mock
+
+- Tool used — OpenAI Codex.
+- Asked for — Continue from the team's PA2 website and prepare a shared foundation that accepts teammates' endpoints.
+- Kept — The PA2 history and design assets, executable examples, per-resource handlers and common role/mode handling.
+- Changed — Added a current-campaign alias before frontend implementation so direct editor routes work without embedding a campaign ID. The initial contract check against an absent mock failed; the implemented mock passed all ten examples with strict values.
+- Rejected — Copying PA2's local sample-account selector and browser data stores into PA3.
+- By hand — Quang supplied the scope and team ownership. Codex wrote the implementation and automated checks.
+
+### 2026-11-28 — Sign-in, campaign setup and shared routes
+
+- Tool used — OpenAI Codex.
+- Asked for — Implement C1–C4 against the contract and support direct entry, role homes and session persistence.
+- Kept — One session context, relative API requests and the existing Inter fonts and design tokens.
+- Changed — A browser test observed Student A at /applicant after following the Apply link and reloading. Sign-in had two competing redirects. The login screen now chooses the return URL in one place. The same test passes through F5 on the original position query.
+- Rejected — Treating a transient URL immediately after submit as proof the destination survived reload.
+- By hand — The team chose the functional split. The browser checks were automated.
+
+### 2026-11-28 — Handoff to Thành and Cường
+
+- Tool used — OpenAI Codex.
+- Asked for — Continue the foundation work and verify independent feature registration before handoff.
+- Kept — The C4 page now registers with the same feature module pattern documented for both teammates. The browser test follows its link from the Executive home.
+- Changed — During inspection the shared Response writer was forwarding the original Content-Length in empty mode even after shortening JSON. The new response regression covers the shortened JSON and a CSV attachment with Vietnamese text. The browser suite restarts real mock processes, verifies Retry without a document reload and can run Nu on the rendered DOM.
+- Rejected — Reusing PA2's score of 99 as evidence for PA3. The current report defers scoring until team integration.
+- By hand — No teammate code or review is claimed. The integration notes describe the pending application and scheduling modules.
