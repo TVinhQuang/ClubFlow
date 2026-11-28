@@ -1,0 +1,19 @@
+# ClubFlow API
+Base path `/api`. Send `Authorization: Bearer <token>` after sign-in. Public reads also work without credentials. All dates in the campaign are local Vietnam time in YYYY-MM-DDTHH:mm format. Identifiers are opaque strings. One active campaign has a working draft and an independent published snapshot. All mutations act on the same in-memory state.
+| Method | Path | Allowed roles | Resource |
+|---|---|---|---|
+| POST | `/api/auth/login` | Public | [01-auth](01-auth.md) |
+| GET | `/api/campaigns/current` | Public | [02-campaigns](02-campaigns.md) |
+| GET | `/api/campaigns/:id/draft` | Executive | [02-campaigns](02-campaigns.md) |
+| PUT | `/api/campaigns/:id/draft` | Executive | [02-campaigns](02-campaigns.md) |
+| POST | `/api/campaigns/:id/publish` | Executive | [02-campaigns](02-campaigns.md) |
+| GET | `/api/campaigns/:id/interview-setup` | Executive | [03-interview-setup](03-interview-setup.md) |
+| PUT | `/api/campaigns/:id/interview-setup` | Executive | [03-interview-setup](03-interview-setup.md) |
+
+JSON errors use `{"error":{"code":"VALIDATION","message":"…","fields":{"name":"…"}}}`. Every error has all three keys. Fields is empty for non-field errors. Indexed field paths use dots, e.g. `departments.0.positions.0.quota`. 200 success, 400 invalid fields or malformed JSON, 401 missing/invalid credentials, 403 wrong role, 404 unknown resource, 409 confirmed/locked, 500 server failure. Successful sign-in is available even in simulated error mode.
+
+## Changes
+
+2026-11-28 — Verified module responses for team integration. CSV responses keep their bytes and download headers. When empty mode changes a JSON body, the mock discards its old Content-Length so clients can finish reading the new body.
+
+2026-11-28 — Initial contract for the shared PA3 foundation.

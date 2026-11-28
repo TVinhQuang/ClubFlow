@@ -1,5 +1,37 @@
 # AI assistance log
 
+## 2026-11-09 - Accepted final snapshot and local commit
+
+Tool: OpenAI Codex, with an independent read-only release preflight.
+
+Asked for: Record Quang's acceptance and commit the completed final PA2 version.
+
+Kept: The reviewed implementation, member attribution, 99/100 assessment, screenshots and honestly scoped local/public validation evidence.
+
+Changed: Updated acceptance and local-release status, refreshed submission-file hashes, and prepared the final commit and archive with its Git history.
+
+Rejected: Inferring authorization for a GitHub push or public W3C upload from the local commit request; changing accepted application behavior during release.
+
+By hand: Quang reported checking all completed work and finding it satisfactory. This is user-reported acceptance, not an additional assistant-performed manual test.
+
+Verification: Release checks and exact archive verification are retained in checks/FINAL_REVIEW.md and the archive's companion verification JSON. Git history records the actual commit outcome.
+
+## 2026-11-09 - Final integrated PA2 review and submission preparation
+
+Tool: OpenAI Codex with collaborating review/implementation assistants; Node.js tests and temporary Playwright/Chrome/PDF reading tools outside the application repository.
+
+Asked for: Synchronize the completed team repository, review all implementation areas while preserving member work, write detailed standalone rules and finish the PA2 submission and evidence.
+
+Kept: All three members' feature architecture, custom CSS, blue/navy/Inter design, generated static pages, local services, original Git history and actual historical prompts. Fetched GitHub and fast-forwarded the clean local checkout from a12878d to 16a87f2; both member feature branches are already ancestors of main. No new push is inferred from this local finalization.
+
+Changed: Integration review reproduced and fixed confirmed-campaign session edits overriding the displayed published snapshot; falsely successful application saves and lost failed submissions; a stale schedule ribbon; label-based position filters; intake captured too early on the submission page; assessment eligibility at start rather than end; a false public timeline phase after confirmation; failed account writes; malformed notifications; and tab-only result-decision feedback. Behavioral regressions failed before fixes. Browser checks exposed avatar/count-badge contrast failures, including translucent badge backgrounds, and dark hover colors with insufficient white-text contrast; corrected token use and dark button states. Standardized margin/padding/gap through shared spacing tokens, retained layouts, and raised statement/CV/note text to 16px. Rewrote AGENTS, README and PROTOTYPE, completed self-assessment and requirement mapping, and recaptured the required screenshots.
+
+Rejected: Replacing members' implementations, migrating the stack, inventing manual authorship/owner approval, rewriting old prompts, including unrelated PA1 material, bypassing real confirmation dates, claiming server/email/CV-upload behavior or treating a structural check as W3C validation. The first contrast-audit pass read theme-transition frames and closed-details content; those false observations were discarded after waiting for settled styles and checking actual visibility. A public W3C rerun was initially blocked by automatic approval review; no upload workaround was used.
+
+By hand: Quang supplied the finalization request and clarified that PA1 resubmission no longer applies. This entry does not claim that team members manually authored assistant fixes or approved each changed file. Prior attribution is retained.
+
+Verification: Final commands, browser audit, screenshots, external-validation status and archive verification are recorded in checks/FINAL_REVIEW.md. Historical entries below describe their original dates and may have limitations superseded by this final evidence.
+
 This log records assistant involvement in the current ClubFlow handoff. It does not attribute assistant-generated code to a human team member. The team owns the submitted result and must be able to explain it. Earlier prompts, manual edits or checks are not reconstructed without evidence.
 
 ## 2026-11-09 — Fixes from a rubric self-check (Nguyễn Thái Cường)
@@ -130,3 +162,68 @@ Rejected: Carrying completed application-review or scheduling-demo logic into th
 By hand: The user supplied the approved direction, team ownership, student IDs, repository URL and review-before-push instruction. No manually authored code changes by team members are claimed in this entry. Quang's review and B/C implementation are pending and should be recorded when they happen.
 
 Verification: On 2026-11-07 generation, 19/19 Node tests, seven-page structural checks and the static build passed. Separate code reviews found and corrected failed-storage navigation loss, misleading saved messages and missing static mobile navigation; regression coverage was added where appropriate. The browser check stopped because Computer Use could not verify the current Chrome URL. The automatic approval reviewer rejected uploading HTML to the W3C validator without destination approval; the user then chose to let the team run that check manually later. See `checks/README.md`. No browser screenshot or manual team-authored code is claimed. No commit or push occurred.
+
+## PA#3
+
+### 2026-11-28 — Quang's contract and shared mock
+
+- Tool used — OpenAI Codex.
+- Asked for — Continue from the team's PA2 website and prepare a shared foundation that accepts teammates' endpoints.
+- Kept — The PA2 history and design assets, executable examples, per-resource handlers and common role/mode handling.
+- Changed — Added a current-campaign alias before frontend implementation so direct editor routes work without embedding a campaign ID. The initial contract check against an absent mock failed; the implemented mock passed all ten examples with strict values.
+- Rejected — Copying PA2's local sample-account selector and browser data stores into PA3.
+- By hand — Quang supplied the scope and team ownership. Codex wrote the implementation and automated checks.
+
+### 2026-11-28 — Sign-in, campaign setup and shared routes
+
+- Tool used — OpenAI Codex.
+- Asked for — Implement C1–C4 against the contract and support direct entry, role homes and session persistence.
+- Kept — One session context, relative API requests and the existing Inter fonts and design tokens.
+- Changed — A browser test observed Student A at /applicant after following the Apply link and reloading. Sign-in had two competing redirects. The login screen now chooses the return URL in one place. The same test passes through F5 on the original position query.
+- Rejected — Treating a transient URL immediately after submit as proof the destination survived reload.
+- By hand — The team chose the functional split. The browser checks were automated.
+
+### 2026-11-28 — Handoff to Thành and Cường
+
+- Tool used — OpenAI Codex.
+- Asked for — Continue the foundation work and verify independent feature registration before handoff.
+- Kept — The C4 page now registers with the same feature module pattern documented for both teammates. The browser test follows its link from the Executive home.
+- Changed — During inspection the shared Response writer was forwarding the original Content-Length in empty mode even after shortening JSON. The new response regression covers the shortened JSON and a CSV attachment with Vietnamese text. The browser suite restarts real mock processes, verifies Retry without a document reload and can run Nu on the rendered DOM.
+- Rejected — Reusing PA2's score of 99 as evidence for PA3. The current report defers scoring until team integration.
+- By hand — No teammate code or review is claimed. The integration notes describe the pending application and scheduling modules.
+
+### 2026-11-28 — Source relocation and PA2 layout
+
+- Tool used — OpenAI Codex.
+- Asked for — Move both milestones' code under the workspace's src directory and carry the missing PA2 layout into the active React application.
+- Kept — Both Git histories and the full PA2 reference. React reuses the PA2 header, campaign CSS, local fonts and avatar. The API and access rules are the same contract tested before the move.
+- Changed — Removed the duplicate static source from the active checkout after confirming all 145 tracked paths in the clean reference. Recreated the Executive workflow and live desktop preview in React. The browser check first failed because the workflow was missing. It now checks the workflow, preview placement and live updates. All 10 contract examples, 5 PA3 Node checks, 66 PA2 Node tests and the browser/Nu checks passed in the new structure.
+- By hand — Quang created the top-level pa and src layout and identified the PA3 layout difference. Codex moved the checkouts and ported the shared UI.
+
+### 2026-11-28 — Single ClubFlow checkout
+
+- Tool used — OpenAI Codex.
+- Asked for — Consolidate ClubFlow into one project and remove the redundant checkout.
+- Kept — The active React app and mock, the PA3 submission structure and the PA2 commit history.
+- Changed — Moved the active repository and its working files directly into the course workspace's src directory. Windows refused to move the whole client directory, so Codex moved its contents individually and verified the repository at its new location. Verified both the Vite build and all five mock checks, including ten contract examples.
+- Rejected — Keeping a second PA2 checkout after verifying that its history was already reachable and the rest of the checkout was redundant.
+- By hand — Quang asked to switch the team to one ongoing project for PA3 and later milestones.
+
+### Local preview entry
+
+- Tool used — OpenAI Codex.
+- Asked for — Diagnose the blank page when opening client/index.html through Live Server.
+- Changed — Confirmed a 404 for the React module on port 5500. Added startup help and a link to the Vite preview in the HTML entry. Rechecked the Live Server response, the Vite build and the campaign API through the preview proxy.
+- By hand — Quang reported and showed the failing URL.
+
+### 2026-11-28 — Team development rules
+
+- Tool used — OpenAI Codex.
+- Asked for — Quang asked to preserve the current interface, use the agreed API for code and tests, document the directory layout and publish the foundation for his teammates.
+- Changed — Expanded AGENTS.md with the existing UI conventions, a sign-in contract example and the paths for a new feature. Linked it from README.md.
+
+### 2026-11-28 — Starting PA3 from an existing PA2 clone
+
+- Tool used — OpenAI Codex.
+- Checked — GitHub's default branch and both earlier feature branches contain PA2. The PA3 client, mock, contract examples and dependency lockfile are on `pa3/foundation`.
+- Changed — Added first-clone and existing-clone commands to the README, with a suggested branch for each teammate and the pull request target for integration.

@@ -1,0 +1,34 @@
+[
+  {
+    "key": "exec",
+    "role": "executive",
+    "id": "u-exec",
+    "name": "Ban điều hành",
+    "email": "exec@clubflow.test",
+    "password": "exec-demo"
+  },
+  {
+    "key": "studentA",
+    "role": "applicant",
+    "id": "u-studenta",
+    "name": "Student A",
+    "email": "studenta@clubflow.test",
+    "password": "studenta-demo"
+  },
+  {
+    "key": "int-content",
+    "role": "interviewer",
+    "id": "iv-content",
+    "name": "Võ Khánh Linh",
+    "email": "int-content@clubflow.test",
+    "password": "int-content-demo"
+  },
+  {
+    "key": "int-comms",
+    "role": "interviewer",
+    "id": "iv-comms",
+    "name": "Đặng Hoài Nam",
+    "email": "int-comms@clubflow.test",
+    "password": "int-comms-demo"
+  }
+]

@@ -1,0 +1,73 @@
+h1,h2,h3,h4,p,dl {margin:0 0 12px}h1{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.2;letter-spacing:-.04em;margin:10px 0 26px}
+h2{font-size:1.35rem;line-height:1.35}h3{font-size:1.1rem}h4{font-size:1rem}.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--panel-shadow);padding:clamp(16px,3vw,30px);margin:0 0 18px;min-width:0}
+.campaign-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.club-name,dt,.position>span{color:var(--muted);font-size:.92rem}.campaign-summary{border-top:4px solid var(--primary)}.campaign-summary h2{font-size:1.8rem}.dates{display:flex;gap:24px;flex-wrap:wrap;padding:16px 0;border-block:1px solid var(--line);margin:20px 0}.dates dd{margin:0;font-weight:600}.position{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.field{display:grid;gap:5px;margin-bottom:16px}.field label,legend{font-weight:650}.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+input,select,textarea,button {color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-sm);min-height:44px;padding:8px 12px}textarea{resize:vertical;min-height:84px}.field input,.field textarea,.field select{width:100%;min-width:0}button{font-weight:600}.button.primary{color:white}.form-fields{padding:0;border:0;margin:0}fieldset{margin:12px 0;padding:16px;border:1px solid var(--line);border-radius:var(--radius);min-width:0}legend{padding:0 6px}.check{display:flex;align-items:center;gap:10px;min-height:44px}.check input{width:18px;min-height:18px}.invalid{color:var(--danger)}[aria-invalid=true]{border-color:var(--danger)}.notice{padding:12px;border-left:3px solid currentColor;background:var(--surface)}button:disabled{opacity:.65}
+@media(max-width:760px){.campaign-content,.two-col{grid-template-columns:minmax(0,1fr)}.actions{gap:8px}.campaign-content{gap:4px}}
+body { padding: 0; overflow-wrap: anywhere; }
+.site-header { position: sticky; top: 0; }
+.header-inner { min-height: 76px; height: auto; }
+.account-identity { display: flex; align-items: center; gap: var(--space-3); }
+.workspace-context { padding-bottom: var(--space-2); }
+.workspace-context + #main { padding-top: var(--space-7); }
+.workspace-breadcrumb { margin-bottom: var(--space-3); }
+.workflow-step.pending {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-inline-start: 1px solid var(--line);
+  color: var(--muted);
+}
+.form-layout > form { min-width: 0; }
+.campaign-preview { top: 110px; }
+.form-panel h2 { margin-bottom: var(--space-5); }
+.login-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  gap: var(--space-10);
+  align-items: start;
+  max-width: 1040px;
+  margin: var(--space-7) auto 0;
+}
+.login-intro dl {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+.login-intro dl > div { border-inline-start: 2px solid var(--mint-strong); padding-inline-start: var(--space-4); }
+.login-intro dt { color: var(--ink); font-weight: 650; }
+.login-intro dd { color: var(--muted); margin: 0; }
+.login-form h2 { margin-bottom: var(--space-6); }
+.login-form .button { width: 100%; }
+.actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.actions > a:not(.button) { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); }
+@media (max-width: 1023px) {
+  .header-inner { flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .site-navigation {
+    position: static;
+    order: 3;
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .site-navigation > a { padding: 0; white-space: normal; }
+  .site-navigation > a.active { background: transparent; }
+}
+@media (max-width: 767px) {
+  .workflow-step.pending { flex-direction: column; justify-content: center; gap: var(--space-2); padding: var(--space-3) var(--space-2); text-align: center; }
+  .workflow-tabs > a.workflow-step { justify-content: center; }
+  .login-layout { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-4); }
+  .login-form { order: -1; }
+  .login-intro { display: contents; }
+  .login-intro h1 { order: -2; }
+  .header-actions { gap: var(--space-2); }
+  .header-actions > .button { padding-inline: var(--space-3); min-height: 44px; font-size: .875rem; }
+}
+@media (max-width: 440px) {
+  .account-identity { display: none; }
+}

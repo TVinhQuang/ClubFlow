@@ -1,63 +1,35 @@
-# ClubFlow team rules
+# Quy ước phát triển ClubFlow
 
-These rules apply to this PA2 repository, including work assisted by AI. Preserve the ClubFlow layout implemented here: horizontal site navigation, avatar account menu, sticky three-step recruitment workflow, a large campaign form on the left, and its preview on the right. The reference is `index.html`, generated from `src/templates/layout.js` and `src/features/campaign/view.js`, with the styles in `src/styles/`. No external demo folder is required; README.md describes the layout and how to open it.
+Áp dụng cho toàn bộ repo. Quang phụ trách nền tảng chung và C1–C4, Thành phụ trách C5–C7 và C11, Cường phụ trách C8–C10. Dùng danh tính Git của người thực sự đóng góp và ghi yêu cầu, kết quả quan sát được vào [AI-LOG.md](AI-LOG.md) trong quá trình làm.
 
-## Ownership and current scope
+## 1. Phát triển tiếp trên giao diện hiện có
 
-| Owner | Scope | Entry points |
-| --- | --- | --- |
-| Trần Vinh Quang — 24127523 (A) | Shared foundation and screen 1: campaign creation | `index.html`, `src/templates/`, `src/shared/`, `src/styles/`, `src/features/campaign/`, tooling and team rules |
-| Lê Tấn Thành — 24127540 (B) | Screen 2: application review | `applications.html`, `src/features/applications/` |
-| Nguyễn Thái Cường — 24127336 (C) | Screen 3: interview scheduling | `schedule.html`, `src/features/schedule/` |
+- Trước khi thêm màn hình, mở trang gần nhất của cùng vai trò và dùng trang đó làm mẫu. Giữ bố cục, header, điều hướng theo vai trò, thanh bước của Ban điều hành và cách trình bày biểu mẫu đang dùng. Bản React hiện tại là mốc đối chiếu. Có thể tra giao diện PA2 ở commit `b297635`.
+- Dùng lại component trong [client/src/shared/](client/src/shared/) và các biến CSS, font Inter cục bộ, màu, khoảng cách, kiểu nút và thẻ trong [client/src/design/](client/src/design/). Giữ nội dung tiếng Việt và cả hai giao diện sáng, tối. Chỉ thay đổi thiết kế dùng chung khi nhiệm vụ yêu cầu.
+- Dùng React, Vite, BrowserRouter, liên kết của router, CSS cục bộ và điều khiển biểu mẫu HTML. Mỗi trang có một `h1`. Mỗi ô nhập có nhãn nhìn thấy được và liên kết với thông báo lỗi của chính ô đó. Nút độc lập trên điện thoại có vùng bấm ít nhất 44 px. Trao đổi với nhóm trước khi thêm thư viện.
+- Dùng `Guard` chung cho trang theo vai trò. Khi mở URL được bảo vệ, người chưa đăng nhập đi qua trang đăng nhập rồi quay lại đúng URL nếu có quyền, kể cả phần query. Người sai vai trò về trang chủ của mình. Kiểm tra cả khi mở link trực tiếp và khi tải lại.
 
-Screens 2 and 3 are implemented by their owners. On 2026-11-09, at Cường's request, branch `feature/c` also added the role pages (`login`, `apply`, `my-applications`, `interviews`, `results`), filled the public pages and changed shared files, Screen 1 and Screen 2 (see `AI-LOG.md`). **These cross-area changes are pending review by Quang (shared files, Screen 1) and Thành (Screen 2)** before merging to `main`. Do not claim another member's work. Coordinate shared-file changes with Quang; keep feature-specific work inside its module.
+## 2. Viết code và test theo API đã chốt
 
-Services passed to every `mount(container, services)`: `ui`, `session` (sample accounts, no passwords), `notifications` (in-app only), `campaignStore`, `applicationsStore`, `scheduleStore`, `assessmentsStore`, `resultsStore`, `getApplications`, `refreshNotifications`. Pages declare allowed roles through `body[data-roles]`; `src/app.js` shows an access notice for other roles. Once `scheduleStore.isConfirmed()` is true, Screen 1, Screen 2 decisions/notes and the schedule are read-only.
+- Tra phương thức, đường dẫn và quyền truy cập trong [danh mục API](docs/api/README.md), rồi đọc file tài nguyên được liên kết. Client, mock, dữ liệu mẫu và test đều phải khớp với cùng đặc tả về tham số, header, kiểu và tên trường, mã trạng thái, nội dung trả về và cấu trúc lỗi.
+- Khi viết test, lấy request và kết quả mong đợi từ ví dụ trong đặc tả. Kiểm tra cả trường hợp thành công và lỗi liên quan. Ví dụ với `POST /api/auth/login`, thông tin hợp lệ trả `200` cùng `token` và `user`. Sai mật khẩu trả `401` cùng `error.code`, `error.message` và `error.fields`. Xem [đặc tả đăng nhập](docs/api/01-auth.md).
+- Khi code hoặc test lệch đặc tả đã chốt, sửa phần bị lệch. Nếu tính năng cần endpoint hoặc trường mới, trao đổi với thành viên phụ trách dữ liệu đó. Sau khi thống nhất, cập nhật danh mục, đặc tả, ví dụ và mục `Changes` của tài nguyên. Commit hợp đồng trước, tiếp đến mock, rồi mới tới frontend sử dụng endpoint.
+- Gọi đường dẫn tương đối `/api/…` qua lớp API dùng chung. Dùng dữ liệu mock từ server và giữ cùng ID khi một hồ sơ đi qua nhiều tính năng. Mỗi màn hình đọc dữ liệu cần thể hiện trạng thái đang tải, lỗi có nút **Thử lại** và dữ liệu rỗng. Không nhúng bản ghi nghiệp vụ vào component hoặc lấy dữ liệu từ kho lưu trữ của PA2.
 
-## Stack and source of truth
+## 3. Đặt mã nguồn đúng thư mục
 
-- Use static HTML, custom CSS and vanilla JavaScript ES modules. Node.js **22 or newer** runs the dependency-free development, generation, build and test scripts. Do not introduce React, SolidJS, a CSS framework or a package dependency without a team decision.
-- Use real relative `.html` links. All twelve pages must open directly through an HTTP server; preserve useful static HTML when JavaScript is disabled. JavaScript progressively adds local form interactions, storage, dialogs and theme/menu controls.
-- Edit `src/templates/layout.js` for shared markup and `src/features/campaign/view.js` for screen 1 markup. Run `npm run generate` to update the generated root HTML files. Do not maintain separate hand-edited copies of generated markup.
-- Use `src/shared/ui.js` for icons, escaping, toast and dialog behavior. Each feature exports `mount(container, services)` and returns a cleanup function. `src/app.js` mounts the page selected by `body[data-view]`; navigation loads another HTML page.
-- Keep shared CSS in `src/styles/tokens.css`, `base.css`, `shell.css` and `common.css` (page utilities used by several features). Each feature has its own stylesheet and namespace: `campaign.css`, `applications.css`, `schedule.css`, `results.css`, `interviews.css`, `applicant.css`, `account.css`, `public.css`. Use shared tokens rather than copied shell rules. The folder map is in README.md.
+Mọi đường dẫn dưới đây tính từ gốc repo ClubFlow, tức thư mục `src/` trong workspace môn học. Phát triển trong cùng một ứng dụng. Khi thêm tính năng, làm theo ví dụ tích hợp C4 trong [FRONTEND.md](FRONTEND.md).
 
-## Visual and accessibility contract
+| Phần việc | Vị trí và cách dùng |
+| --- | --- |
+| Đặc tả API | `docs/api/` chứa danh mục endpoint và file đặc tả theo tài nguyên. |
+| Mock và dữ liệu ban đầu | `mock/routes/<feature>.mjs` chứa handler, `mock/data/<feature>.json` chứa dữ liệu mẫu nếu cần. Server tự nạp module khi khởi động. |
+| Màn hình tính năng mới | Đặt component trong `client/src/features/<feature>/`, khai báo đường dẫn và vai trò tại `routes.jsx` trong cùng thư mục. Router tự nạp các file này. Ghi URL và endpoint của màn hình vào bảng route trong `FRONTEND.md`. |
+| Giao diện và logic dùng chung | `client/src/design/` chứa CSS và tài nguyên thiết kế. `client/src/shared/` chứa component, API client và phiên đăng nhập. `shared/` ở gốc repo chứa logic dùng chung cho client và mock, như kiểm tra dữ liệu. |
+| Kiểm thử và bản build | `checks/` chứa kiểm tra hợp đồng, mock và trình duyệt. `client/dist/` do Vite sinh bằng `npm run build`. Chỉnh mã giao diện trong `client/src/`. |
 
-- Brand blue is `#006bff`; navy is `#181c31`. Use the shared color tokens, including dark-theme tokens, rather than arbitrary new colors. Use Inter with the supplied system-font fallback.
-- Main content has a maximum width of **1440px**. Use spacing values **4, 8, 12, 16, 24, 32, 40, 48px**. Reuse the card, control and navigation rules in `src/styles/base.css`, `shell.css` and `campaign.css`; shared colors and dimensions are defined in `tokens.css` in the same directory.
-- Main form boundaries are **767px**, **1099px** and **1439px**; the shared header also adapts at **1023px** and **1279px**. At small widths stack content, preserve source order, and keep actions reachable. The duplicate sidebar preview may hide because the full Preview action remains available. Do not hide required form content to make a screenshot fit.
-- Interactive targets should be at least **44 × 44px**; form text is at least **16px**. Keep visible keyboard focus. Associate labels and errors with controls, expose status changes accessibly, and restore focus after dialogs.
-- Each page has one `h1`. Prefer semantic HTML and real buttons/links; do not create click-only `div` controls. Escape user-supplied strings before HTML interpolation. No `!important`.
-- Product UI stays in Vietnamese. Keep prototype/development explanations in the shared footer or documentation, rather than placing implementation details inside the user's task flow.
+## Kiểm tra trước khi bàn giao
 
-## Shared data contract
-
-```js
-Campaign = {
-  id, name, club, description, instructions,
-  open, close, // local date-time strings: YYYY-MM-DDTHH:mm
-  positions: [{ id, department, name, quota, description, requirements }]
-}
-```
-
-`quota` is a positive integer for publishing; draft fields may be incomplete. Campaign and position IDs stay stable across edits. Never use a row index or a label as a persisted ID.
-
-Create the shared store with `createCampaignStore(storage, options)` from `src/features/campaign/store.js`. Its interface is `getDraft()`, `getPublished()`, `saveDraft(campaign)`, `publish(campaign)` and `getMeta()`. Options include `now` and `getApplications`. The app passes `services.campaignStore` and `services.ui` to feature modules. B/C read published data through the store, not another feature's DOM, and must agree their application-data interface before wiring it.
-
-- Storage envelope version: `schemaVersion: 1`; localStorage key: `clubflow.pa2.campaign.v1`.
-- Draft and published campaign are separate snapshots. Saving a draft must not unpublish or silently replace the published snapshot. Publish validates complete fields, valid dates, closing after opening, and at least one valid position.
-- `getMeta()` reports timestamps, storage warnings, persistence and publication state. `persistedSavedAt` is the timestamp of the last successful durable write, distinct from an in-memory `savedAt`; keep session working copies compatible with that durable baseline after write failures. Show storage failures honestly; do not report durable saving when persistence failed.
-- The campaign controller uses sessionStorage key `clubflow.pa2.campaign.working.v1` to retain unsaved working edits during navigation. It is distinct from an explicit saved draft.
-- Do not remove a position with linked applications. Do not implement scheduling availability or applicant records inside campaign code. B/C own those sample datasets and behavior.
-- This prototype has no backend, authentication, email delivery or real applicant records. Do not invent server success, account security, confirmation emails or other live-service behavior.
-
-## Workflow and evidence
-
-1. Read this file and the relevant module before editing. Suggested branches are `feature/a-campaign`, `feature/b-applications`, and `feature/c-schedule`; these names do not imply branches already exist.
-2. Keep changes scoped to your ownership. Agree changes to shared contracts before implementing a dependency between screens.
-3. After changing markup, run `npm run generate`. Before handoff, run `npm test`, `npm run check` and `npm run build`; record the actual results and limitations.
-4. Check desktop, tablet and mobile layouts, keyboard navigation, labels/errors, storage failure, draft/publish separation and page-to-page navigation. A local structural check is not W3C validation or a browser screenshot.
-5. Update the English `PROTOTYPE.md`, `AI-LOG.md` and `brief.md` honestly. Never mark unperformed checks, screenshots or another member's implementation as complete.
-
-**Current review gate:** On 2026-11-08, Quang reported completing his manual checks, accepted this handoff and explicitly requested W3C validation and a push of the completed work to <https://github.com/TVinhQuang/ClubFlow>. That request authorizes the current validation, commit and push to `origin/main`; the earlier review-before-push gate is satisfied. Coordinate review of later changes with their owners; later commits, pushes, merges or publication require an explicit user request.
+- Chạy `npm test` từ gốc repo. Lệnh này khởi động mock riêng và chạy bộ kiểm tra hợp đồng của môn với `--strict-values`. Khi thêm bộ test cho tính năng, chạy cả bộ test đó.
+- Khi sửa UI, đối chiếu màn hình với trang mẫu ở 360, 768 và 1280 px, kiểm tra sáng/tối và luồng theo vai trò. Chạy `npm run build` rồi thử bản build với bốn chế độ mock `normal`, `slow`, `error`, `empty` theo [hướng dẫn chạy](FRONTEND.md).
+- Với thay đổi chỉ thuộc UI, xem `git diff -- docs/api mock` trước khi commit để phát hiện thay đổi ngoài phạm vi.
