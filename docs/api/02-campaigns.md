@@ -1,5 +1,5 @@
 # Campaigns
-No query parameters. For all paths with :id, use the active campaign ID. Unknown ID gives 404, protected routes require an Executive token (401/403). Writes after schedule confirmation give 409. Invalid JSON or fields give 400.
+No query parameters. For all paths with :id, use the active campaign ID or the alias current. This alias also works before publication. Unknown ID gives 404, protected routes require an Executive token (401/403). Writes after schedule confirmation give 409. Invalid JSON or fields give 400.
 GET /api/campaigns/current returns the published campaign (null before the first publication), offered availability windows and the confirmation flag. It is public. Each slot has id, startsAt and endsAt. GET draft returns the editable campaign and confirmed. PUT draft saves without publishing. POST publish validates the submitted object atomically, and updates both snapshots on success. A failed publish preserves both. The request body for both writes is the campaign object below. The response includes the saved campaign and confirmed. Saving a draft prunes obsolete position IDs from interviewer assignments.
 All keys in the example are required. An ID must be a stable identifier string (1–80 ASCII letters, digits, hyphens or underscores), unique among all department/position rows. New rows get new IDs. The campaign ID matches the path. name, club and row names are strings up to 120 characters. description, instructions and position descriptions/requirements are strings up to 2000. opensAt/closesAt are local date-time strings. departments/positions are arrays, quota is an integer 1–999 for publication. In a draft, text and dates can be empty, quota may be null, arrays can be empty. Publication requires nonblank fields, at least one department, at least one position per department, and closing later than opening. Provided dates and quota must be valid even on draft save.
 
@@ -85,4 +85,5 @@ Content-Type: application/json
 
 ## Changes
 
+2026-11-28 — Added the current alias so an Executive can open the editor before publication without a hard-coded id.
 2026-11-28 — Initial contract for the shared PA3 foundation.

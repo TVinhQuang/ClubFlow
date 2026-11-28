@@ -1,5 +1,5 @@
 # Interview setup
-Executive only. No query parameters. Required :id is the active campaign ID. GET returns settings, catalogs, the working draft's departments and the confirmed flag. PUT accepts the complete settings object and returns the updated GET shape. A slot is an availability window; C8 can select interviews within it using the chosen duration. Use the shared interviewer user ID for C10.
+Executive only. No query parameters. Required :id is the active campaign ID or current. GET returns settings, catalogs, the working draft's departments and the confirmed flag. PUT accepts the complete settings object and returns the updated GET shape. A slot is an availability window; C8 can select interviews within it using the chosen duration. Use the shared interviewer user ID for C10.
 The three settings fields are required. duration is integer 15, 20 or 30. roomIds is a nonempty list of unique strings from rooms. assignments is an array of zero or more assigned interviewers (unique interviewerId from the catalog). Each assignment requires nonempty unique positionIds from draft departments and slotIds from the slots catalog. Omitting an interviewer removes that assignment. Dates in one campaign share the same timeline.
 Errors: 400 malformed JSON, unknown/duplicate selections or invalid duration; 401 missing or invalid token; 403 wrong role; 404 unknown campaign; 409 write after confirmation.
 ```http
@@ -31,4 +31,5 @@ Content-Type: application/json
 
 ## Changes
 
+2026-11-28 — Added the current alias for the setup editor.
 2026-11-28 — Initial contract for the shared PA3 foundation.
