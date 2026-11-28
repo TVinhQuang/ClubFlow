@@ -1,6 +1,6 @@
 # ClubFlow PA3
 
-This is the active React application. The surrounding course workspace keeps assignments and submitted ZIPs under `pa/` and the two checkouts under `src/`. The standalone PA2 prototype is in `src/PA2-reference/`. Commit `b297635` also records the final PA2 source in this repository's history.
+ClubFlow is developed as one React project. The repository root is the course workspace's `src/` directory. Assignment documents and submitted ZIPs are in the sibling `pa/` directory. The final PA2 source is available in Git at `b297635`.
 
 ## Run the app
 

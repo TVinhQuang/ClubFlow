@@ -9,3 +9,7 @@ Follow docs/api/ before connecting screens. Use relative API paths, one shared s
 ## Follow-up request (English translation)
 
 The PA3 link works, but its layout is missing parts of PA2. The assignment directories have been reorganized. Move the PA2 source and the PA3 work into the workspace's src folder so the application is easier to develop.
+
+## Repository consolidation request (English translation)
+
+Combine the two setups into one. From PA3 onward, the team develops the full website as one project. Remove the duplicate checkout after consolidation.

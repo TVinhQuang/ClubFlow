@@ -24,7 +24,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. To check the production build, stop the dev server and run `npm run build`, then `npx vite preview` in `client/`. Both servers forward relative `/api` requests to port 3001. The client bundles its font and styles for offline use. In the course workspace, open `src/ClubFlow/` for PA3 and `src/PA2-reference/` for the static PA2 prototype. Run PA3 with Vite and the mock API.
+Open the local URL printed by Vite. To check the production build, stop the dev server and run `npm run build`, then `npx vite preview` in `client/`. Both servers forward relative `/api` requests to port 3001. The client bundles its font and styles for offline use. In the course workspace, `src/` is the ClubFlow repository root. Its web entry is `client/index.html`, served by Vite.
 
 On PowerShell, set `$env:MOCK_MODE='slow'` before starting the mock to see the loading state. Use `error` or `empty` the same way. To test Retry, restart the mock in `normal` mode and click **Thử lại** in the same browser tab. Restarting resets demo data; the same token still identifies the signed-in account.
 

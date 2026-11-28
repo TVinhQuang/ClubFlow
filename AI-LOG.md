@@ -199,3 +199,12 @@ Verification: On 2026-11-07 generation, 19/19 Node tests, seven-page structural 
 - Kept — Both Git histories and the full PA2 reference. React reuses the PA2 header, campaign CSS, local fonts and avatar. The API and access rules are the same contract tested before the move.
 - Changed — Removed the duplicate static source from the active checkout after confirming all 145 tracked paths in the clean reference. Recreated the Executive workflow and live desktop preview in React. The browser check first failed because the workflow was missing. It now checks the workflow, preview placement and live updates. All 10 contract examples, 5 PA3 Node checks, 66 PA2 Node tests and the browser/Nu checks passed in the new structure.
 - By hand — Quang created the top-level pa and src layout and identified the PA3 layout difference. Codex moved the checkouts and ported the shared UI.
+
+### 2026-11-28 — Single ClubFlow checkout
+
+- Tool used — OpenAI Codex.
+- Asked for — Consolidate ClubFlow into one project and remove the redundant checkout.
+- Kept — The active React app and mock, the PA3 submission structure and the PA2 commit history.
+- Changed — Moved the active repository and its working files directly into the course workspace's src directory. Windows refused to move the whole client directory, so Codex moved its contents individually and verified the repository at its new location. Verified both the Vite build and all five mock checks, including ten contract examples.
+- Rejected — Keeping a second PA2 checkout after verifying that its history was already reachable and the rest of the checkout was redundant.
+- By hand — Quang asked to switch the team to one ongoing project for PA3 and later milestones.
