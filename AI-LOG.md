@@ -208,3 +208,10 @@ Verification: On 2026-11-07 generation, 19/19 Node tests, seven-page structural 
 - Changed — Moved the active repository and its working files directly into the course workspace's src directory. Windows refused to move the whole client directory, so Codex moved its contents individually and verified the repository at its new location. Verified both the Vite build and all five mock checks, including ten contract examples.
 - Rejected — Keeping a second PA2 checkout after verifying that its history was already reachable and the rest of the checkout was redundant.
 - By hand — Quang asked to switch the team to one ongoing project for PA3 and later milestones.
+
+### Local preview entry
+
+- Tool used — OpenAI Codex.
+- Asked for — Diagnose the blank page when opening client/index.html through Live Server.
+- Changed — Confirmed a 404 for the React module on port 5500. Added startup help and a link to the Vite preview in the HTML entry. Rechecked the Live Server response, the Vite build and the campaign API through the preview proxy.
+- By hand — Quang reported and showed the failing URL.
