@@ -47,7 +47,11 @@ On PowerShell, set `$env:MOCK_MODE='slow'` before starting the mock to see the l
 | `/interviewer` | Interviewer | C2 | GET `/api/campaigns/current` |
 | `/executive/campaign` | Executive | C3 | GET and PUT `/api/campaigns/current/draft`, POST `/api/campaigns/current/publish` |
 | `/executive/setup` | Executive | C4 | GET and PUT `/api/campaigns/current/interview-setup` |
-| `/applicant/apply?position=position-content` | Applicant | C1 → C5 handoff | Holds the selected position through sign-in. The C5 form and submission endpoint belong to Thành. |
+| `/applicant/apply` | Applicant | C5 | GET `/api/campaigns/current`, GET `/api/applications/mine`, POST `/api/applications` |
+| `/applicant/applications` | Applicant | C6, C11 | GET `/api/applications/mine`, GET `/api/notifications`, PATCH `/api/notifications/:id/read` |
+| `/applicant/applications/:id` | Applicant | C5, C6, C11 | GET `/api/applications/:id`, GET `/api/applications/:id/cv` |
+| `/executive/applications` | Executive | C7 | GET `/api/applications`, GET `/api/campaigns/current`, GET `/api/applications/export`, GET `/api/applications/:id/cv`, PATCH `/api/applications/:id/screening` |
+| `/executive/results` | Executive | C11 | GET `/api/applications`, PATCH `/api/applications/:id/outcome`, POST `/api/applications/outcomes/publish` |
 
 A signed-out visitor opening a protected URL returns to that URL after authorized sign-in. A visitor with the wrong role returns to their own home. The session survives a reload in the same tab and clears on sign-out.
 
@@ -92,4 +96,4 @@ For the optional browser check, build the client, free port 3001, and run `node 
 
 ## Not done
 
-This branch covers the shared foundation and C1–C4. C5–C7 and C11 await Thành's feature modules, and C8–C10 await Cường's. The Applicant and Interviewer home screens and access checks work. A01/A02, CV handling, the scheduling/assessment records and final notifications belong to the remaining modules. Review the complete three-role flow and rebuild `client/dist/` after integration.
+This branch covers the shared foundation (C1–C4) and Thành's application workflows (C5–C7, C11). C8–C10 await Cường's feature modules. Interview schedule slots on A01/A02 remain empty until C9 confirms the schedule, and the `Tiếp tục xếp lịch phỏng vấn` link leads to `/executive/schedule` which will mount Cường's screen once integrated. Rebuild `client/dist/` after final team integration.
