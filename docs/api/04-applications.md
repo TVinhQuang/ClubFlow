@@ -108,7 +108,7 @@ Content-Type: application/json
 ```
 
 ```http
-GET /api/applications?status=submitted&page=1&limit=5
+GET /api/applications?status=submitted&sort=oldest&page=1&limit=5
 Authorization: Bearer {{token:exec}}
 ```
 
@@ -119,14 +119,18 @@ Content-Type: application/json
 {"applications":[{"id":"A01","campaignId":"campaign-media-2026","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","applicantId":"u-studenta","studentName":"Student A","studentId":"24127001","email":"studenta@clubflow.test","year":"Năm 2","major":"Công nghệ thông tin","motivation":"…","cvFileName":"StudentA_Content_CV.pdf","slotIds":["slot-am1"],"status":"submitted","internalNote":"…","submittedAt":"…","interview":null,"assessment":null,"outcome":null,"outcomePublished":false}, …],"total":…,"page":1,"limit":5,"totalPages":…,"stats":{"total":…,"submitted":…,"shortlisted":…,"rejected":…,"pass":…,"fail":…,"uniqueApplicants":…},"confirmed":false}
 ```
 
+> `GET /api/applications/export` (Executive) returns `200 OK` with `Content-Type: text/csv; charset=utf-8` and `Content-Disposition: attachment; filename="clubflow-applications.csv"`. Calling as a non-Executive returns `403`:
+
 ```http
 GET /api/applications/export
-Authorization: Bearer {{token:exec}}
+Authorization: Bearer {{token:studentA}}
 ```
 
 ```http
-HTTP/1.1 200 OK
-Content-Type: text/csv; charset=utf-8
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error":{"code":"FORBIDDEN","message":"…","fields":{}}}
 ```
 
 ```http
@@ -141,14 +145,18 @@ Content-Type: application/json
 {"application":{"id":"A01","campaignId":"campaign-media-2026","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","applicantId":"u-studenta","studentName":"Student A","studentId":"24127001","email":"studenta@clubflow.test","year":"Năm 2","major":"Công nghệ thông tin","motivation":"…","cvFileName":"StudentA_Content_CV.pdf","slotIds":["slot-am1"],"status":"submitted","submittedAt":"…","interview":null,"outcome":null,"outcomePublished":false}}
 ```
 
+> `GET /api/applications/:id/cv` returns `200 OK` with `Content-Type: application/pdf` for Executive, the owning Applicant, or an Interviewer assigned to that position. An unassigned Interviewer receives `403`:
+
 ```http
 GET /api/applications/A01/cv
-Authorization: Bearer {{token:exec}}
+Authorization: Bearer {{token:int-comms}}
 ```
 
 ```http
-HTTP/1.1 200 OK
-Content-Type: application/pdf
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error":{"code":"FORBIDDEN","message":"…","fields":{}}}
 ```
 
 ```http
