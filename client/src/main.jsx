@@ -6,7 +6,6 @@ import {Page,Resource,dateTime} from './shared/ui.jsx';
 import {PublicPage} from './pages/Public.jsx';
 import {Login} from './pages/Login.jsx';
 import {Campaign} from './pages/Campaign.jsx';
-import {Setup} from './pages/Setup.jsx';
 import '../../assets/fonts/fonts.css';
 import '../../src/styles/tokens.css';
 import '../../src/styles/base.css';
@@ -16,7 +15,6 @@ const roleNames={executive:'Ban điều hành',applicant:'Ứng viên',interview
 const extensions=Object.values(import.meta.glob('./features/*/routes.jsx',{eager:true})).flatMap(module=>module.default);
 const pages=[
   {path:'/executive/campaign',role:'executive',label:'Chuẩn bị đợt tuyển',component:Campaign},
-  {path:'/executive/setup',role:'executive',label:'Cấu hình phỏng vấn',component:Setup},
   ...extensions
 ];
 function ApplyHandoff(){
