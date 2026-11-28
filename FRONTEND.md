@@ -24,7 +24,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. To check the production build, stop the dev server and run `npm run build`, then `npx vite preview` in `client/`. Both servers forward relative `/api` requests to port 3001. The client bundles its font and styles for offline use. The root HTML pages belong to the PA2 prototype.
+Open the local URL printed by Vite. To check the production build, stop the dev server and run `npm run build`, then `npx vite preview` in `client/`. Both servers forward relative `/api` requests to port 3001. The client bundles its font and styles for offline use. In the course workspace, open `src/ClubFlow/` for PA3 and `src/PA2-reference/` for the static PA2 prototype. Run PA3 with Vite and the mock API.
 
 On PowerShell, set `$env:MOCK_MODE='slow'` before starting the mock to see the loading state. Use `error` or `empty` the same way. To test Retry, restart the mock in `normal` mode and click **Thử lại** in the same browser tab. Restarting resets demo data; the same token still identifies the signed-in account.
 
@@ -74,6 +74,8 @@ Start your feature branch from the team's `pa3/foundation` commit. The C4 page i
 **For a mock endpoint**, copy the export shape in [mock/routes/setup.mjs](mock/routes/setup.mjs). Its default export is an array. Each entry has `method`, `path`, `roles` and `handle`. Use role names from the table above, or `[]` for a public endpoint. The handler receives `{request, url, params, user, state, json}`. Use `params.id` for path parameters, `url.searchParams` for filters, and `await json()` for a JSON object. The server has already resolved `user.id` from the token. Each feature checks ownership or assignment for its own records. Throw `ApiError` from `mock/http.mjs` for documented errors. Return a JSON value with an optional route-level `status` (default 200), or a Node `Response` to specify a PDF/CSV content type or individual response status. For a multipart upload use the incoming `request` stream and its content type.
 
 **For a browser screen**, use the default export in [the working C4 route module](client/src/features/interview-setup/routes.jsx). Each entry supplies `{path, role, component, label}`; omit `label` for deep links. In a component, `useSession().api(path, options)` attaches the token and returns the decoded response. It accepts JSON or `FormData` as `body`; field errors are available on `err.fields`. The shared `Resource` component handles loading, request cancellation and Retry; the screen renders the empty state for its data.
+
+On the primary Executive routes for review and scheduling, set the optional `step` property to `'C7'` or `'C8'` to enable that link in the workflow bar.
 
 ### Shared data between the three parts
 

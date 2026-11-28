@@ -191,3 +191,11 @@ Verification: On 2026-11-07 generation, 19/19 Node tests, seven-page structural 
 - Changed — During inspection the shared Response writer was forwarding the original Content-Length in empty mode even after shortening JSON. The new response regression covers the shortened JSON and a CSV attachment with Vietnamese text. The browser suite restarts real mock processes, verifies Retry without a document reload and can run Nu on the rendered DOM.
 - Rejected — Reusing PA2's score of 99 as evidence for PA3. The current report defers scoring until team integration.
 - By hand — No teammate code or review is claimed. The integration notes describe the pending application and scheduling modules.
+
+### 2026-11-28 — Source relocation and PA2 layout
+
+- Tool used — OpenAI Codex.
+- Asked for — Move both milestones' code under the workspace's src directory and carry the missing PA2 layout into the active React application.
+- Kept — Both Git histories and the full PA2 reference. React reuses the PA2 header, campaign CSS, local fonts and avatar. The API and access rules are the same contract tested before the move.
+- Changed — Removed the duplicate static source from the active checkout after confirming all 145 tracked paths in the clean reference. Recreated the Executive workflow and live desktop preview in React. The browser check first failed because the workflow was missing. It now checks the workflow, preview placement and live updates. All 10 contract examples, 5 PA3 Node checks, 66 PA2 Node tests and the browser/Nu checks passed in the new structure.
+- By hand — Quang created the top-level pa and src layout and identified the PA3 layout difference. Codex moved the checkouts and ported the shared UI.

@@ -5,3 +5,7 @@ Start my part now, building on our PA2 website. My part provides the shared foun
 ## Previously agreed scope supplied to the assistant
 Quang owns C1–C4, the React shell, session, guard, four demo accounts, campaign and interview setup, and the shared mock. Thành owns applications and results. Cường owns scheduling and assessment. The teaching update requires return to the intended authorized URL, persistence on reload, and redirecting a wrong-role visitor to their own home.
 Follow docs/api/ before connecting screens. Use relative API paths, one shared session and the PA2 visual system. Document missing endpoints and coordinate changes before editing the contract or mock during UI work. Verify the build offline, all four modes, direct URLs, sign-in and the three rubric widths. Record actual checks in AI-LOG.md.
+
+## Follow-up request (English translation)
+
+The PA3 link works, but its layout is missing parts of PA2. The assignment directories have been reorganized. Move the PA2 source and the PA3 work into the workspace's src folder so the application is easier to develop.

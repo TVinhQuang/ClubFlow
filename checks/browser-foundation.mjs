@@ -90,6 +90,8 @@ try {
   await link('Ban điều hành').click();
   await link('Cấu hình phỏng vấn').click();
   await page.waitForURL(base+'/executive/setup');
+  const workflow = page.getByRole('navigation',{name:'Các bước tuyển thành viên'});
+  await workflow.getByRole('link',{name:/Chuẩn bị đợt tuyển/}).waitFor();
   await page.getByLabel('Thời lượng mỗi buổi').selectOption('30');
   await page.getByRole('button',{name:'Lưu cấu hình'}).click();
   await page.getByText('Đã lưu cấu hình phỏng vấn.').waitFor();
@@ -97,10 +99,16 @@ try {
   assert.equal(await page.getByLabel('Thời lượng mỗi buổi').inputValue(),'30');
   await page.goto(base+'/executive/campaign');
   const name=page.getByLabel('Tên đợt tuyển',{exact:true});
+  const livePreview=page.getByRole('complementary',{name:'Xem trước trang ứng tuyển'});
+  await livePreview.waitFor();
+  const editorBox=await name.boundingBox();
+  const previewBox=await livePreview.boundingBox();
+  assert.ok(previewBox.x > editorBox.x + editorBox.width, 'Desktop preview sits beside the campaign form');
   await name.fill('');
   await page.getByRole('button',{name:'Công bố đợt tuyển'}).click();
   assert.equal(await name.getAttribute('aria-invalid'),'true');
   await name.fill('Đợt tuyển thử giao diện');
+  await livePreview.getByText('Đợt tuyển thử giao diện',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Thêm ban',exact:true}).click();
   await page.getByRole('button',{name:'Xóa ban',exact:true}).last().click();
   await page.getByRole('button',{name:'Lưu bản nháp'}).click();

@@ -2,11 +2,27 @@ import {useState} from 'react';
 import {Link} from 'react-router-dom';
 import {campaignErrors} from '../../../shared/validation.js';
 import {useSession} from '../shared/session.jsx';
-import {Field,Notice,Page,Resource} from '../shared/ui.jsx';
+import {dateTime,Field,Notice,Page,Resource} from '../shared/ui.jsx';
 import {CampaignView} from './Public.jsx';
 const draftPath='/api/campaigns/current/draft';
 const blankPosition=()=>({id:crypto.randomUUID(),name:'',description:'',requirements:'',quota:null});
 const blankDepartment=()=>({id:crypto.randomUUID(),name:'',positions:[blankPosition()]});
+function LivePreview({campaign,onExpand}) {
+  const positions = campaign.departments.flatMap(department=>department.positions);
+  return <aside className="campaign-preview" aria-label="Xem trước trang ứng tuyển">
+    <h2 className="preview-top">Ứng viên sẽ nhìn thấy</h2>
+    <div className="preview-sheet">
+      <div className="preview-cover"><strong>{campaign.club || 'Câu lạc bộ'}</strong></div>
+      <div className="preview-content">
+        <h3>{campaign.name || 'Chưa nhập tên đợt tuyển'}</h3>
+        {campaign.description && <p>{campaign.description}</p>}
+        <div className="preview-date">Nhận đơn {dateTime(campaign.opensAt)} – {dateTime(campaign.closesAt)}</div>
+        <div className="preview-roles">{positions.map(position=><span key={position.id}>{position.name || 'Chưa nhập tên vị trí'}</span>)}</div>
+      </div>
+    </div>
+    <button className="button button-secondary preview-expand" type="button" onClick={onExpand}>Xem đầy đủ đợt tuyển</button>
+  </aside>;
+}
 function Editor({initial}) {
   const {api}=useSession();
   const [form,setForm]=useState(initial.campaign),[preview,setPreview]=useState(false);
@@ -36,12 +52,13 @@ function Editor({initial}) {
   }
   if (preview) return <><button onClick={()=>setPreview(false)}>Quay lại biểu mẫu</button><CampaignView campaign={form}/></>;
   const bind=(key)=>({value:form[key],error:errors[key],onChange:e=>edit(c=>{c[key]=e.target.value;})});
-  return <form noValidate onSubmit={submit}><Notice>{locked?'Lịch đã xác nhận. Cấu hình đợt tuyển hiện chỉ đọc.':''}</Notice>
-    <fieldset className="form-fields" disabled={busy || locked}><section className="panel"><h2>Thông tin đợt tuyển</h2>
+  return <div className="form-layout"><form noValidate onSubmit={submit}>
+    <Notice>{locked?'Lịch đã xác nhận. Cấu hình đợt tuyển hiện chỉ đọc.':''}</Notice>
+    <fieldset className="form-fields" disabled={busy || locked}><section className="form-panel"><h2>Thông tin đợt tuyển</h2>
     <div className="two-col"><Field label="Tên đợt tuyển" {...bind('name')}/><Field label="Câu lạc bộ" {...bind('club')}/></div>
     <Field multiline label="Giới thiệu" {...bind('description')}/><div className="two-col"><Field type="datetime-local" label="Mở đơn" {...bind('opensAt')}/>
     <Field type="datetime-local" label="Hạn nộp" {...bind('closesAt')}/></div><Field multiline label="Hướng dẫn ứng tuyển" {...bind('instructions')}/></section>
-    <section className="panel"><h2>Ban và vị trí</h2>{!form.departments.length && <p>Chưa có ban nào.</p>}<Notice error>{errors.departments}</Notice>
+    <section className="form-panel"><h2>Ban và vị trí</h2>{!form.departments.length && <p>Chưa có ban nào.</p>}<Notice error>{errors.departments}</Notice>
     {form.departments.map((dep,i)=><fieldset key={dep.id}><legend>Ban {i+1}</legend>
       <Field label="Tên ban" value={dep.name} error={errors['departments.'+i+'.name']} onChange={e=>edit(c=>{c.departments[i].name=e.target.value;})}/>
       <Notice error>{errors['departments.'+i+'.positions']}</Notice>
@@ -55,6 +72,8 @@ function Editor({initial}) {
       <button type="button" onClick={()=>edit(c=>{c.departments.push(blankDepartment());})}>Thêm ban</button></section></fieldset>
     <Notice error={failed}>{message}</Notice><div className="panel actions"><button disabled={busy||locked} value="draft">Lưu bản nháp</button>
     <button type="button" onClick={()=>setPreview(true)}>Xem trước</button><button className="button primary" value="publish" disabled={busy||locked}>Công bố đợt tuyển</button>
-    <Link to="/executive/setup">Cấu hình phỏng vấn</Link></div></form>;
+    <Link to="/executive/setup">Cấu hình phỏng vấn</Link></div></form>
+    <LivePreview campaign={form} onExpand={()=>setPreview(true)}/>
+  </div>;
 }
 export function Campaign(){return <Page title="Chuẩn bị đợt tuyển"><Resource path={draftPath}>{data=><Editor initial={data}/>}</Resource></Page>;}
