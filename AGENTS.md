@@ -20,6 +20,10 @@
 
 Mọi đường dẫn dưới đây tính từ gốc repo ClubFlow, tức thư mục `src/` trong workspace môn học. Phát triển trong cùng một ứng dụng. Khi thêm tính năng, làm theo ví dụ tích hợp C4 trong [FRONTEND.md](FRONTEND.md).
 
+- Lưu mã nguồn, tài liệu, dữ liệu, cấu hình, asset và kết quả sinh ra vào đúng thư mục của đồ án. Với ClubFlow, đặt mã và công cụ phát triển trong `src/`, đề bài và hồ sơ nộp trong `pa/` theo từng mốc PA.
+- Khi cần file tạm do agent tạo cho build, test, QA hoặc bàn giao, dùng `src/.tmp/` (đã được Git bỏ qua). Nếu cần đổi `TEMP`/`TMP`, đặt cho riêng tiến trình chạy lệnh, trỏ vào thư mục con của `src/.tmp/`. Quy tắc này cũng áp dụng cho ảnh chụp, log, cache riêng của tác vụ, bản clone và worktree phụ do agent tạo. Không dùng gốc ổ đĩa làm nơi chứa file của ClubFlow.
+- Cuối phiên, dừng tiến trình do phiên mở nếu đã dùng xong, rồi dọn các file tạm đã xác minh là do phiên tạo và không còn cần. Nếu công cụ buộc phải ghi ngoài thư mục đồ án, báo rõ đường dẫn và lý do trước khi chạy.
+
 | Phần việc | Vị trí và cách dùng |
 | --- | --- |
 | Đặc tả API | `docs/api/` chứa danh mục endpoint và file đặc tả theo tài nguyên. |
