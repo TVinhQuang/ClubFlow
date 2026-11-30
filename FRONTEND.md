@@ -52,12 +52,21 @@ On PowerShell, set `$env:MOCK_MODE='slow'` before starting the mock to see the l
 | `/applicant/applications/:id` | Applicant | C5, C6, C11 | GET `/api/applications/:id`, GET `/api/applications/:id/cv` |
 | `/executive/applications` | Executive | C7 | GET `/api/applications`, GET `/api/campaigns/current`, GET `/api/applications/export`, GET `/api/applications/:id/cv`, PATCH `/api/applications/:id/screening` |
 | `/executive/results` | Executive | C11 | GET `/api/applications`, PATCH `/api/applications/:id/outcome`, POST `/api/applications/outcomes/publish` |
+| `/executive/schedule` | Executive | C8, C9 | GET and PUT `/api/campaigns/current/schedule`, POST `/api/campaigns/current/schedule/generate`, POST `/api/campaigns/current/schedule/confirm`. The table is exported to CSV in the browser, with no request. |
+| `/interviewer/interviews` | Interviewer | C10 | GET `/api/interviews` |
+| `/interviewer/interviews/A01` | Interviewer (`int-content`) | C10 | GET `/api/interviews/:applicationId`, POST `/api/interviews/:applicationId/assessment`, GET `/api/applications/:id/cv`. Exists only after C9. Opened before that, it shows the API's message ("Hồ sơ này chưa có buổi phỏng vấn đã xác nhận.") with a link back to `/interviewer/interviews`. |
 
 A signed-out visitor opening a protected URL returns to that URL after authorized sign-in. A visitor with the wrong role returns to their own home. The session survives a reload in the same tab and clears on sign-out.
 
 ## Product owner decisions
 
 The foundation uses the assignment rubric and the instructor's sign-in clarification. No external product-owner ruling was used for C1–C4.
+
+The following C8–C10 rules are **team decisions**. No product-owner post covers them.
+
+- **(a) When confirmation is refused.** Approve & Confirm Schedule is refused only while a Shortlisted application is Unassigned or in Conflict. Applications still awaiting review and an application period that is still open are shown on the C9 summary as non-blocking warnings (`review.awaitingReview`, `review.applicationsClosed`). The brief (sections 3.2 step 5 and 4 item 5) also requires closed applications and every application reviewed. Applying that rule would block the graders' walk, which shortlists only A01/A02 while A05, A07 and A08 stay submitted.
+- **(b) Availability is a warning.** An interview outside the applicant's chosen windows or the interviewer's C4 windows is a warning (`applicant-availability`, `interviewer-availability`), not a Conflict, and it never blocks confirmation. The rubric requires a Conflict to be a real overlap of applicant, interviewer or room.
+- **(c) Confirmation drops stale rows.** A successful confirmation drops stored schedule rows of applications that are no longer Shortlisted. A row of an application rejected after scheduling therefore never reaches `interviewFor` or `/api/interviews`. A refused confirmation changes nothing.
 
 ## Libraries
 
@@ -90,10 +99,23 @@ On the primary Executive routes for review and scheduling, set the optional `ste
 
 ### Checks
 
-From the repository root run `node --test checks/foundation.test.mjs` for a fresh mock, strict contract comparison and the four mock modes. To run the lecturer's tool directly, restart the mock in normal mode and run `node checks/contract-check.mjs --base http://localhost:3001 --strict-values`.
+From the repository root run `node --test checks/foundation.test.mjs` for a fresh mock, strict contract comparison and the four mock modes. Run `node --test checks/interviews.test.mjs` for C8–C10. It covers the shared scheduling rules in `shared/schedule.js`, and runs the demo walk, the locks after confirmation, the PUT and role errors, and empty mode against a fresh mock. To run the lecturer's tool directly, restart the mock in normal mode and run `node checks/contract-check.mjs --base http://localhost:3001 --strict-values`.
 
 For the optional browser check, build the client, free port 3001, and run `node checks/browser-foundation.mjs`. It starts and stops its own preview and mocks. It needs Playwright and a Chromium browser on the test machine. Set `CLUBFLOW_PLAYWRIGHT` to an installed Playwright module entry and `CLUBFLOW_BROWSER` to a browser executable when using local tools. Set `CLUBFLOW_VNU_JAR` to a local Nu checker JAR to check rendered HTML in the same run.
 
 ## Not done
 
-This branch covers the shared foundation (C1–C4) and Thành's application workflows (C5–C7, C11). C8–C10 await Cường's feature modules. Interview schedule slots on A01/A02 remain empty until C9 confirms the schedule, and the `Tiếp tục xếp lịch phỏng vấn` link leads to `/executive/schedule` which will mount Cường's screen once integrated. Rebuild `client/dist/` after final team integration.
+This branch covers the shared foundation (C1–C4), Thành's application workflows (C5–C7, C11) and Cường's scheduling and interview steps (C8–C10). The `Tiếp tục xếp lịch phỏng vấn` link opens `/executive/schedule`. Interview times on A01/A02 stay empty until C9 confirms the schedule, then appear on the applicant's rows. Rebuild `client/dist/` after final team integration.
+
+The C8–C10 screens were walked in a browser: the demo, three roles, 360/768/1280 px, light and dark, and the four mock modes. These parts were **not checked in the browser**:
+
+- The on-screen list for a 409 `SCHEDULE_NOT_READY`, and the PUT's 400 `rows.<i>.<field>` messages. The UI prevents both: confirm is disabled while any row blocks, and the slot dialog only offers valid choices and validates before sending. Both answers are covered only by `checks/interviews.test.mjs`.
+- The "confirmed but no interviews" message on `/interviewer/interviews`.
+- Opening the CV PDF itself. The request returned 200, but the browser used for the walk cannot display a blob PDF.
+- The W3C checker on the rendered HTML of the new screens.
+
+Known gaps in other members' code, recorded only (not changed by C8–C10):
+
+- `GET /api/applications/:id/cv` lets an interviewer read CVs by assigned position, not by assigned interview. For example, `int-content` can open A05's CV.
+- An outcome can be recorded (`PATCH /api/applications/:id/outcome`) before any assessment exists.
+- The shared client `ApiError` (`client/src/shared/api.js`) does not expose `error.code`. The C8/C9 screen tells 409 answers apart by whether `fields` is empty.

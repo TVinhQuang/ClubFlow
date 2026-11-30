@@ -1,0 +1,27 @@
+/* C10 interviewer screens. Classes are prefixed iv-. Colours come from design/tokens.css. */
+.iv-empty { color: var(--muted); }
+.iv-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.iv-card { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.iv-card > .button { align-self: flex-start; }
+.iv-card-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+.iv-card-head h2 { margin: 0; }
+.iv-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); margin-bottom: var(--space-4); }
+.iv-facts dd { margin: 0; font-weight: 600; }
+.iv-facts .iv-wide { grid-column: 1 / -1; }
+.iv-text { white-space: pre-line; font-weight: 400; }
+.iv-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 6px; font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.iv-pill.done { color: var(--success); background: var(--success-bg); }
+.iv-pill.todo { color: var(--amber); background: var(--amber-bg); }
+.iv-back { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); }
+.iv-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.iv-cv { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--subtle); }
+.iv-count { margin: calc(-1 * var(--space-3)) 0 var(--space-4); color: var(--muted); font-size: .875rem; text-align: right; }
+.iv-count.over { color: var(--danger); font-weight: 600; }
+
+@media (max-width: 1023px) {
+  .iv-detail, .iv-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .iv-facts { grid-template-columns: minmax(0, 1fr); }
+  .iv-card > .button, .iv-cv .button, .iv-detail form .button { width: 100%; }
+}
