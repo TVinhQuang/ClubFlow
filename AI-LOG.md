@@ -165,6 +165,10 @@ Verification: On 2026-11-07 generation, 19/19 Node tests, seven-page structural 
 
 ## PA#3
 
+### 2026-11-30 — Quang's original prompts in the working brief
+
+Tool used: OpenAI Codex. Quang found that the brief ended at team integration and asked for his actual prompts to be added. Codex appended 30 project messages in their original order, including the full text of the review attached to one of them. The message text was compared with the conversation and the review with its source file. The existing brief, including Cường's prompts, was preserved. The rubric report now points to the restored evidence. The proposed total remains 97 for the team's review.
+
 ### 2026-11-28 — Quang's contract and shared mock
 
 - Tool used — OpenAI Codex.

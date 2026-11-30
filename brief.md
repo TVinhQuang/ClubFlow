@@ -221,3 +221,204 @@ Say plainly what you did not test. Do not round scores up. Stop.
 The other two members of my team have pushed their code to GitHub. Sync their code down and merge it into mine to complete all PA3 requirements. Make sure it follows PA3 as closely as possible.
 
 Please check again. Cường pushed about a minute ago, on the interviews branch.
+
+## Yêu cầu gốc của Trần Vinh Quang (24127523)
+
+Các tin nhắn dưới đây được chép theo thứ tự gửi. Phần đầu tài liệu có bản dịch tiếng Anh của một số yêu cầu. Phần này lưu lời nhắn tiếng Việt và nội dung góp ý Quang gửi kèm.
+
+### 23/11/2026 — Đề PA3 và phân công nhóm
+
+> tui muốn bạn hãy đọc kĩ các chi tiết yêu cầu có trong PA3 để nói lại cho tui biết thật chi tiết là nhóm tui cần làm những việc gì và nộp những gì
+
+> oke giờ nhóm tui có 3 người, và giờ bạn cần bạn chia công việc cho 3 người giúp tui để tui tham khảo thử đi
+
+Tệp nhóm gửi kèm: *Chốt nhiệm vụ thành viên.docx*.
+
+> đây là các thành viên nhóm nha: Trần Vinh Quang (24127523), 24127540 - Lê Tấn Thành, 24127336 - Nguyễn Thái Cường, và đây là nhiệm vụ nhóm tui đã chọn của mỗi người nha
+
+### 28/11/2026 — Hướng dẫn của giảng viên và nền tảng PA2
+
+Tệp gửi kèm: *CSC13008_Session8_24KTPM1.pdf*. Phần tiếng Anh trong tin nhắn là hướng dẫn Quang chuyển tiếp từ giảng viên.
+
+> nay ta có thêm 1 số yêu cầu nữa của thầy nè bạn hãy đọc xem là ta phải làm thêm gì nha: PA#3 (due Monday, November 30, 22:00) asks for sign-in with your demo accounts: each role lands on its own home and sees only its own screens, and a protected screen sends a signed-out user to sign-in and then back. Our session 8 spent that time on Express, so this part was not shown in our class.\
+> Read slides 17 to 22 of the session 8 slides of the other CSC13008 class, in about 20 minutes (press o and pick slide 17). They continue the same shop, contract and mock you saw on November 17, with steps 31 to 33: sign-in from the contract, a protected route that brings you back where you were, a reload that keeps you signed in, and the red flags to look for in your assistant's diff. Slides 1 to 16 repeat our session 8. The class details on the first slides are not ours, and the "session 11" on slide 20 is our session 10, Tuesday, December 1.\
+> The demo has one kind of user; ClubFlow has three roles. Use the same guard for each role, so that an Applicant who types an Executive address goes to their own home. Hiding a screen protects nothing: in PA#4 the server refuses it (S4).\
+> Press f for fullscreen, d for dark mode.
+
+> oke tui hiểu rồi giờ tui bắt đầu làm phần của mình nha thì ta sẽ lấy từ nền tẳng ta đã có web ở PA2 để phát triển tiếp nha nếu cần tui làm gì bạn hãy nói cho tui biết để tui làm nhé, với phần mình là dựng chung cho các thành viên trong nhóm chỉ up phần endpoint lên của họ luôn nên ta cần làm kĩ nha
+
+> làm tiếp đi
+
+### 28/11/2026 — Đăng nhập, bố cục và cách mở web
+
+Kèm ảnh màn hình chọn tài khoản demo.
+
+> này là các tài khoản demo cho tui xem các tính năng đúng ko
+
+> ủa tui ko thấy chỗ nhập tài khoản mk nhỉ chỉ thấy các profie đăng nhập sẵn để click vô thoi nhờ
+
+> ủa đâu sao tui vô đúng file code của PA3 phần login rồi bấm mà sao kì v
+
+> ko tui vô link bạn thì đc rồi nhưng mà sao bố cục nó thiếu so với PA2 nhỉ hay là bạn chưa gộp code từ PA2 sang nhờ với giờ tui thấy cấu trúc thư mục ta kì quá vì code đang để trực tiếp trong cái PA v nên rất bất tiện để ta phát triển thêm nên tui nghĩ tui đã bố cục lại thư mục rõ ràng hơn rồi đó giờ bạn hãy dời các code có trong PA2 vô thư mục src và những gì phát triển từ PA3 nãy giờ gộp vô đó luôn cho gọn nha
+
+> ủa là giờ tui chưa bấm vô đc cái index của src tổng hả
+
+> ủa vậy bạn chia 2 cấu hình làm gì á giờ cứ gộp vô thành 1 cho tui đi vì từ PA3 trở đi ta ko làm lẻ nữa mà là phát triển web đầy đủ luôn rồi, sau khi gộp xong xóa phần dư thừa đi ko cần để lại làm gì đâu cho nó gọn
+
+Kèm ảnh trang trắng khi mở index qua Live Server.
+
+> tui đang thắc mắc sao tui bấm vô nó trắng tinh v
+
+> là giờ chưa mở đc cái index.html hả
+
+### 28/11/2026 — Quy ước làm việc và API dùng chung
+
+> oke hiểu rồi giờ nha tui cần bạn viết thêm yêu cầu về agent giúp tui là đầu tiên cần giữ đúng giao diện hiện có để phát triển tiếp lên, tiếp đến là cần tuân theo những api đã chốt của ta nhằm khi tạo test hoặc code thì sẽ đồng nhất với nhau, tiếp đến là cấu trúc thư mục phải rõ ràng và tuân theo để giúp thống nhất bố cục luôn sau đó up lên github cho nhóm tui làm tiếp nhé
+
+> làm tiếp đi
+
+> cái thư mục shared có tác dụng gì v
+
+> tui muốn hỏi xíu là cái api là bạn đã làm cho tất cả chưa hay chỉ làm cho phần tui thoi nhỉ
+
+> oke tui cần bạn giảng lại cho tui những gì bạn đã làm để tui đọc hiểu nắm vững đi
+
+### 30/11/2026 — Gộp phần của Thành và Cường
+
+> oke thì nhóm tui 2 người còn lại đã push code của họ lên github rồi ấy bạn hãy đồng bộ code họ xuống rồi gộp vô code của tui để hoàn thành đầy đủ các yêu cầu của PA3 và đảm bảo đúng yêu cầu nhất của PA3 này nhé
+
+> bạn kiểm tra lại nha cường mới push lên cách đây 1 phút trước nhanh interview á
+
+### 30/11/2026 — Tự chấm và kiểm tra lại
+
+> oke bạn hãy bắt đầu làm nha, cứ tự tin chấm điểm nếu phần nào thiếu sót cứ nói lại ta sẽ làm cải thiện hơn rồi đầy đủ căn cứ chấm điểm nha ko cần lo gì hết nếu đủ điều kiện thì cứ chấm điểm cao thoi
+
+> làm tiếp đi
+
+> bạn có cần tui làm gì ko
+
+### 30/11/2026 — Góp ý chi tiết và yêu cầu triển khai
+
+> oke tui vừa kiểm tra các nội dung bạn làm và cũng cho chatgpt tui đánh giá và cũng đồng tình với tui là ta còn sai và thiếu sót vài và gpt đề xuất rằng ta nên làm những công việc sau trong đoạn text tui gửi thì bạn nghĩ sao
+
+**Nội dung tệp góp ý Quang gửi kèm trong lượt trên**
+
+```text
+Hãy đóng vai trò là một lập trình viên React cấp cao (Senior React Developer), kỹ sư kiểm thử phần mềm (QA Engineer) và chuyên gia đánh giá mã nguồn (Code Reviewer) cho đồ án ClubFlow PA3.
+Trước khi thực hiện bất kỳ thay đổi nào, hãy đọc kỹ toàn bộ:
+•	Rubric PA3 chính thức của giảng viên.
+•	ClubFlow final project brief.
+•	File AGENTS.md.
+•	Các API Contract hiện có.
+•	Mã nguồn Mock Server.
+•	Mã nguồn React Frontend.
+•	Các bộ kiểm thử.
+•	Các tài liệu phục vụ việc nộp bài.
+Sản phẩm hiện tại đã tương đối hoàn chỉnh. Không được viết lại toàn bộ kiến trúc hoặc bổ sung các thư viện không cần thiết.
+GIAI ĐOẠN 1 — KIỂM TRA VÀ LẬP KẾ HOẠCH
+Hãy đối chiếu những nhận xét dưới đây với mã nguồn hiện tại để xác định tính chính xác của từng vấn đề.
+Phân biệt rõ:
+•	Những lỗi đã được xác nhận.
+•	Những vấn đề tiềm ẩn.
+•	Những nội dung đã đáp ứng đúng yêu cầu.
+Không chỉnh sửa những chức năng đang hoạt động tốt nếu không thực sự cần thiết.
+GIAI ĐOẠN 2 — KHẮC PHỤC CÁC THIẾU SÓT
+1. Timeline của chiến dịch tuyển dụng
+•	Đảm bảo toàn bộ luồng C1–C11 vẫn có thể được kiểm thử và trình diễn sau thời hạn nộp PA3.
+•	Đảm bảo ngày mở đơn, ngày đóng đơn, thời gian rảnh của ứng viên và ngày phỏng vấn nhất quán với nhau.
+•	Loại bỏ các kịch bản kiểm thử thiếu thực tế, chẳng hạn như ngày đóng đơn diễn ra sau ngày phỏng vấn. Thay thế bằng những kịch bản hợp lệ và được mô tả rõ ràng trong tài liệu.
+•	Giữ nguyên các điều kiện kiểm tra chiến dịch đã đóng và các điều kiện xác nhận lịch phỏng vấn.
+•	Không được bỏ qua hoặc vô hiệu hóa validation chỉ để bộ kiểm thử hay công cụ chấm điểm đạt kết quả PASS.
+2. Duyệt hồ sơ ứng tuyển — C7
+•	Bổ sung chức năng xem trước CV dạng PDF trực tiếp bên trong drawer duyệt hồ sơ, sử dụng API có xác thực.
+•	Giữ lại chức năng mở PDF trong tab mới để làm phương án dự phòng.
+•	Xử lý đầy đủ trạng thái tải dữ liệu, lỗi và giải phóng Blob URL khi không còn sử dụng.
+•	Đảm bảo bộ lọc hiện tại được giữ nguyên khi đóng drawer.
+•	Duy trì các quy tắc phân quyền truy cập theo từng hồ sơ ứng tuyển.
+•	Đảm bảo giao diện sử dụng tốt ở cả ba kích thước màn hình 360 px, 768 px và 1280 px.
+3. Đồng bộ thời lượng phỏng vấn — C4 và C8
+•	Đảm bảo toàn bộ chiến dịch tuyển dụng sử dụng một thời lượng phỏng vấn thống nhất.
+•	Hỗ trợ đầy đủ ba giá trị 15, 20 và 30 phút.
+•	Giữ nguyên khả năng lựa chọn thời lượng tại C8 theo yêu cầu của rubric.
+•	Ngăn chặn tình trạng cấu hình thời lượng không nhất quán hoặc lịch nháp sử dụng cấu hình đã lỗi thời.
+•	Đảm bảo các chức năng liên quan chuyển sang trạng thái chỉ đọc sau khi lịch phỏng vấn được xác nhận.
+4. Đánh giá ứng viên sau phỏng vấn — C10
+•	Kiểm tra điều kiện về thời điểm gửi assessment dựa trên yêu cầu chính thức trong ClubFlow final project brief.
+•	Nếu hành vi hiện tại là một sự đơn giản hóa có chủ đích của Mock Server trong phạm vi PA3, hãy mô tả chính xác điều này trong tài liệu.
+•	Không được làm gián đoạn khả năng trình diễn và kiểm thử toàn bộ luồng C1–C11.
+5. Hoàn thiện API Contract
+•	Bổ sung các ví dụ request và response thành công cho chức năng xuất CSV và xem CV dạng PDF.
+•	Giữ nguyên các ví dụ kiểm tra lỗi phân quyền hiện có.
+•	Cập nhật mục ## Changes trong các file API Contract mỗi khi có thay đổi hợp lệ đối với đặc tả.
+•	Tuyệt đối không chỉnh sửa file contract-check.mjs do giảng viên cung cấp.
+•	Không được thay đổi API Contract chỉ nhằm che giấu những lỗi trong phần triển khai mã nguồn.
+GIAI ĐOẠN 3 — KIỂM THỬ VÀ XÁC MINH
+Sau khi sửa chữa, hãy thực hiện đầy đủ các công việc sau:
+•	Chạy lại toàn bộ Node.js test hiện có.
+•	Bổ sung các bài kiểm thử hồi quy (regression test) cho những lỗi đã được xác nhận và sửa chữa.
+•	Chạy công cụ contract-check chính thức của giảng viên trên Mock Server vừa được khởi động lại.
+•	Build lại frontend để cập nhật thư mục client/dist.
+•	Chạy toàn bộ bộ kiểm thử trình duyệt Playwright hiện có.
+•	Kiểm tra đầy đủ bốn chế độ của Mock Server: normal, slow, error và empty.
+•	Xác minh toàn bộ 11 chức năng C1–C11 theo rubric PA3.
+•	Kiểm tra responsive và semantic HTML ở cả ba kích thước màn hình 360 px, 768 px và 1280 px.
+•	Chạy kiểm định W3C Nu nếu môi trường có đầy đủ công cụ cần thiết.
+•	Báo cáo chính xác các câu lệnh đã chạy, kết quả thực tế, những bài kiểm thử thất bại và những giới hạn còn tồn tại.
+GIAI ĐOẠN 4 — HOÀN THIỆN TÀI LIỆU
+FRONTEND.md
+•	Cập nhật hướng dẫn chạy và trình diễn sản phẩm một cách chính xác.
+•	Ghi rõ những hạn chế còn tồn tại trong sản phẩm.
+AI-LOG.md
+•	Gom các heading PA3 đang bị trùng lặp thành một phần thống nhất.
+•	Không được thay đổi các sự kiện đã xảy ra trong lịch sử thực hiện đồ án.
+•	Giữ nguyên toàn bộ nội dung ghi chép của PA2.
+brief.md
+•	Không được tự tái tạo những prompt trong quá khứ đã bị thất lạc.
+•	Không được sáng tác hoặc bổ sung những cuộc tương tác với AI chưa từng diễn ra.
+SELF_ASSESSMENT_REPORT.md
+•	Chỉ cập nhật các bằng chứng phục vụ tự đánh giá dựa trên những kết quả đã thực sự được xác minh.
+•	Không được tuyên bố những bài kiểm thử chưa được chạy là đã PASS.
+CÁC QUY ĐỊNH NGHIÊM NGẶT VỀ TÍNH TRUNG THỰC HỌC THUẬT
+Trong toàn bộ quá trình thực hiện, phải tuân thủ tuyệt đối các nguyên tắc sau:
+1.	Không được viết lại, làm giả hoặc thay đổi thời gian trong lịch sử Git.
+2.	Không được tạo giả ảnh chụp màn hình, kết quả kiểm thử, prompt hoặc bằng chứng phục vụ việc tự đánh giá.
+3.	Không được bổ sung mã nguồn có khả năng nhận diện công cụ chấm điểm của giảng viên để trả về kết quả đặc biệt nhằm vượt qua bài kiểm thử.
+4.	Không được xóa các bài kiểm thử đang thất bại chỉ nhằm đạt được kết quả PASS.
+5.	Giữ nguyên thông tin tác giả và quyền ghi nhận đóng góp của từng thành viên trong nhóm.
+6.	Việc quyết định điểm tự đánh giá cuối cùng thuộc về các thành viên trong nhóm, không phải AI.
+BÁO CÁO SAU KHI HOÀN THÀNH
+Sau khi hoàn thành toàn bộ công việc, hãy cung cấp một báo cáo chi tiết bao gồm:
+1. Các vấn đề đã được xác nhận
+Liệt kê những lỗi và thiếu sót thực sự tồn tại trong sản phẩm.
+2. Các file đã chỉnh sửa
+Liệt kê từng file được chỉnh sửa và lý do thực hiện thay đổi.
+3. Kết quả kiểm thử
+Cung cấp các câu lệnh kiểm thử đã thực sự chạy và kết quả tương ứng.
+4. Những hạn chế còn tồn tại
+Nêu rõ những vấn đề chưa được giải quyết, những bài kiểm thử chưa thực hiện được hoặc những chức năng chưa thể xác minh đầy đủ.
+5. Đối chiếu với rubric PA3
+Cung cấp các bằng chứng thực tế tương ứng với từng tiêu chí trong chín tiêu chí chấm điểm chính thức:
+•	Tiêu chí 1: Toàn bộ luồng chức năng bằng React.
+•	Tiêu chí 2: Routing, đăng nhập và trạng thái dùng chung.
+•	Tiêu chí 3: Dữ liệu từ API, trạng thái loading, error và empty.
+•	Tiêu chí 4: Biểu mẫu và validation.
+•	Tiêu chí 5: API Contract và Mock Server.
+•	Tiêu chí 6: Responsive, semantic và tính hợp lệ của HTML.
+•	Tiêu chí 7: Brief và rules file.
+•	Tiêu chí 8: AI-LOG.md.
+•	Tiêu chí 9: Lịch sử commit Git.
+6. Checklist nộp bài cuối cùng
+Cung cấp danh sách những việc đã hoàn thành và những việc nhóm cần thực hiện trước khi đóng gói và nộp sản phẩm.
+```
+
+> oke hãy triển khai để bổ sung đầy đủ những cái trên nha
+
+### 30/11/2026 — Đóng gói, chạy web và cập nhật brief
+
+> bạn chưa đóng gói sản phẩm nộp mới đúng ko
+
+> hãy đóng gói bản mới đi rồi tui kiểm tra luôn ở đó
+
+> giờ tui muốn chạy lại web thì làm sao
+
+> hình như file brief đang thiếu các promp gần đây ta yêu cầu bổ sung sửa đúng ko bạn hãy bổ sung đầy đủ các prompt tui đã gửi để cho đầy đủ và nhất quán đi
