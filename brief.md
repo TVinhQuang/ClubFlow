@@ -172,3 +172,21 @@ Report the files changed and the test results. Stop.
 ```
 
 All prompts in this section were drafted with a second Claude Code session that I used as prompt writer and reviewer; I checked each round's report and the diff before sending the next prompt.
+
+### Round 5 — review fixes (2026-11-30)
+
+```text
+The documentation round is committed (65069b0). A strict browser review of the C8–C10 screens found three small UI problems. Fix only these, editing only client/src/features/schedule/ (SchedulePage.jsx, planning.js, schedule.css). Do not edit docs/api/, mock/, shared/, checks/, client/src/shared/, client/src/design/, other members' features or FRONTEND.md; AI-LOG.md only for the entry asked below. Do not commit.
+
+1. Focus is lost after "Hoàn tác" and after "Lưu thay đổi". Both buttons become disabled after a successful click, so keyboard focus falls back to <body>. (Seen with document.activeElement after clicking Hoàn tác.) After either action succeeds, move focus to the save-bar status message (give it tabIndex={-1} and focus it), so a keyboard user stays in the same place and hears the new status.
+2. At 360 px the table cards give the label column too much width, so values wrap badly (for example "Phòng I.24 · Nhà" with a lone "I" on the next line, and the notes column becomes very narrow). Below 768 px, either put each cell's label above its value, or limit the label column to about 7.5rem so the value takes the rest. Keep the 44 px buttons and no horizontal scroll.
+3. A conflict note says only "A02 · trùng ứng viên". Show the time of the other interview too, for example "A02 · trùng ứng viên (10:00–10:20)", taken from the other row in the rows already on screen. Use it in the table and in the slot dialog's preview. Do not change any rule; only the text shown.
+
+Then check and report real results:
+- At 360, 768 and 1280 px on /executive/schedule with a draft that has a Conflict, an Unassigned row and a warning: no horizontal scroll, no button under 44 px, values readable in the cards.
+- Focus after Hoàn tác and after Lưu thay đổi (report document.activeElement).
+- `npm run build`, `npm test` (0 FAIL) and `node --test checks/interviews.test.mjs checks/applications.test.mjs`.
+- `git diff --stat` shows only files in client/src/features/schedule/, plus AI-LOG.md for the entry below and brief.md, which I edit myself.
+
+Then add one short entry "Round 5: review fixes" at the top of the C8–C10 entries in AI-LOG.md, saying which check found each problem (the activeElement check, the 360 px card view, the conflict text compared with PA2 Screen 3, which showed the overlapping time) and what changed. Stop.
+```

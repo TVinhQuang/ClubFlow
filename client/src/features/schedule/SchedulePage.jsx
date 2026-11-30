@@ -1,6 +1,6 @@
 // C8 Interview scheduling and C9 Approve & Confirm Schedule. Calls only docs/api/06-schedule.md.
 // Owner: Nguyễn Thái Cường — 24127336.
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {useSession} from '../../shared/session.jsx';
 import {Field,Notice,Page,Resource,dateTime} from '../../shared/ui.jsx';
@@ -8,7 +8,7 @@ import {DURATIONS,blockingApplications,rowsErrors,scheduleCsv,settingsErrors} fr
 import {Dialog,Select} from './controls.jsx';
 import {SlotForm,slotTitle} from './SlotDialog.jsx';
 import {
-  KIND_LABELS,STATE_LABELS,bodyRows,countStates,entriesOf,evaluateWorking,placementFor,placementsOf,samePlacements,span
+  STATE_LABELS,bodyRows,conflictLabel,countStates,entriesOf,evaluateWorking,placementFor,placementsOf,samePlacements,span
 } from './planning.js';
 import './schedule.css';
 
@@ -27,10 +27,10 @@ function Stats({rows}) {
   </div>;
 }
 
-function RowNotes({row,errors}) {
+function RowNotes({row,rows,errors}) {
   return <>
     {row.state==='unassigned' && <p className="sch-reason">{row.reason}</p>}
-    {row.conflicts.length>0 && <ul className="sch-issues" aria-label="Trùng lịch">{row.conflicts.map(c=><li key={c.applicationId+c.kind}>{c.applicationId} · {KIND_LABELS[c.kind]}</li>)}</ul>}
+    {row.conflicts.length>0 && <ul className="sch-issues" aria-label="Trùng lịch">{row.conflicts.map(c=><li key={c.applicationId+c.kind}>{conflictLabel(c,rows)}</li>)}</ul>}
     {row.warnings.length>0 && <ul className="sch-warnings" aria-label="Cảnh báo">{row.warnings.map(w=><li key={w.kind}>{w.message}</li>)}</ul>}
     {errors?.map(message=><p className="invalid" key={message}>{message}</p>)}
     {row.state==='proposed' && !row.warnings.length && !errors?.length && <span className="sch-muted">—</span>}
@@ -52,6 +52,10 @@ function Workspace({initial}) {
   const [regenerate,setRegenerate]=useState(false);
   const opener=useRef(null);
   const generateButton=useRef(null);
+  // Hoàn tác and Lưu thay đổi disable themselves on success; focus then moves to the save-bar status.
+  const saveStatus=useRef(null);
+  const [focusStatus,setFocusStatus]=useState(0);
+  useEffect(()=>{if (focusStatus) saveStatus.current?.focus();},[focusStatus]);
 
   const settings=view.schedule.settings;
   const confirmed=view.confirmed;
@@ -102,6 +106,7 @@ function Workspace({initial}) {
     try {
       load(await api(PATH,{method:'PUT',body}));
       say('Đã lưu bản nháp.');
+      setFocusStatus(n=>n+1);
     } catch (err) {
       say(err.message,true);
       if (err.status===400) showRowErrors(err.fields||{},body.rows);
@@ -117,7 +122,7 @@ function Workspace({initial}) {
     }
     setRowErrors(map);
   }
-  function discard(){setPlacements(placementsOf(view.rows));setRowErrors({});say('Đã hoàn tác các thay đổi chưa lưu.');}
+  function discard(){setPlacements(placementsOf(view.rows));setRowErrors({});say('Đã hoàn tác các thay đổi chưa lưu.');setFocusStatus(n=>n+1);}
 
   async function confirm() {
     if (busy||!canConfirm) return;
@@ -198,14 +203,14 @@ function Workspace({initial}) {
             <td data-label="Phòng">{row.roomName||'—'}</td>
             <td data-label="Người phỏng vấn">{row.interviewerName||'—'}</td>
             <td data-label="Trạng thái"><span className={'sch-pill '+(confirmed&&row.state==='proposed'?'confirmed':row.state)}>{confirmed&&row.state==='proposed'?'Đã xác nhận':STATE_LABELS[row.state]}</span></td>
-            <td data-label="Ghi chú"><div><RowNotes row={row} errors={rowErrors[row.applicationId]}/></div></td>
+            <td data-label="Ghi chú"><div><RowNotes row={row} rows={rows} errors={rowErrors[row.applicationId]}/></div></td>
             {!confirmed&&<td data-label="Thao tác"><button type="button" className="button secondary small" disabled={!settings||Boolean(busy)}
               aria-label={label+' '+row.applicationId} onClick={e=>openSlot(e,row,mode)}>{label}</button></td>}
           </tr>;
         })}</tbody>
       </table></div>}
       {!confirmed && rows.length>0 && <div className="sch-save-bar">
-        <p className="sch-muted" role="status">{dirty?'Có thay đổi chưa lưu.':settings?'Bản nháp đã lưu'+(view.schedule.savedAt?' lúc '+dateTime(view.schedule.savedAt):'')+'.':'Chưa có lịch nháp.'}</p>
+        <p className="sch-muted sch-save-status" role="status" tabIndex={-1} ref={saveStatus}>{dirty?'Có thay đổi chưa lưu.':settings?'Bản nháp đã lưu'+(view.schedule.savedAt?' lúc '+dateTime(view.schedule.savedAt):'')+'.':'Chưa có lịch nháp.'}</p>
         <div className="actions">
           <button type="button" className="button secondary" onClick={discard} disabled={!dirty||Boolean(busy)}>Hoàn tác</button>
           <button type="button" className="button primary" onClick={save} disabled={!dirty||Boolean(busy)}>{busy==='save'?'Đang lưu…':'Lưu thay đổi'}</button>

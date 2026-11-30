@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import {startTimes} from '../../../../shared/schedule.js';
 import {Select} from './controls.jsx';
-import {KIND_LABELS,STATE_LABELS,preview,qualifiedFor,span,suggest} from './planning.js';
+import {STATE_LABELS,conflictLabel,previewRows,qualifiedFor,span,suggest} from './planning.js';
 
 const TITLES={edit:'Sửa lịch phỏng vấn',resolve:'Giải quyết xung đột',assign:'Gán giờ phỏng vấn'};
 
@@ -20,7 +20,8 @@ export function SlotForm({view,placements,row,mode,onApply,onUnassign,onCancel})
   const times=startTimes(view.schedule.settings);
   const interviewers=qualifiedFor(view,row.positionId);
   const complete=Boolean(choice.startsAt&&choice.interviewerId&&choice.roomId);
-  const result=complete?preview(view,placements,row.applicationId,choice):null;
+  const rowsAfter=complete?previewRows(view,placements,row.applicationId,choice):[];
+  const result=rowsAfter.find(r=>r.applicationId===row.applicationId)||null;
   const placed=Boolean(placements[row.applicationId]);
   const set=key=>value=>setChoice(prev=>({...prev,[key]:value}));
   function apply(e) {e.preventDefault(); if (complete) onApply(choice);}
@@ -38,7 +39,7 @@ export function SlotForm({view,placements,row,mode,onApply,onUnassign,onCancel})
       {result && <section className="sch-preview" aria-live="polite" aria-labelledby="sch-preview-title">
         <h3 id="sch-preview-title">Kết quả sau khi áp dụng</h3>
         <p><span className={'sch-pill '+result.state}>{STATE_LABELS[result.state]}</span> {span(result)}</p>
-        {result.conflicts.length>0 && <ul className="sch-issues">{result.conflicts.map(c=><li key={c.applicationId+c.kind}>{c.applicationId} · {KIND_LABELS[c.kind]}</li>)}</ul>}
+        {result.conflicts.length>0 && <ul className="sch-issues">{result.conflicts.map(c=><li key={c.applicationId+c.kind}>{conflictLabel(c,rowsAfter)}</li>)}</ul>}
         {result.warnings.length>0 && <ul className="sch-warnings">{result.warnings.map(w=><li key={w.kind}>{w.message}</li>)}</ul>}
         {!result.conflicts.length && !result.warnings.length && <p className="sch-hint">Không trùng lịch và nằm trong khung giờ rảnh.</p>}
       </section>}

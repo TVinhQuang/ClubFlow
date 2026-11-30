@@ -2,6 +2,28 @@
 
 ## PA#3
 
+### 2026-11-30 — Round 5: review fixes (Nguyễn Thái Cường)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: Fix three UI problems found by my strict browser review of `/executive/schedule`, editing only `client/src/features/schedule/`.
+
+Changed:
+- `SchedulePage.jsx` and `schedule.css`: focus after Hoàn tác and Lưu thay đổi.
+- `schedule.css`: the card layout.
+- `planning.js`, `SchedulePage.jsx` and `SlotDialog.jsx`: the conflict text.
+
+Rejected: Nothing was rejected in this round.
+
+Caught and fixed:
+1. **Focus lost (the `document.activeElement` check).** After a successful Hoàn tác or Lưu thay đổi, the button disabled itself and focus fell back to `<body>`. The save-bar status now has `tabIndex={-1}` and receives focus after either action. Rechecked: `document.activeElement` is `<p class="sch-muted sch-save-status">` after both.
+2. **Values wrapped badly (the 360 px card view).** The 7.5rem label column left values too narrow ("Phòng I.24 · Nhà" with a lone "I", a very narrow notes column). Each card label now sits above its value: values are 284 px wide at 360 px, and the room name fits on one line. The 768 px check then showed the seven-column table was still cramped there (Room column 68 px, Notes 80 px). The table now becomes cards below 1024 px instead of 768 px, two per line at 768 px.
+3. **Conflict without a time (compared with PA2 Screen 3, which showed the overlapping time).** A conflict note said only "A02 · trùng ứng viên". It now reads "A02 · trùng ứng viên (10:00–10:20)", with the time taken from the other row on screen, in the table and in the slot dialog's preview. No rule changed.
+
+Verification:
+- **Browser:** checked on a fresh mock on port 3002 (port 3001 belonged to another process), with a draft holding a Conflict, an Unassigned row and a warning. At 360, 768 and 1280 px: no horizontal scroll, no button, select or input under 44 px, values readable.
+- **Build and tests:** `npm run build` succeeded. `npm test`: 41/41 examples, 0 FAIL, 5/5 tests. `node --test checks/interviews.test.mjs checks/applications.test.mjs`: 13/13.
+
 ### 2026-11-30 — Round 4: C8–C10 documentation (Nguyễn Thái Cường)
 
 Tool: Claude Code (Claude Opus 5.5).

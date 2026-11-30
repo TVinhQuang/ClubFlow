@@ -40,6 +40,8 @@
 .sch-warnings li { color: var(--amber); }
 html[data-theme="dark"] .sch-table tr.is-conflict .sch-issues li { color: var(--danger); }
 
+.sch-save-status:focus { outline: none; }
+.sch-save-status:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
 .sch-save-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
 
 .sch-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5); }
@@ -63,18 +65,26 @@ html[data-theme="dark"] .sch-table tr.is-conflict .sch-issues li { color: var(--
   .sch-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sch-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/*
+ * Below 1024px seven columns no longer fit (at 768px Room and Notes were under 90px wide), so the table
+ * becomes one card per application, two cards per line from 600px. Each label sits above its value, so the
+ * value gets the full card width.
+ */
+@media (max-width: 1023px) {
+  .sch-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sch-table, .sch-table tr, .sch-table td { display: block; width: 100%; }
+  .sch-table tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--space-3); }
+  .sch-table tr { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .sch-table td { display: block; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); }
+  .sch-table td:last-child { border-bottom: 0; }
+  .sch-table td::before { content: attr(data-label); display: block; margin-bottom: var(--space-micro); color: var(--muted); font-size: .8125rem; font-weight: 600; }
+  .sch-table td .button { width: 100%; }
+}
 @media (max-width: 767px) {
   .sch-form-grid, .sch-summary { grid-template-columns: minmax(0, 1fr); }
   .sch-form-grid { gap: 0; }
   .sch-header .actions, .sch-save-bar .actions { width: 100%; }
   .sch-header .actions .button, .sch-save-bar .button, .sch-confirm .actions .button { flex: 1; }
-  /* The table becomes one card per application. */
-  .sch-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .sch-table, .sch-table tbody, .sch-table tr, .sch-table td { display: block; width: 100%; }
-  .sch-table tr { margin-bottom: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-  .sch-table td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--space-3); border-bottom: 1px solid var(--line); }
-  .sch-table td:last-child { border-bottom: 0; }
-  .sch-table td::before { content: attr(data-label); color: var(--muted); font-size: .875rem; font-weight: 600; }
   .sch-table td .button { width: 100%; }
   /* Dialog actions stack, primary first, so each label fits on one line. */
   .sch-dialog .dialog-actions { flex-direction: column-reverse; }

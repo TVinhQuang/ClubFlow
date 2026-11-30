@@ -36,9 +36,20 @@ export const evaluateWorking=(view,placements)=>evaluateRows({
 
 export const placementFor=(view,choice)=>choice?{...choice,endsAt:addMinutes(choice.startsAt,view.schedule.settings.duration)}:null;
 
-/** The row as it would be after applying a choice ({startsAt, interviewerId, roomId} or null). */
+/** Every row as it would be after applying a choice ({startsAt, interviewerId, roomId} or null) to one application. */
+export function previewRows(view,placements,applicationId,choice) {
+  return evaluateWorking(view,{...placements,[applicationId]:placementFor(view,choice)});
+}
+
+/** The row as it would be after applying a choice. */
 export function preview(view,placements,applicationId,choice) {
-  return evaluateWorking(view,{...placements,[applicationId]:placementFor(view,choice)}).find(row=>row.applicationId===applicationId);
+  return previewRows(view,placements,applicationId,choice).find(row=>row.applicationId===applicationId);
+}
+
+/** "A02 · trùng ứng viên (10:00–10:20)": the time is read from the other row among the rows shown. */
+export function conflictLabel(conflict,rows) {
+  const other=rows.find(row=>row.applicationId===conflict.applicationId);
+  return conflict.applicationId+' · '+KIND_LABELS[conflict.kind]+(other?.startsAt?' ('+span(other)+')':'');
 }
 
 export const qualifiedFor=(view,positionId)=>view.interviewers.filter(iv=>iv.positionIds.includes(positionId));
