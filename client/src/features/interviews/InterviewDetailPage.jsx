@@ -70,7 +70,7 @@ function AssessmentForm({applicationId,onSaved}) {
   </form>;
 }
 
-function Detail({initial}) {
+function Detail({initial,onRefresh}) {
   const {api}=useSession();
   const [interview,setInterview]=useState(initial);
   const [cvError,setCvError]=useState('');
@@ -108,15 +108,23 @@ function Detail({initial}) {
       <Notice>{saved?'Đã gửi đánh giá. Mỗi buổi phỏng vấn chỉ có một đánh giá.':''}</Notice>
       {interview.assessment
         ? <AssessmentView assessment={interview.assessment}/>
-        : <AssessmentForm applicationId={interview.applicationId} onSaved={next=>{setInterview(next);setSaved(true);}}/>}
+        : interview.canAssess
+          ? <AssessmentForm applicationId={interview.applicationId} onSaved={next=>{setInterview(next);setSaved(true);}}/>
+          : <>
+              <Notice>Có thể gửi đánh giá sau khi buổi phỏng vấn kết thúc lúc {dateTime(interview.endsAt)}.</Notice>
+              <button type="button" className="button secondary" onClick={onRefresh}>Kiểm tra lại</button>
+            </>}
     </section>
   </div>;
 }
 
 export function InterviewDetailPage() {
   const {applicationId}=useParams();
+  const [version,setVersion]=useState(0);
   return <Page title={'Buổi phỏng vấn '+applicationId}>
     <p><Link className="iv-back" to="/interviewer/interviews">← Danh sách buổi phỏng vấn</Link></p>
-    <Resource path={'/api/interviews/'+encodeURIComponent(applicationId)}>{({interview})=><Detail key={interview.applicationId} initial={interview}/>}</Resource>
+    <Resource key={version} path={'/api/interviews/'+encodeURIComponent(applicationId)}>{({interview})=>
+      <Detail key={interview.applicationId} initial={interview} onRefresh={()=>setVersion(count=>count+1)}/>
+    }</Resource>
   </Page>;
 }

@@ -13,7 +13,11 @@ import {
 import './schedule.css';
 
 const PATH='/api/campaigns/current/schedule';
-const formFrom=view=>({...(view.schedule.settings||view.defaults)});
+const STALE_DRAFT='Cấu hình phỏng vấn đã đổi. Hãy tạo lại lịch nháp.';
+const formFrom=view=>({
+  ...(view.schedule.settings||view.defaults),
+  duration:view.defaults.duration
+});
 const dateText=value=>value?value.split('-').reverse().join('/'):'Chưa chọn';
 
 function Stats({rows}) {
@@ -58,6 +62,7 @@ function Workspace({initial}) {
   useEffect(()=>{if (focusStatus) saveStatus.current?.focus();},[focusStatus]);
 
   const settings=view.schedule.settings;
+  const stale=view.schedule.needsRegeneration;
   const confirmed=view.confirmed;
   const dirty=!samePlacements(placements,placementsOf(view.rows));
   const rows=dirty?evaluateWorking(view,placements):view.rows;
@@ -98,7 +103,7 @@ function Workspace({initial}) {
   }
 
   async function save() {
-    if (busy||!dirty||confirmed) return;
+    if (busy||!dirty||confirmed||stale) return;
     const body={rows:bodyRows(view.rows,placements)};
     const local=rowsErrors(body,{entries:entriesOf(view.rows,placements),interviewers:view.interviewers,rooms:view.rooms,settings});
     if (Object.keys(local).length) {showRowErrors(local,body.rows);say('Một số dòng chưa hợp lệ.',true);return;}
@@ -148,6 +153,7 @@ function Workspace({initial}) {
 
   const awaiting=view.review.awaitingReview;
   const confirmBlock=confirmed?'Lịch đã được xác nhận.'
+    :stale?STALE_DRAFT
     :!settings?'Hãy tạo lịch nháp trước.'
     :!rows.length?'Chưa có hồ sơ nào qua vòng CV.'
     :dirty?'Lưu thay đổi trước khi xác nhận.'
@@ -163,11 +169,12 @@ function Workspace({initial}) {
       <p className="sch-subtitle">Tạo lịch nháp cho các hồ sơ đã qua vòng CV, xử lý trùng lịch rồi phê duyệt.</p>
       <div className="actions">
         {confirmed&&<span className="sch-pill confirmed">Đã xác nhận</span>}
-        <button type="button" className="button secondary" onClick={exportCsv} disabled={!rows.length}>Xuất CSV</button>
+        <button type="button" className="button secondary" onClick={exportCsv} disabled={!rows.length||stale}>Xuất CSV</button>
         <Link className="button secondary" to="/executive/applications">Về duyệt hồ sơ</Link>
       </div>
     </div>
     {confirmed && <Notice>Lịch phỏng vấn đã được xác nhận lúc {dateTime(view.schedule.confirmedAt)}. Lịch và cấu hình đợt tuyển chỉ còn xem, không thể sửa hoặc tạo lại.</Notice>}
+    {stale && <Notice>{STALE_DRAFT}</Notice>}
 
     <section className="panel" aria-labelledby="sch-generate-title">
       <h2 id="sch-generate-title">Tạo lịch nháp</h2>
@@ -206,7 +213,7 @@ function Workspace({initial}) {
             <td data-label="Người phỏng vấn">{row.interviewerName||'—'}</td>
             <td data-label="Trạng thái"><span className={'sch-pill '+(confirmed&&row.state==='proposed'?'confirmed':row.state)}>{confirmed&&row.state==='proposed'?'Đã xác nhận':STATE_LABELS[row.state]}</span></td>
             <td data-label="Ghi chú"><div><RowNotes row={row} rows={rows} errors={rowErrors[row.applicationId]}/></div></td>
-            {!confirmed&&<td data-label="Thao tác"><button type="button" className="button secondary small" disabled={!settings||Boolean(busy)}
+            {!confirmed&&<td data-label="Thao tác"><button type="button" className="button secondary small" disabled={!settings||Boolean(busy)||stale}
               aria-label={label+' '+row.applicationId} onClick={e=>openSlot(e,row,mode)}>{label}</button></td>}
           </tr>;
         })}</tbody>
@@ -215,7 +222,7 @@ function Workspace({initial}) {
         <p className="sch-muted sch-save-status" role="status" tabIndex={-1} ref={saveStatus}>{dirty?'Có thay đổi chưa lưu.':settings?'Bản nháp đã lưu'+(view.schedule.savedAt?' lúc '+dateTime(view.schedule.savedAt):'')+'.':'Chưa có lịch nháp.'}</p>
         <div className="actions">
           <button type="button" className="button secondary" onClick={discard} disabled={!dirty||Boolean(busy)}>Hoàn tác</button>
-          <button type="button" className="button primary" onClick={save} disabled={!dirty||Boolean(busy)}>{busy==='save'?'Đang lưu…':'Lưu thay đổi'}</button>
+          <button type="button" className="button primary" onClick={save} disabled={!dirty||Boolean(busy)||stale}>{busy==='save'?'Đang lưu…':'Lưu thay đổi'}</button>
         </div>
       </div>}
     </section>

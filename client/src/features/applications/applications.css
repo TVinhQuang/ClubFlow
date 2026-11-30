@@ -239,6 +239,16 @@
   background: var(--subtle);
 }
 
+.apps-cv-preview {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: clamp(280px, 48vh, 480px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
 .apps-pill {
   display: inline-flex;
   align-items: center;

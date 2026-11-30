@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSession } from '../../shared/session.jsx';
 import { dateTime, Notice, Page, Resource } from '../../shared/ui.jsx';
+import { CvPreview } from './CvPreview.jsx';
 import './applications.css';
 
 const STATUS_LABELS = {
@@ -139,20 +140,6 @@ function ReviewList({campaign}) {
       setFeedback(err.message || 'Không thể cập nhật hồ sơ.');
     } finally {
       setActionBusy(false);
-    }
-  }
-
-  async function openCv(app) {
-    setFeedback('');
-    setFeedbackError(false);
-    try {
-      const blob = await api(`/api/applications/${app.id}/cv`);
-      const url = URL.createObjectURL(blob);
-      window.open(url, '_blank', 'noopener');
-      setTimeout(() => URL.revokeObjectURL(url), 15000);
-    } catch (err) {
-      setFeedbackError(true);
-      setFeedback(err.message || 'Không mở được tệp CV.');
     }
   }
 
@@ -427,12 +414,7 @@ function ReviewList({campaign}) {
 
                 <div className="apps-detail-section">
                   <h3>CV đính kèm</h3>
-                  <div className="apps-cv-box">
-                    <span>{selectedApp.cvFileName}</span>
-                    <button type="button" className="button secondary small" onClick={() => openCv(selectedApp)}>
-                      Xem CV (PDF)
-                    </button>
-                  </div>
+                  <CvPreview key={selectedApp.id} applicationId={selectedApp.id} fileName={selectedApp.cvFileName}/>
                 </div>
 
                 <div className="apps-detail-section">
