@@ -2,9 +2,6 @@ import { readFile } from 'node:fs/promises';
 import { ApiError, validate } from '../http.mjs';
 import { applicationErrors } from '../../shared/validation.js';
 
-const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
-const nowLocal = () => new Date(Date.now() + VIETNAM_OFFSET_MS).toISOString().slice(0, 16);
-
 const SAMPLE_PDF = await readFile(new URL('../data/sample-cv.pdf', import.meta.url));
 
 function findPosition(campaign, positionId) {
@@ -160,7 +157,7 @@ export default [
     async handle({ request, user, state, json }) {
       const { fields, file } = await parseSubmission(request, json);
       const published = state.campaign?.published;
-      const now = nowLocal();
+      const now = state.clock.now;
       if (!published || now < published.opensAt || now > published.closesAt) {
         throw new ApiError(409, 'CAMPAIGN_CLOSED', 'Đợt tuyển hiện chưa mở hoặc đã hết hạn nhận hồ sơ.');
       }
@@ -375,7 +372,7 @@ export default [
         return !a.outcomePublished;
       });
 
-      const createdAt = nowLocal();
+      const createdAt = state.clock.now;
       for (const app of targets) {
         app.outcomePublished = true;
         const notifId = `notif-${state.notifications.length + 1}`;

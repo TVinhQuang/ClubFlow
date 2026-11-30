@@ -6,13 +6,13 @@ export function loginErrors(body) {
   return fields;
 }
 
-function validDate(value) {
+export function validDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return false;
   const date = new Date(value + ':00Z');
   return Number.isFinite(+date) && date.toISOString().slice(0, 16) === value;
 }
 
-export function campaignErrors(campaign, publish, expectedId) {
+export function campaignErrors(campaign, publish, expectedId, interviewStartsAt) {
   const errors = {};
   const ids = new Set();
   function identifier(id, path) {
@@ -35,6 +35,9 @@ export function campaignErrors(campaign, publish, expectedId) {
     if (!(campaign[field] === '' && !publish) && !validDate(campaign[field])) errors[field] = 'Chọn ngày và giờ hợp lệ.';
   }
   if (campaign.opensAt && campaign.closesAt && campaign.opensAt >= campaign.closesAt) errors.closesAt = 'Hạn nộp phải sau giờ mở đơn.';
+  if (publish && !errors.closesAt && interviewStartsAt && campaign.closesAt >= interviewStartsAt) {
+    errors.closesAt = 'Hạn nộp phải trước giờ phỏng vấn đầu tiên.';
+  }
   rows(campaign.departments, 'departments').forEach((department, i) => {
     const path = 'departments.' + i;
     identifier(department?.id, path + '.id');

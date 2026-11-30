@@ -56,7 +56,6 @@ test('C5: applicant submission validates PDF <= 5MB, <= 300 words, duplicate and
   const current = (await (await fetch(`${base}/api/campaigns/current`)).json()).campaign;
   const updatedCampaign = {
     ...current,
-    closesAt: '2099-11-30T22:00',
     departments: [
       ...current.departments,
       {
@@ -125,11 +124,10 @@ test('C5: applicant submission validates PDF <= 5MB, <= 300 words, duplicate and
   assert.equal(dupRes.status, 409);
 
   // Closed campaign -> 409 CAMPAIGN_CLOSED
-  const closedCampaign = { ...updatedCampaign, opensAt: '2026-11-01T08:00', closesAt: '2026-11-05T22:00' };
-  assert.equal((await fetch(`${base}/api/campaigns/current/publish`, {
-    method: 'POST',
+  assert.equal((await fetch(`${base}/api/demo/clock`, {
+    method: 'PATCH',
     headers: execHeaders,
-    body: JSON.stringify(closedCampaign)
+    body: JSON.stringify({now:'2026-11-30T22:01'})
   })).status, 200);
   const closedRes = await fetch(`${base}/api/applications`, {
     method: 'POST',
@@ -198,6 +196,8 @@ test('C6 and C7: A01 and A02 stay independent, notes stay private, and CV/CSV do
   const pdfExec = await fetch(`${base}/api/applications/A01/cv`, { headers: execHeaders });
   assert.equal(pdfExec.status, 200);
   assert.equal(pdfExec.headers.get('content-type'), 'application/pdf');
+  assert.match(pdfExec.headers.get('content-disposition'),/^inline;.*filename="A01\.pdf"/);
+  assert.match(Buffer.from(await pdfExec.arrayBuffer()).toString('latin1'),/^%PDF-/);
   const pdfWrongIv = await fetch(`${base}/api/applications/A01/cv`, { headers: { Authorization: 'Bearer demo-iv-comms' } });
   assert.equal(pdfWrongIv.status, 403);
 }));

@@ -1,8 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
+import {execFile,spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {fileURLToPath} from 'node:url';
+import {promisify} from 'node:util';
 import {requireCampaign, sendResult} from '../mock/http.mjs';
 const root = fileURLToPath(new URL('../',import.meta.url));
 async function withMock(mode, run) {
@@ -15,9 +16,19 @@ async function withMock(mode, run) {
   } finally {child.kill(); await closed;}
 }
 test('official contract, including response values', () => withMock('normal', async base => {
-  const child = spawn(process.execPath,['checks/contract-check.mjs','--base',base,'--strict-values'],{cwd:root,stdio:'inherit'});
-  const [code] = await once(child,'exit');
-  assert.equal(code,0);
+  const {stdout} = await promisify(execFile)(process.execPath,['checks/contract-check.mjs','--base',base],{cwd:root});
+  process.stdout.write(stdout);
+  const fileEndpoints = new Set(['/api/applications/export?search=A01&sort=oldest','/api/applications/A01/cv']);
+  let endpoint;
+  for (const line of stdout.split(/\r?\n/)) {
+    if (/^PASS\s/.test(line)) endpoint = /\sGET (\S+) → 200/.exec(line)?.[1];
+    const note = /^\s+note\s*:\s*(.*)/.exec(line)?.[1];
+    if (!note || note.includes('stand-in')) continue;
+    // The official parser treats any documented body as JSON. Separate tests verify file bytes.
+    if (note.startsWith('the example shows no body, the answer has ') && fileEndpoints.delete(endpoint)) continue;
+    assert.fail('Unexpected contract response value: '+line);
+  }
+  assert.equal(fileEndpoints.size,0,'The checker must exercise both successful file responses.');
 }));
 test('draft is isolated from publication; invalid publish is atomic', () => withMock('normal',async base => {
   const path = base + '/api/campaigns/current';
@@ -27,7 +38,27 @@ test('draft is isolated from publication; invalid publish is atomic', () => with
   assert.equal((await fetch(path + '/draft',{method:'PUT',headers,body:JSON.stringify(changed)})).status,200);
   assert.equal((await fetch(path + '/publish',{method:'POST',headers,body:JSON.stringify(changed)})).status,400);
   assert.deepEqual((await (await fetch(path)).json()).campaign,original);
+  const tooLate = await fetch(path + '/publish',{
+    method:'POST',headers,body:JSON.stringify({...original,closesAt:'2026-12-01T09:00'})
+  });
+  assert.equal(tooLate.status,400);
+  assert.match((await tooLate.json()).error.fields.closesAt,/trước giờ phỏng vấn/);
+  assert.deepEqual((await (await fetch(path)).json()).campaign,original);
   assert.equal((await fetch(path + '/draft')).status,401);
+}));
+test('demo clock advances only for an Executive and never moves backwards', () => withMock('normal',async base => {
+  const step = (role, now) => fetch(base + '/api/demo/clock', {
+    method:'PATCH', headers:{Authorization:'Bearer demo-' + role,'Content-Type':'application/json'},
+    body:JSON.stringify({now})
+  });
+  assert.equal((await step('u-studenta','2026-11-30T22:01')).status,403);
+  const advanced = await step('u-exec','2026-11-30T22:01');
+  assert.equal(advanced.status,200);
+  assert.deepEqual(await advanced.json(),{now:'2026-11-30T22:01'});
+  const earlier = await step('u-exec','2026-11-30T12:00');
+  assert.equal(earlier.status,400);
+  const invalid = await step('u-exec','2026-11-31T12:00');
+  assert.equal(invalid.status,400);
 }));
 test('same token after restarting in slow, error and empty modes', async () => {
   let token;

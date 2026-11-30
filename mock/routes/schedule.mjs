@@ -6,9 +6,6 @@ import {
 
 const roles = ['executive'];
 const path = '/api/campaigns/:id/schedule';
-const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
-const nowLocal = () => new Date(Date.now() + VIETNAM_OFFSET_MS).toISOString().slice(0, 16);
-
 /** The catalogs of the scheduling inputs, from C4 (state.setup). */
 export function context(state) {
   const setup = state.setup;
@@ -50,12 +47,23 @@ function evaluate(state) {
   return evaluateRows({entries: entries(state), ...context(state), settings: state.schedule.settings});
 }
 
+function needsRegeneration(state) {
+  const {settings,needsRegeneration} = state.schedule;
+  return Boolean(settings && (needsRegeneration || settings.duration !== state.setup.settings.duration));
+}
+
+function requireCurrentDraft(state) {
+  if (needsRegeneration(state)) {
+    throw new ApiError(409,'SCHEDULE_STALE','Cấu hình phỏng vấn đã đổi. Hãy tạo lại lịch nháp.');
+  }
+}
+
 function reviewProgress(state, campaign) {
   const closesAt = campaign.published?.closesAt ?? null;
   return {
     awaitingReview: state.applications.filter(a => a.status === 'submitted').map(a => a.id).sort(),
     closesAt,
-    applicationsClosed: Boolean(closesAt) && nowLocal() > closesAt
+    applicationsClosed: Boolean(closesAt) && state.clock.now > closesAt
   };
 }
 
@@ -64,7 +72,7 @@ function view(state, id) {
   const {rooms, interviewers, slots} = context(state);
   const {settings, savedAt, confirmedAt} = state.schedule;
   return {
-    schedule: {settings, savedAt, confirmedAt},
+    schedule: {settings, savedAt, confirmedAt, needsRegeneration: needsRegeneration(state)},
     defaults: defaults(state, slots),
     rows: evaluate(state),
     rooms, interviewers, slots,
@@ -86,25 +94,26 @@ export default [
     validate(settingsErrors(body, slots));
     requireShortlisted(state);
     const settings = pickSettings(body);
-    state.schedule.settings = settings;
-    state.schedule.rows = generateRows({entries: entries(state), ...context(state), settings});
-    state.schedule.savedAt = nowLocal();
-    state.schedule.confirmedAt = null;
+    const rows = generateRows({entries: entries(state), ...context(state), settings});
+    state.setup.settings.duration = settings.duration;
+    state.schedule = {settings,rows,savedAt:state.clock.now,confirmedAt:null,needsRegeneration:false};
     return view(state, params.id);
   }},
   {method: 'PUT', path, roles, async handle({state, params, json}) {
     const body = await json();
     requireCampaign(state, params.id, true);
+    requireCurrentDraft(state);
     const settings = state.schedule.settings;
     if (!settings) throw new ApiError(409, 'NO_DRAFT', 'Hãy tạo lịch nháp trước khi lưu thay đổi.');
     validate(rowsErrors(body, {entries: entries(state), ...context(state), settings}));
     state.schedule.rows = placeRows(body.rows, settings);
-    state.schedule.savedAt = nowLocal();
+    state.schedule.savedAt = state.clock.now;
     return view(state, params.id);
   }},
   {method: 'POST', path: path + '/confirm', roles, async handle({state, params, json}) {
     await json();
     const campaign = requireCampaign(state, params.id, true);
+    requireCurrentDraft(state);
     requireShortlisted(state);
     const blocking = blockingApplications(evaluate(state));
     if (Object.keys(blocking).length) {
@@ -121,7 +130,7 @@ export default [
     // and /api/interviews only ever see confirmed interviews of Shortlisted applications.
     const shortlisted = new Set(entries(state).map(e => e.applicationId));
     state.schedule.rows = state.schedule.rows.filter(r => shortlisted.has(r.applicationId));
-    state.schedule.confirmedAt = nowLocal();
+    state.schedule.confirmedAt = state.clock.now;
     campaign.confirmed = true;
     return view(state, params.id);
   }}

@@ -161,11 +161,11 @@ test('CSV export starts with the UTF-8 BOM; assessment fields are checked', () =
 
 const S = '/api/campaigns/current/schedule';
 const CAMPAIGN = '/api/campaigns/current';
+const SETUP = CAMPAIGN + '/interview-setup';
 
-async function publishWithDeadline(call, closesAt) {
-  const {data: {campaign}} = await call('u-exec', 'GET', CAMPAIGN + '/draft');
-  const result = await call('u-exec', 'POST', CAMPAIGN + '/publish', {...campaign, closesAt});
-  assert.equal(result.status, 200);
+async function advanceClock(call, now) {
+  const result = await call('u-exec', 'PATCH', '/api/demo/clock', {now});
+  assert.deepEqual(result, {status:200, data:{now}});
 }
 
 async function reviewRemaining(call) {
@@ -176,18 +176,41 @@ async function reviewRemaining(call) {
 
 test('valid draft is still blocked until intake is closed and all applications are reviewed', () => withMock('normal', async base => {
   const call = client(base);
-  await publishWithDeadline(call, '2099-11-30T22:00');
   assert.equal((await call('u-exec', 'POST', S + '/generate', settings)).status, 200);
   const open = await call('u-exec', 'POST', S + '/confirm', {});
   assert.equal(open.status, 409);
   assert.equal(open.data.error.code, 'APPLICATIONS_OPEN');
 
-  await publishWithDeadline(call, '2026-11-28T22:00');
+  await advanceClock(call, '2026-11-30T22:01');
   const pending = await call('u-exec', 'POST', S + '/confirm', {});
   assert.equal(pending.status, 409);
   assert.equal(pending.data.error.code, 'REVIEW_INCOMPLETE');
   assert.match(pending.data.error.message, /A01, A05, A07, A08/);
   assert.equal((await call('u-exec', 'GET', S)).data.confirmed, false);
+}));
+
+test('C8 uses one duration with C4 and stale placements cannot be saved or confirmed', () => withMock('normal', async base => {
+  const call = client(base);
+  const generated = await call('u-exec','POST',S + '/generate',{...settings,duration:15});
+  assert.equal(generated.status,200);
+  const setup = (await call('u-exec','GET',SETUP)).data.settings;
+  assert.equal(setup.duration,15);
+  assert.equal(generated.data.defaults.duration,15);
+
+  assert.equal((await call('u-exec','PUT',SETUP,{...setup,duration:30})).status,200);
+  const stale = (await call('u-exec','GET',S)).data;
+  assert.equal(stale.schedule.settings.duration,15);
+  assert.equal(stale.schedule.needsRegeneration,true);
+  assert.equal(stale.defaults.duration,30);
+  for (const [method,path,body] of [['PUT',S,{rows:[]}],['POST',S + '/confirm',{}]]) {
+    const refused = await call('u-exec',method,path,body);
+    assert.equal(refused.status,409);
+    assert.equal(refused.data.error.code,'SCHEDULE_STALE');
+  }
+  const regenerated = await call('u-exec','POST',S + '/generate',{...settings,duration:30});
+  assert.equal(regenerated.status,200);
+  assert.equal(regenerated.data.schedule.needsRegeneration,false);
+  assert.equal(regenerated.data.schedule.settings.duration,30);
 }));
 
 const fixedRows = a01 => [
@@ -221,7 +244,7 @@ test('demo: conflict on Student A blocks confirmation, the fix confirms and lock
   assert.equal(still.data.schedule.confirmedAt, null);
 
   assert.equal((await call('u-exec', 'PUT', S, {rows: fixedRows({startsAt: '2026-12-01T09:40', roomId: 'room-i23', interviewerId: 'iv-content'})})).status, 200);
-  await publishWithDeadline(call, '2026-11-28T22:00');
+  await advanceClock(call, '2026-11-30T22:01');
   await reviewRemaining(call);
   const confirmed = await call('u-exec', 'POST', S + '/confirm', {});
   assert.equal(confirmed.status, 200);
@@ -254,7 +277,17 @@ test('demo: conflict on Student A blocks confirmation, the fix confirms and lock
   const assignedCv = await fetch(base + '/api/applications/A01/cv', {headers:{Authorization:'Bearer demo-iv-content'}});
   assert.equal(assignedCv.status, 200);
   assert.match(await assignedCv.text(), /startxref\n\d+\n%%EOF/);
-  assert.equal((await call('iv-content', 'POST', '/api/interviews/A01/assessment', {rating: 4, recommendation: 'pass', summary: '  Rõ ràng  '})).status, 201);
+  const assessment = {rating: 4, recommendation: 'pass', summary: '  Rõ ràng  '};
+  const assessmentPath = '/api/interviews/A01/assessment';
+  const early = await call('iv-content', 'POST', assessmentPath, assessment);
+  assert.equal(early.status,409);
+  assert.equal(early.data.error.code,'INTERVIEW_IN_PROGRESS');
+  assert.equal((await call('iv-content','GET','/api/interviews/A01')).data.interview.canAssess,false);
+  await advanceClock(call,'2026-12-01T09:59');
+  assert.equal((await call('iv-content','POST',assessmentPath,assessment)).status,409);
+  await advanceClock(call,'2026-12-01T10:00');
+  assert.equal((await call('iv-content','GET','/api/interviews/A01')).data.interview.canAssess,true);
+  assert.equal((await call('iv-content','POST',assessmentPath,assessment)).status,201);
   const again = await call('iv-content', 'POST', '/api/interviews/A01/assessment', {rating: 5, recommendation: 'pass', summary: 'Lần hai'});
   assert.equal(again.status, 409);
   assert.equal(again.data.error.code, 'ALREADY_ASSESSED');
