@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSession } from '../../shared/session.jsx';
-import { dateTime, Notice, Page } from '../../shared/ui.jsx';
+import { dateTime, Notice, Page, Resource } from '../../shared/ui.jsx';
 import './applications.css';
 
 const STATUS_LABELS = {
@@ -11,6 +11,16 @@ const STATUS_LABELS = {
 };
 
 export function ReviewPage() {
+  return (
+    <Page title="Duyệt hồ sơ ứng tuyển">
+      <Resource path="/api/campaigns/current">
+        {({campaign}) => <ReviewList campaign={campaign} />}
+      </Resource>
+    </Page>
+  );
+}
+
+function ReviewList({campaign}) {
   const { api } = useSession();
 
   const [query, setQuery] = useState('');
@@ -25,7 +35,6 @@ export function ReviewPage() {
   const [noteError, setNoteError] = useState('');
 
   const [data, setData] = useState(null);
-  const [campaign, setCampaign] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [version, setVersion] = useState(0);
@@ -33,6 +42,8 @@ export function ReviewPage() {
   const [actionBusy, setActionBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [feedbackError, setFeedbackError] = useState(false);
+  const drawerTitle = useRef(null);
+  const drawerOpener = useRef(null);
 
   const buildPath = useCallback(() => {
     const params = new URLSearchParams({
@@ -50,24 +61,29 @@ export function ReviewPage() {
     const controller = new AbortController();
     setLoading(true);
     setLoadError(null);
-    Promise.all([
-      api(buildPath(), { signal: controller.signal }),
-      api('/api/campaigns/current', { signal: controller.signal })
-    ]).then(([appsRes, campRes]) => {
-      if (controller.signal.aborted) return;
-      setData(appsRes);
-      setCampaign(campRes.campaign);
-      setLoading(false);
-    }).catch(err => {
-      if (controller.signal.aborted) return;
-      setLoadError(err);
-      setLoading(false);
-    });
-    return () => controller.abort();
+    const timer = setTimeout(() => {
+      api(buildPath(), { signal: controller.signal }).then(appsRes => {
+        if (controller.signal.aborted) return;
+        setData(appsRes);
+        setLoading(false);
+      }).catch(err => {
+        if (controller.signal.aborted) return;
+        setLoadError(err);
+        setLoading(false);
+      });
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [api, buildPath, version]);
 
   const applications = data?.applications || [];
   const selectedApp = applications.find(a => a.id === selectedId) || null;
+
+  useEffect(() => {
+    if (selectedId) drawerTitle.current?.focus();
+  }, [selectedId]);
 
   useEffect(() => {
     if (selectedApp && !noteDirty) {
@@ -75,21 +91,12 @@ export function ReviewPage() {
     }
   }, [selectedApp, noteDirty]);
 
-  const isEmptyMode = Boolean(
-    data &&
-    applications.length === 0 &&
-    statusFilter === 'all' &&
-    positionFilter === 'all' &&
-    !query.trim()
-  );
-
-  const stats = isEmptyMode
-    ? { total: 0, submitted: 0, shortlisted: 0, rejected: 0, uniqueApplicants: 0 }
-    : (data?.stats || { total: 0, submitted: 0, shortlisted: 0, rejected: 0, uniqueApplicants: 0 });
+  const stats = data?.stats || { total: 0, submitted: 0, shortlisted: 0, rejected: 0, uniqueApplicants: 0 };
 
   const positions = (campaign?.departments || []).flatMap(d => d.positions || []);
 
-  function openDrawer(app) {
+  function openDrawer(app, opener) {
+    drawerOpener.current = opener;
     setSelectedId(app.id);
     setNoteText(app.internalNote || '');
     setNoteDirty(false);
@@ -100,6 +107,7 @@ export function ReviewPage() {
   function closeDrawer() {
     setSelectedId(null);
     setNoteDirty(false);
+    drawerOpener.current?.focus();
   }
 
   async function updateScreening(appId, payload, successMessage) {
@@ -152,7 +160,8 @@ export function ReviewPage() {
     setFeedback('');
     setFeedbackError(false);
     try {
-      const params = new URLSearchParams({ status: statusFilter, positionId: positionFilter });
+      const params = new URLSearchParams({ status: statusFilter, positionId: positionFilter, sort });
+      if (query.trim()) params.set('search', query.trim());
       const blob = await api(`/api/applications/export?${params.toString()}`);
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -170,7 +179,7 @@ export function ReviewPage() {
   }
 
   return (
-    <Page title="Duyệt hồ sơ ứng tuyển">
+    <>
       <div className="apps-header">
         <div>
           <p className="apps-subtitle">
@@ -335,7 +344,7 @@ export function ReviewPage() {
                             <button
                               type="button"
                               className="apps-person-btn"
-                              onClick={() => openDrawer(app)}
+                              onClick={event => openDrawer(app, event.currentTarget)}
                             >
                               <strong>{app.studentName}</strong>
                               <small>{app.studentId} · {app.id}</small>
@@ -354,7 +363,7 @@ export function ReviewPage() {
                             <button
                               type="button"
                               className="button secondary small"
-                              onClick={() => openDrawer(app)}
+                              onClick={event => openDrawer(app, event.currentTarget)}
                             >
                               Xem hồ sơ
                             </button>
@@ -368,7 +377,7 @@ export function ReviewPage() {
 
               <div className="apps-pagination">
                 <span>
-                  Hiển thị {applications.length} / {isEmptyMode ? 0 : (data?.total ?? applications.length)} hồ sơ · Trang {data?.page || 1} / {data?.totalPages || 1}
+                  Hiển thị {applications.length} / {data?.total ?? applications.length} hồ sơ · Trang {data?.page || 1} / {data?.totalPages || 1}
                 </span>
                 <div className="actions">
                   <button
@@ -392,9 +401,11 @@ export function ReviewPage() {
             </section>
 
             {selectedApp && (
-              <aside className="panel apps-drawer" aria-label={'Chi tiết hồ sơ ' + selectedApp.studentName}>
+              <aside className="panel apps-drawer" aria-labelledby="review-drawer-title" onKeyDown={event => {
+                if (event.key === 'Escape') closeDrawer();
+              }}>
                 <div className="apps-drawer-head">
-                  <h2>{selectedApp.id} · {selectedApp.studentName}</h2>
+                  <h2 id="review-drawer-title" tabIndex={-1} ref={drawerTitle}>{selectedApp.id} · {selectedApp.studentName}</h2>
                   <button type="button" className="button quiet small" onClick={closeDrawer}>
                     Đóng chi tiết
                   </button>
@@ -495,6 +506,6 @@ export function ReviewPage() {
           </section>
         </>
       )}
-    </Page>
+    </>
   );
 }

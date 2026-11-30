@@ -30,15 +30,24 @@ function SetupForm({initial}) {
   }
   return <form noValidate onSubmit={save}><Notice>{data.confirmed?'Lịch đã xác nhận. Cấu hình hiện chỉ đọc.':''}</Notice>
     <fieldset disabled={busy||data.confirmed} className="form-fields"><section className="panel"><h2>Khung giờ và phòng</h2>
-    <div className="field"><label htmlFor="duration">Thời lượng mỗi buổi</label><select id="duration" value={form.duration} onChange={e=>change({...form,duration:Number(e.target.value)})}>
-    {[15,20,30].map(n=><option value={n} key={n}>{n} phút</option>)}</select></div>
+    <div className="field"><label htmlFor="duration">Thời lượng mỗi buổi</label><select id="duration" value={form.duration}
+      aria-invalid={Boolean(errors.duration)} aria-describedby={errors.duration?'duration-error':undefined}
+      onChange={e=>change({...form,duration:Number(e.target.value)})}>
+    {[15,20,30].map(n=><option value={n} key={n}>{n} phút</option>)}</select>
+    {errors.duration && <small className="invalid" id="duration-error">{errors.duration}</small>}</div>
     <Checks label="Phòng có thể sử dụng" groupId="rooms-error" items={data.rooms} selected={form.roomIds} error={errors.roomIds} onChange={roomIds=>change({...form,roomIds})}/></section>
-    <section className="panel"><h2>Phân công người phỏng vấn</h2>{!data.interviewers.length&&<p>Chưa có người phỏng vấn.</p>}
+    <section className="panel" aria-labelledby="setup-assignments" aria-describedby={errors.assignments?'assignments-error':undefined}>
+    <h2 id="setup-assignments">Phân công người phỏng vấn</h2>{!data.interviewers.length&&<p>Chưa có người phỏng vấn.</p>}
+    {errors.assignments && <small className="invalid" id="assignments-error">{errors.assignments}</small>}
     {data.interviewers.map(person=>{
       const index=form.assignments.findIndex(row=>row.interviewerId===person.id),row=form.assignments[index];
-      return <fieldset key={person.id}><legend>{person.name}</legend><label className="check"><input type="checkbox" checked={!!row} onChange={()=>{
+      const interviewerError=errors['assignments.'+index+'.interviewerId'];
+      const errorId=person.id+'-assignment-error';
+      return <fieldset key={person.id}><legend>{person.name}</legend><label className="check"><input type="checkbox" checked={!!row}
+        aria-invalid={Boolean(interviewerError)} aria-describedby={interviewerError?errorId:undefined} onChange={()=>{
         change({...form,assignments:row?form.assignments.filter(item=>item!==row):[...form.assignments,{interviewerId:person.id,positionIds:[],slotIds:[]}]});
       }}/>Phân công phỏng vấn</label>
+      {interviewerError && <small className="invalid" id={errorId}>{interviewerError}</small>}
       {row&&<div className="two-col"><Checks label="Vị trí phụ trách" groupId={person.id+'-positions'} items={data.departments.flatMap(d=>d.positions)} selected={row.positionIds}
         error={errors['assignments.'+index+'.positionIds']} onChange={positionIds=>changeRow(index,{positionIds})}/>
       <Checks label="Khung giờ có mặt" groupId={person.id+'-slots'} items={data.slots.map(s=>({id:s.id,name:s.startsAt.slice(0,10).split('-').reverse().join('/')+' · '+s.startsAt.slice(11)+' – '+s.endsAt.slice(11)}))}

@@ -13,6 +13,7 @@ export function OutcomesPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [failed, setFailed] = useState(false);
+  const [fieldError, setFieldError] = useState(null);
 
   const load = useCallback(() => {
     setVersion(v => v + 1);
@@ -39,6 +40,7 @@ export function OutcomesPage() {
   async function recordOutcome(appId, outcome) {
     if (busy) return;
     setBusy(true);
+    setFieldError(null);
     setMessage('');
     setFailed(false);
     try {
@@ -56,6 +58,7 @@ export function OutcomesPage() {
       setMessage(`Đã ghi nhận kết quả ${outcome === 'pass' ? 'Đạt (Pass)' : 'Không đạt (Fail)'} cho hồ sơ ${appId}.`);
     } catch (err) {
       setFailed(true);
+      if (err.fields?.outcome) setFieldError({appId,message:err.fields.outcome});
       setMessage(err.message || 'Không ghi nhận được kết quả.');
     } finally {
       setBusy(false);
@@ -179,6 +182,7 @@ export function OutcomesPage() {
                           type="button"
                           className="button secondary small"
                           disabled={busy || !app.assessment || app.outcomePublished || app.outcome === 'pass'}
+                          aria-describedby={fieldError?.appId === app.id ? 'outcome-error-' + app.id : undefined}
                           onClick={() => recordOutcome(app.id, 'pass')}
                         >
                           Đạt (Pass)
@@ -187,11 +191,13 @@ export function OutcomesPage() {
                           type="button"
                           className="button danger small"
                           disabled={busy || !app.assessment || app.outcomePublished || app.outcome === 'fail'}
+                          aria-describedby={fieldError?.appId === app.id ? 'outcome-error-' + app.id : undefined}
                           onClick={() => recordOutcome(app.id, 'fail')}
                         >
                           Không đạt (Fail)
                         </button>
                       </div>
+                      {fieldError?.appId === app.id && <small className="invalid" id={'outcome-error-' + app.id}>{fieldError.message}</small>}
                     </td>
                   </tr>
                 ))}

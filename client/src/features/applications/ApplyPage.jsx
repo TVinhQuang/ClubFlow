@@ -35,10 +35,10 @@ function ApplyForm({ campaign, slots, existingApplications }) {
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState([]);
 
-  if (!campaign) {
+  if (!campaign || !positions.length) {
     return (
       <section className="panel">
-        <p>Hiện chưa có đợt tuyển nào được công bố.</p>
+        <p>{campaign ? 'Chưa có vị trí tuyển trong đợt này.' : 'Hiện chưa có đợt tuyển nào được công bố.'}</p>
         <div className="actions">
           <Link className="button secondary" to="/">Xem trang đợt tuyển</Link>
         </div>

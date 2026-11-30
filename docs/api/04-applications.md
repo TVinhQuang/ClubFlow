@@ -26,9 +26,11 @@ Dates and times are local Vietnam time (`YYYY-MM-DDTHH:mm`).
   - `outcome` (`"pass"` | `"fail"` | `null`) is hidden (`null`) from Applicants until `outcomePublished` is `true`.
 - **Executive list & CSV (`GET /api/applications`, `GET /api/applications/export`)**:
   - Query params: `search` (matches name, studentId, id), `status` (`all` | `submitted` | `shortlisted` | `rejected`), `positionId` (`all` or position ID), `sort` (`newest` | `oldest` | `name`), `page` (int >= 1, default 1), `limit` (int 1–50, default 10).
-  - `stats` counts `{ total, submitted, shortlisted, rejected, pass, fail, uniqueApplicants }` across all applications of the campaign.
+  - The CSV uses the same search, status, position and sort. It exports all matching rows across pages.
+  - `stats` counts `{ total, submitted, shortlisted, rejected, pass, fail, uniqueApplicants }` across all applications of the campaign. In the mock's empty mode, the list and CSV have no records and all counts are zero.
 - **CV download (`GET /api/applications/:id/cv`)**:
   - Allowed for Executive, the owning Applicant, or the Interviewer assigned to that application's confirmed interview. Returns `application/pdf`.
+  - The inline disposition includes the UTF-8 filename and an ASCII fallback based on the application ID.
 - **Screening (`PATCH /api/applications/:id/screening`)**:
   - Executive only. Body: `{ status?: "submitted" | "shortlisted" | "rejected", internalNote?: string }`.
   - Updating the screening status or internal note after `confirmed: true` returns `409` (`LOCKED`). `internalNote` max 2000 chars.
@@ -237,6 +239,10 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+2026-11-30 — Aligned both listing and CSV with the documented search and sorting. The empty-mode counts and CSV now reflect the empty application data.
+
+2026-11-30 — Encoded PDF filenames in the response header so an uploaded name with accents can be opened.
 
 2026-11-30 — Limited Interviewer CV access to their assigned, confirmed interviews and replaced the placeholder bytes with a readable PDF. Screening becomes read-only after confirmation. Outcome examples moved to 08-outcomes.md.
 

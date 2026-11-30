@@ -449,3 +449,12 @@ Verification: On 2026-11-07 generation, 19/19 Node tests, seven-page structural 
 - Changed — In the browser, signing out on an interviewer detail page could send the next account back to that page. The session marks an explicit sign-out for the current visit, and the integration walk checks account switching separately from the protected-route return.
 - Rejected — Approving a schedule with pending reviews or an out-of-availability assignment. Overlap labels still identify actual conflicts only.
 - By hand — Quang specified the integration scope and confirmed when the interviews branch became available. The checks and self-assessment draft were prepared with Codex.
+
+### 2026-11-30 — Rubric verification for flow, API states, forms and mobile layout
+
+- Tool used — OpenAI Codex.
+- Checked — Exercised 16 data routes through the four mock modes. The end-to-end walk checks both CSV downloads, filtered review, focus around the drawer and slot editor, and field messages after a 400 response.
+- Changed — Empty mode showed an application form without a position. The applicant now gets an empty message and a route back to the campaign. The review totals and export now reflect the mock's empty records.
+- Changed — Review fetched the campaign again as the query changed. It now loads the campaign once per visit, debounces the application query and exports the same filtered results. The browser counts one search request and no campaign request while typing a three-character query.
+- Changed — The schedule editor showed server errors in the table alone. It now also shows them next to the affected slot fields. Interview setup links errors to the duration and interviewer controls. The outcomes table displays the decision error in the affected row. A UTF-8 filename test caught a 500 when opening an uploaded CV with Vietnamese accents. The response now encodes the filename in the header.
+- Rejected — Reusing the earlier UI check as evidence for all mock modes or all form states.

@@ -24,6 +24,23 @@ function normalizeText(value) {
     .toLowerCase();
 }
 
+function matchingApplications(applications, filters) {
+  const search = normalizeText(filters.get('search') || '').trim();
+  const status = filters.get('status') || 'all';
+  const positionId = filters.get('positionId') || 'all';
+  const sort = filters.get('sort') || 'newest';
+  return applications.filter(app => {
+    if (status !== 'all' && app.status !== status) return false;
+    if (positionId !== 'all' && app.positionId !== positionId) return false;
+    const text = normalizeText(`${app.studentName} ${app.studentId} ${app.id} ${app.positionName} ${app.major}`);
+    return text.includes(search);
+  }).sort((a, b) => {
+    if (sort === 'oldest') return a.submittedAt.localeCompare(b.submittedAt);
+    if (sort === 'name') return a.studentName.localeCompare(b.studentName, 'vi');
+    return b.submittedAt.localeCompare(a.submittedAt);
+  });
+}
+
 function interviewFor(app, state) {
   if (!state.campaign?.confirmed) return null;
   if (app.interview) return app.interview;
@@ -192,29 +209,11 @@ export default [
     method: 'GET',
     path: '/api/applications',
     roles: ['executive'],
-    handle({ url, state }) {
-      const search = normalizeText(url.searchParams.get('search') || '');
-      const status = url.searchParams.get('status') || 'all';
-      const positionId = url.searchParams.get('positionId') || 'all';
-      const sort = url.searchParams.get('sort') || 'newest';
+    handle({ url, state, empty }) {
+      const records = empty ? [] : state.applications;
       const page = Math.max(1, Number.parseInt(url.searchParams.get('page') || '1', 10) || 1);
       const limit = Math.min(50, Math.max(1, Number.parseInt(url.searchParams.get('limit') || '10', 10) || 10));
-
-      const filtered = state.applications.filter(a => {
-        if (status !== 'all' && a.status !== status) return false;
-        if (positionId !== 'all' && a.positionId !== positionId) return false;
-        if (search) {
-          const hay = normalizeText(`${a.studentName} ${a.studentId} ${a.id} ${a.positionName} ${a.major}`);
-          if (!hay.includes(search)) return false;
-        }
-        return true;
-      });
-
-      filtered.sort((a, b) => {
-        if (sort === 'oldest') return a.submittedAt.localeCompare(b.submittedAt);
-        if (sort === 'name') return a.studentName.localeCompare(b.studentName, 'vi');
-        return b.submittedAt.localeCompare(a.submittedAt);
-      });
+      const filtered = matchingApplications(records, url.searchParams);
 
       const total = filtered.length;
       const totalPages = Math.max(1, Math.ceil(total / limit));
@@ -228,7 +227,7 @@ export default [
         page: safePage,
         limit,
         totalPages,
-        stats: computeStats(state.applications),
+        stats: computeStats(records),
         confirmed: Boolean(state.campaign?.confirmed)
       };
     }
@@ -237,13 +236,8 @@ export default [
     method: 'GET',
     path: '/api/applications/export',
     roles: ['executive'],
-    handle({ url, state }) {
-      const status = url.searchParams.get('status') || 'all';
-      const positionId = url.searchParams.get('positionId') || 'all';
-      const rows = state.applications.filter(a =>
-        (status === 'all' || a.status === status) &&
-        (positionId === 'all' || a.positionId === positionId)
-      );
+    handle({ url, state, empty }) {
+      const rows = matchingApplications(empty ? [] : state.applications, url.searchParams);
       const header = ['Mã hồ sơ', 'Họ và tên', 'MSSV', 'Email', 'Ngành học', 'Vị trí', 'Ban', 'Trạng thái CV', 'Kết quả', 'Ngày nộp'];
       const statusText = { submitted: 'Chờ duyệt', shortlisted: 'Qua vòng CV', rejected: 'Đã loại' };
       const outcomeText = { pass: 'Đạt', fail: 'Không đạt' };
@@ -305,11 +299,15 @@ export default [
           throw new ApiError(403, 'FORBIDDEN', 'Bạn chỉ xem được CV của buổi phỏng vấn đã xác nhận và được giao.');
         }
       }
+      const filename = app.cvFileName || app.id + '.pdf';
+      const encoded = encodeURIComponent(filename).replace(/['()*]/g, character =>
+        '%' + character.charCodeAt(0).toString(16).toUpperCase()
+      );
       return new Response(SAMPLE_PDF, {
         status: 200,
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': `inline; filename="${app.cvFileName || app.id + '.pdf'}"`
+          'Content-Disposition': `inline; filename="${app.id}.pdf"; filename*=UTF-8''${encoded}`
         }
       });
     }

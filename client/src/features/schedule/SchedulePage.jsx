@@ -32,8 +32,8 @@ function RowNotes({row,rows,errors}) {
     {row.state==='unassigned' && <p className="sch-reason">{row.reason}</p>}
     {row.conflicts.length>0 && <ul className="sch-issues" aria-label="Trùng lịch">{row.conflicts.map(c=><li key={c.applicationId+c.kind}>{conflictLabel(c,rows)}</li>)}</ul>}
     {row.warnings.length>0 && <ul className="sch-warnings" aria-label="Cảnh báo">{row.warnings.map(w=><li key={w.kind}>{w.message}</li>)}</ul>}
-    {errors?.map(message=><p className="invalid" key={message}>{message}</p>)}
-    {row.state==='proposed' && !row.warnings.length && !errors?.length && <span className="sch-muted">—</span>}
+    {errors && Object.entries(errors).map(([field,message])=><p className="invalid" key={field}>{message}</p>)}
+    {row.state==='proposed' && !row.warnings.length && !errors && <span className="sch-muted">—</span>}
   </>;
 }
 
@@ -116,9 +116,9 @@ function Workspace({initial}) {
   function showRowErrors(fields,sent) {
     const map={};
     for (const [key,text] of Object.entries(fields)) {
-      const match=/^rows\.(\d+)\./.exec(key);
+      const match=/^rows\.(\d+)\.(\w+)$/.exec(key);
       const id=match?sent[Number(match[1])]?.applicationId:null;
-      if (id) (map[id]??=[]).push(text);
+      if (id) (map[id]??={})[match[2]]=text;
     }
     setRowErrors(map);
   }
@@ -256,6 +256,7 @@ function Workspace({initial}) {
 
     <Dialog open={Boolean(slot)} onClose={()=>setSlot(null)} returnFocus={opener} title={slot?slotTitle(slot.mode):''}>
       {slot&&slotRow&&<SlotForm key={slot.key} view={view} placements={placements} row={slotRow} mode={slot.mode}
+        errors={rowErrors[slotRow.applicationId]}
         onApply={choice=>applySlot(slotRow.applicationId,placementFor(view,choice))}
         onUnassign={()=>applySlot(slotRow.applicationId,null)} onCancel={()=>setSlot(null)}/>}
     </Dialog>

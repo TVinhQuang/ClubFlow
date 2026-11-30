@@ -30,8 +30,6 @@ function NotificationsPanel({ initial }) {
     }
   }
 
-  if (!items.length) return null;
-
   const unreadCount = items.filter(n => !n.read).length;
 
   return (
@@ -40,6 +38,7 @@ function NotificationsPanel({ initial }) {
         <h2 style={{ margin: 0 }}>Thông báo ({unreadCount} chưa đọc)</h2>
       </div>
       <Notice error>{error}</Notice>
+      {!items.length && <p>Chưa có thông báo kết quả.</p>}
       <div className="apps-notifications">
         {items.map(n => (
           <article key={n.id} className={'apps-notif-item' + (n.read ? '' : ' unread')}>

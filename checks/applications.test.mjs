@@ -56,6 +56,7 @@ test('C5: applicant submission validates PDF <= 5MB, <= 300 words, duplicate and
   const current = (await (await fetch(`${base}/api/campaigns/current`)).json()).campaign;
   const updatedCampaign = {
     ...current,
+    closesAt: '2099-11-30T22:00',
     departments: [
       ...current.departments,
       {
@@ -105,12 +106,15 @@ test('C5: applicant submission validates PDF <= 5MB, <= 300 words, duplicate and
   const okRes = await fetch(`${base}/api/applications`, {
     method: 'POST',
     headers: studentHeaders,
-    body: makeForm({ positionId: 'position-events' })
+    body: makeForm({ positionId: 'position-events', fileName: 'CV Nguyễn.pdf' })
   });
   assert.equal(okRes.status, 201);
   const created = (await okRes.json()).application;
   assert.equal(created.positionId, 'position-events');
   assert.equal(created.status, 'submitted');
+  const cv = await fetch(`${base}/api/applications/${created.id}/cv`, {headers:studentHeaders});
+  assert.equal(cv.status, 200);
+  assert.match(cv.headers.get('content-disposition'), /filename\*=UTF-8''CV%20Nguy%E1%BB%85n\.pdf/);
 
   // Duplicate position -> 409 Conflict
   const dupRes = await fetch(`${base}/api/applications`, {
@@ -134,6 +138,20 @@ test('C5: applicant submission validates PDF <= 5MB, <= 300 words, duplicate and
   });
   assert.equal(closedRes.status, 409);
   assert.equal((await closedRes.json()).error.code, 'CAMPAIGN_CLOSED');
+}));
+
+test('C7: a filtered empty list and export have zero application rows', () => withMock('empty', async base => {
+  const headers = { Authorization: 'Bearer demo-u-exec' };
+  const query = '?status=shortlisted&sort=oldest';
+  const response = await fetch(`${base}/api/applications${query}`, {headers});
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.deepEqual(data.applications, []);
+  assert.equal(data.total, 0);
+  assert.ok(Object.values(data.stats).every(count => count === 0));
+  const csv = await fetch(`${base}/api/applications/export${query}`, {headers});
+  assert.equal(csv.status, 200);
+  assert.equal((await csv.text()).trim().split('\r\n').length, 1);
 }));
 
 test('C6 and C7: A01 and A02 stay independent, notes stay private, and CV/CSV download works', () => withMock('normal', async base => {

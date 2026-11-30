@@ -31,32 +31,197 @@ await context.route('**/*',route=>new URL(route.request().url()).origin===base?r
 const page=await context.newPage();
 page.setDefaultTimeout(6500);
 page.on('pageerror',error=>errors.push(error.message));
-async function signIn(email,password) {
-  await page.getByLabel('Email',{exact:true}).fill(email+'@clubflow.test');
-  await page.getByLabel('Mật khẩu',{exact:true}).fill(password);
-  await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();
+async function signIn(email,password,tab=page) {
+  await tab.getByLabel('Email',{exact:true}).fill(email+'@clubflow.test');
+  await tab.getByLabel('Mật khẩu',{exact:true}).fill(password);
+  await tab.getByRole('button',{name:'Đăng nhập',exact:true}).click();
 }
 async function logout() {
   await page.getByRole('button',{name:'Đăng xuất'}).click();
   await page.waitForURL(base+'/login');
 }
-async function fitting() {
-  assert.equal(await page.locator('h1').count(),1);
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true,page.url());
+async function fitting(tab=page) {
+  const problems=await tab.evaluate(()=>{
+    const main=document.querySelector('main');
+    const modal=document.querySelector('dialog:modal');
+    const visible=node=>node.getClientRects().length && getComputedStyle(node).visibility==='visible';
+    const problems=[];
+    if (document.querySelectorAll('main').length!==1 || main.querySelectorAll('h1').length!==1) problems.push('expected one main landmark and one h1');
+    if (document.documentElement.scrollWidth>document.documentElement.clientWidth) problems.push('horizontal document overflow');
+    let previous=modal?1:0;
+    for (const node of (modal||main).querySelectorAll('h1,h2,h3,h4,h5,h6')) {
+      if (!visible(node)) continue;
+      const level=Number(node.tagName.slice(1));
+      if (previous && level>previous+1) problems.push('skipped heading before '+node.textContent.trim());
+      previous=level;
+    }
+    for (const node of (modal||main).querySelectorAll('input:not([type="hidden"]), select, textarea')) {
+      if (!visible(node)) continue;
+      if (![...node.labels].some(visible)) problems.push('input lacks a visible label: '+node.id);
+    }
+    if (innerWidth===360) {
+      for (const node of (modal||document).querySelectorAll('button, a[href], label.check')) {
+        if (!visible(node) || node.classList.contains('skip-link') || node === document.activeElement && node.matches(':active')) continue;
+        const height=node.getBoundingClientRect().height;
+        if (height<43.9) problems.push('tap target '+height.toFixed(1)+'px: '+(node.getAttribute('aria-label')||node.textContent.trim()));
+      }
+    }
+    return problems;
+  });
+  assert.deepEqual(problems,[],tab.url()+' at '+tab.viewportSize().width+'px: '+problems.join(' | '));
+}
+
+async function checkMockModes() {
+  const campaign=/CLB Truyền thông HCMUS/;
+  const interviews=/Lịch phỏng vấn chưa được xác nhận/;
+  const beforeConfirmation=/Hồ sơ này chưa có buổi phỏng vấn đã xác nhận/;
+  const cases=[
+    ['/',null,/Hướng dẫn ứng tuyển/,/Chưa có ban tuyển thành viên/],
+    ['/executive','exec',campaign,campaign],
+    ['/executive/campaign','exec',/Tên đợt tuyển/,/Chưa có ban nào/],
+    ['/executive/setup','exec',/Thời lượng mỗi buổi/,/Chưa có người phỏng vấn/],
+    ['/executive/applications','exec',/Tìm kiếm/,/Không có hồ sơ nào phù hợp/],
+    ['/executive/schedule','exec',/Tạo lịch nháp/,/Chưa có hồ sơ nào qua vòng CV để xếp lịch/],
+    ['/executive/results','exec',/Chưa công bố/,/Chưa có hồ sơ nào qua vòng CV để ghi nhận kết quả/],
+    ['/applicant','studenta',campaign,campaign],
+    ['/applicant/apply?position=position-content','studenta',/Bạn đã nộp hồ sơ A01/,/Chưa có vị trí tuyển/],
+    ['/applicant/applications','studenta',/A01/,/Bạn chưa có hồ sơ nào/],
+    ['/applicant/applications/A01','studenta',/Thông tin ứng viên/,/Thông tin ứng viên/],
+    ['/applicant/applications/A02','studenta',/Thông tin ứng viên/,/Thông tin ứng viên/],
+    ['/interviewer','int-content',campaign,campaign],
+    ['/interviewer/interviews','int-content',interviews,interviews],
+    ['/interviewer/interviews/A01','int-content',beforeConfirmation,beforeConfirmation],
+    ['/interviewer/interviews/A02','int-comms',beforeConfirmation,beforeConfirmation]
+  ];
+  const tabs=[];
+  const view=(tab,text)=>tab.locator('main').getByText(text).first();
+  const navigate=(tab,path)=>tab.goto(base+path,{waitUntil:'domcontentloaded'});
+  async function onTabs(check) {
+    for (let index=0;index<tabs.length;index+=4) {
+      await Promise.all(tabs.slice(index,index+4).map(check));
+    }
+  }
+  try {
+    // Each tab signs in through the real UI and keeps its session across mock restarts.
+    for (const [path,account,normal,empty] of cases) {
+      const tab=await context.newPage();
+      tab.setDefaultTimeout(10000);
+      tab.on('pageerror',error=>errors.push(error.message));
+      tabs.push({tab,path,account,normal,empty});
+    }
+    await onTabs(async ({tab,account})=>{
+      if (!account) return;
+      await navigate(tab,'/login');
+      await signIn(account,account+'-demo',tab);
+      await tab.waitForURL(url=>url.pathname!=='/login');
+      await view(tab,campaign).waitFor();
+    });
+    await restartMock('slow');
+    await onTabs(async ({tab,path,normal})=>{
+      await navigate(tab,path);
+      await view(tab,/Đang tải dữ liệu/).waitFor();
+      await view(tab,normal).waitFor();
+      await view(tab,/Đang tải dữ liệu/).waitFor({state:'hidden'});
+    });
+    await restartMock('empty');
+    await onTabs(async ({tab,path,empty})=>{
+      await navigate(tab,path);
+      try {
+        await view(tab,empty).waitFor();
+      } catch (error) {
+        throw new Error('Empty mode '+path+': '+(await tab.locator('main').innerText()),{cause:error});
+      }
+      const stats=tab.locator('.apps-stat-value,.sch-stat-value');
+      for (const value of await stats.allTextContents()) assert.equal(value,'0',path);
+      await view(tab,/Đang tải dữ liệu/).waitFor({state:'hidden'});
+    });
+    await restartMock('error');
+    const failure=tab=>tab.getByRole('alert').filter({hasText:'Máy chủ tạm thời gặp lỗi.'});
+    await onTabs(async ({tab,path})=>{
+      await navigate(tab,path);
+      await failure(tab).first().getByRole('button',{name:'Thử lại'}).waitFor();
+      if (path==='/applicant/applications') {
+        await failure(tab).nth(1).getByRole('button',{name:'Thử lại'}).waitFor();
+      }
+    });
+    await restartMock('normal');
+    await onTabs(async ({tab,path,normal})=>{
+      const origin=await tab.evaluate(()=>performance.timeOrigin);
+      const retries=path==='/applicant/applications'?2:1;
+      for (let index=retries-1;index>=0;index--) {
+        await failure(tab).nth(index).getByRole('button',{name:'Thử lại'}).click();
+      }
+      await view(tab,normal).waitFor();
+      await failure(tab).first().waitFor({state:'hidden'});
+      assert.equal(await tab.evaluate(()=>performance.timeOrigin),origin,path);
+    });
+    for (const width of [360,768,1280]) {
+      await onTabs(async ({tab})=>{
+        await tab.setViewportSize({width,height:850});
+        await fitting(tab);
+      });
+    }
+    console.log('PASS: slow, empty, error and Retry without reload on '+cases.length+' data routes.');
+  } finally {
+    await Promise.all(tabs.map(({tab})=>tab.close()));
+  }
 }
 const validated = new Set();
-async function validateMarkup() {
+async function validateMarkup(state='') {
   const pathname = new URL(page.url()).pathname;
-  if (!process.env.CLUBFLOW_VNU_JAR || validated.has(pathname)) return;
+  const checked = state ? pathname+' ('+state+')' : pathname;
+  if (!process.env.CLUBFLOW_VNU_JAR || validated.has(checked)) return;
   const result = spawnSync('java', ['-jar', process.env.CLUBFLOW_VNU_JAR, '--errors-only', '-'], {
     input: await page.content(), encoding:'utf8', timeout:30000
   });
-  assert.equal(result.status,0,pathname + ': ' + (result.error || result.stderr || result.stdout));
-  validated.add(pathname);
+  assert.equal(result.status,0,checked + ': ' + (result.error || result.stderr || result.stdout));
+  validated.add(checked);
 }
 const link=(name)=>page.getByRole('link',{name,exact:true}).first();
 const button=(name)=>page.getByRole('button',{name,exact:true});
 const row=(id)=>page.getByRole('row').filter({hasText:id});
+
+async function expectFieldError(control,message) {
+  assert.equal(await control.getAttribute('aria-invalid'),'true');
+  const error=await control.evaluate(node=>(node.getAttribute('aria-describedby')||'').split(/\s+/)
+    .map(id=>document.getElementById(id)?.textContent).filter(Boolean).join(' '));
+  assert.match(error,message);
+}
+
+async function rejectWrite(path,method,fields,action) {
+  const pattern=url=>url.pathname===path;
+  let intercepted=0;
+  const handler=async route=>{
+    if (route.request().method()!==method) return route.fallback();
+    intercepted++;
+    await route.fulfill({status:400,json:{error:{code:'VALIDATION',message:'Kiểm tra các trường được đánh dấu.',fields}}});
+  };
+  await page.route(pattern,handler);
+  try {
+    await action();
+    assert.equal(intercepted,1,path);
+  } finally {
+    await page.unroute(pattern,handler);
+  }
+}
+
+async function checkDownload(name,pattern) {
+  const [download]=await Promise.all([page.waitForEvent('download'),button(name).click()]);
+  assert.match(download.suggestedFilename(),/\.csv$/);
+  const chunks=[];
+  for await (const chunk of await download.createReadStream()) chunks.push(chunk);
+  const text=Buffer.concat(chunks).toString('utf8');
+  assert.match(text,pattern);
+  await download.delete();
+  return text;
+}
+
+async function fitOpenState() {
+  for (const width of [360,768,1280]) {
+    await page.setViewportSize({width,height:850});
+    await fitting();
+  }
+}
 
 async function checkRoutes(routes) {
   for (const width of [360,768,1280]) {
@@ -76,9 +241,20 @@ async function publishCampaign(deadline, addPosition = false) {
   if (addPosition) {
     await button('Thêm vị trí').first().click();
     await page.getByLabel('Tên vị trí',{exact:true}).nth(1).fill('Vị trí kiểm thử');
-    await page.getByLabel('Chỉ tiêu',{exact:true}).nth(1).fill('1');
+    const quota=page.getByLabel('Chỉ tiêu',{exact:true}).nth(1);
+    await quota.fill('0');
     await page.getByLabel('Mô tả công việc',{exact:true}).nth(1).fill('Viết bài cho câu lạc bộ.');
     await page.getByLabel('Yêu cầu',{exact:true}).nth(1).fill('Viết tiếng Việt rõ ràng.');
+    await button('Công bố đợt tuyển').click();
+    await expectFieldError(quota,/chỉ tiêu/i);
+    assert.equal(await page.getByLabel('Chỉ tiêu',{exact:true}).first().getAttribute('aria-invalid'),'false');
+    await quota.fill('1');
+    await rejectWrite('/api/campaigns/current/publish','POST',{'departments.0.positions.1.quota':'Chỉ tiêu do API từ chối.'},async()=>{
+      await button('Công bố đợt tuyển').click();
+      await page.getByText('Chỉ tiêu do API từ chối.',{exact:true}).waitFor();
+      await expectFieldError(quota,/API từ chối/);
+      assert.equal(await quota.inputValue(),'1');
+    });
   }
   await button('Công bố đợt tuyển').click();
   await page.getByText('Đã công bố đợt tuyển.').waitFor();
@@ -86,11 +262,28 @@ async function publishCampaign(deadline, addPosition = false) {
 
 async function assess(applicationId,recommendation) {
   await page.getByRole('link',{name:'Xem hồ sơ và đánh giá '+applicationId}).click();
+  const [cv]=await Promise.all([
+    page.waitForResponse(response=>new URL(response.url()).pathname==='/api/applications/'+applicationId+'/cv'),
+    button('Mở CV (PDF)').click()
+  ]);
+  assert.equal(cv.status(),200);
+  assert.equal(cv.headers()['content-type'],'application/pdf');
   await button('Gửi đánh giá').click();
   assert.equal(await page.getByLabel('Điểm (1–5)').getAttribute('aria-invalid'),'true');
   await page.getByLabel('Điểm (1–5)').selectOption('4');
   await page.getByRole('radio',{name:recommendation,exact:true}).check();
   await page.getByLabel('Nhận xét',{exact:true}).fill('Đã hoàn thành buổi phỏng vấn '+applicationId+'.');
+  if (applicationId==='A01') {
+    const summary=page.getByLabel('Nhận xét',{exact:true});
+    await rejectWrite('/api/interviews/A01/assessment','POST',{summary:'Nhận xét do API từ chối.'},async()=>{
+      await button('Gửi đánh giá').click();
+      await page.getByText('Nhận xét do API từ chối.',{exact:true}).waitFor();
+      await expectFieldError(summary,/API từ chối/);
+      assert.match(await summary.inputValue(),/A01/);
+    });
+    await fitOpenState();
+    await validateMarkup('assessment form');
+  }
   await button('Gửi đánh giá').click();
   await page.getByText(/Đã gửi đánh giá/).waitFor();
 }
@@ -106,10 +299,35 @@ async function teamFlow() {
   await page.getByLabel('Mã số sinh viên').fill('24127001');
   await page.getByLabel('Email liên hệ').fill('studenta@clubflow.test');
   await page.getByLabel('Ngành học').fill('Kỹ thuật phần mềm');
-  await page.getByLabel(/Bài giới thiệu động lực/).fill('Em muốn đóng góp cho các hoạt động của câu lạc bộ.');
-  await page.getByLabel(/Tải lên CV/).setInputFiles(fileURLToPath(new URL('../mock/data/sample-cv.pdf',import.meta.url)));
+  const motivation=page.getByLabel(/Bài giới thiệu động lực/);
+  const cv=page.getByLabel(/Tải lên CV/);
+  await motivation.fill('thử '.repeat(301));
+  await cv.setInputFiles({name:'cv.txt',mimeType:'text/plain',buffer:Buffer.from('test')});
   await button('Nộp hồ sơ ứng tuyển').click();
+  await expectFieldError(motivation,/300/);
+  await expectFieldError(cv,/PDF/);
+  await motivation.fill('Em muốn đóng góp cho các hoạt động của câu lạc bộ.');
+  await cv.setInputFiles({name:'cv.pdf',mimeType:'application/pdf',buffer:Buffer.alloc(5*1024*1024+1,65)});
+  await button('Nộp hồ sơ ứng tuyển').click();
+  await expectFieldError(cv,/5 MB/);
+  await cv.setInputFiles(fileURLToPath(new URL('../mock/data/sample-cv.pdf',import.meta.url)));
+  await rejectWrite('/api/applications','POST',{major:'Ngành học do API từ chối.'},async()=>{
+    await button('Nộp hồ sơ ứng tuyển').click();
+    await page.getByText('Ngành học do API từ chối.',{exact:true}).waitFor();
+    await expectFieldError(page.getByLabel('Ngành học'),/API từ chối/);
+    assert.equal(await page.getByLabel('Ngành học').inputValue(),'Kỹ thuật phần mềm');
+  });
+  await fitOpenState();
+  await validateMarkup('filled application form');
+  let submissions=0;
+  const countSubmission=request=>{
+    if (request.method()==='POST' && new URL(request.url()).pathname==='/api/applications') submissions++;
+  };
+  page.on('request',countSubmission);
+  await button('Nộp hồ sơ ứng tuyển').dblclick();
   await link('Xem chi tiết hồ sơ A09').waitFor();
+  page.off('request',countSubmission);
+  assert.equal(submissions,1);
   await link('Đến Hồ sơ của tôi').click();
   await row('A09').waitFor();
   await row('A01').waitFor();
@@ -119,19 +337,62 @@ async function teamFlow() {
     ['/applicant/applications',()=>row('A01')],
     ['/applicant/applications/A01',()=>page.getByText('Chưa có lịch phỏng vấn được xác nhận.')]
   ]);
+  await page.goto(base+'/applicant/apply?position=position-content');
+  await link('Xem chi tiết hồ sơ A01').click();
+  await page.getByRole('heading',{level:1,name:'Chi tiết hồ sơ A01'}).waitFor();
+  await page.getByRole('link',{name:'Quay lại Hồ sơ của tôi'}).click();
+  await row('A01').getByRole('link',{name:'Chi tiết'}).click();
+  await page.getByRole('heading',{level:1,name:'Chi tiết hồ sơ A01'}).waitFor();
   await logout();
   await signIn('exec','exec-demo');
   await page.waitForURL(base+'/executive');
   await page.locator('main a[href="/executive/applications"]').click();
   const search=page.getByLabel('Tìm kiếm',{exact:true});
+  await search.waitFor();
+  await page.getByLabel('Sắp xếp').selectOption('oldest');
+  await row('A01').waitFor();
+  await button('Trang sau').click();
+  await page.getByText(/Trang 2 \/ 2/).waitFor();
+  await button('Trang trước').click();
+  await page.getByText(/Trang 1 \/ 2/).waitFor();
+  let applicationReads=0;
+  let campaignReads=0;
+  const countSearch=request=>{
+    if (request.method()!=='GET') return;
+    const pathname=new URL(request.url()).pathname;
+    if (pathname==='/api/applications') applicationReads++;
+    if (pathname==='/api/campaigns/current') campaignReads++;
+  };
+  page.on('request',countSearch);
+  await Promise.all([
+    page.waitForResponse(response=>response.url().includes('search=A01') && response.ok()),
+    search.pressSequentially('A01',{delay:30})
+  ]);
+  await page.off('request',countSearch);
+  assert.equal(applicationReads,1);
+  assert.equal(campaignReads,0);
   for (const [id,decision] of [['A01','Cho qua vòng CV'],['A05','Loại hồ sơ'],['A07','Loại hồ sơ'],['A08','Loại hồ sơ'],['A09','Loại hồ sơ']]) {
     await search.fill(id);
-    await row(id).getByRole('button',{name:'Xem hồ sơ'}).click();
+    const opener=row(id).getByRole('button',{name:'Xem hồ sơ'});
+    await opener.click();
     if (id==='A01') {
-      await fitting();
-      await page.getByLabel('Ghi chú nội bộ').fill('Ghi chú kiểm thử nội bộ');
+      await page.locator('#review-drawer-title:focus').waitFor();
+      await page.keyboard.press('Escape');
+      assert.ok(await opener.evaluate(node=>node===document.activeElement));
+      await opener.click();
+      await fitOpenState();
+      const note=page.getByLabel('Ghi chú nội bộ');
+      await note.fill('Ghi chú kiểm thử nội bộ');
+      await rejectWrite('/api/applications/A01/screening','PATCH',{internalNote:'Ghi chú do API từ chối.'},async()=>{
+        await button('Lưu ghi chú').click();
+        await page.getByText('Ghi chú do API từ chối.',{exact:true}).waitFor();
+        await expectFieldError(note,/API từ chối/);
+        assert.equal(await note.inputValue(),'Ghi chú kiểm thử nội bộ');
+      });
       await button('Lưu ghi chú').click();
       await page.getByText('Đã lưu ghi chú cho A01.').waitFor();
+      const csv=await checkDownload('Xuất CSV',/"A01"/);
+      assert.doesNotMatch(csv,/"A02"/);
       await validateMarkup();
     }
     await button(decision).click();
@@ -142,12 +403,38 @@ async function teamFlow() {
   await publishCampaign('2026-11-28T22:00');
   await page.getByRole('navigation',{name:'Các bước tuyển thành viên'}).getByRole('link',{name:/Duyệt hồ sơ/}).click();
   await link('Tiếp tục xếp lịch phỏng vấn').click();
+  const windowEnd=page.getByLabel('Kết thúc',{exact:true});
+  await windowEnd.fill('08:00');
+  await button('Tạo lịch nháp').click();
+  await expectFieldError(windowEnd,/giờ bắt đầu/i);
+  await windowEnd.fill('11:00');
+  await rejectWrite('/api/campaigns/current/schedule/generate','POST',{windowEnd:'Giờ kết thúc do API từ chối.'},async()=>{
+    await button('Tạo lịch nháp').click();
+    await page.getByText('Giờ kết thúc do API từ chối.',{exact:true}).waitFor();
+    await expectFieldError(windowEnd,/API từ chối/);
+    assert.equal(await windowEnd.inputValue(),'11:00');
+  });
   await button('Tạo lịch nháp').click();
   await page.getByText(/Đã tạo lịch nháp/).waitFor();
+  await button('Sửa A01').click();
+  await fitOpenState();
+  await validateMarkup('slot editor');
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({state:'hidden'});
+  assert.ok(await button('Sửa A01').evaluate(node=>node===document.activeElement));
   await button('Sửa A01').click();
   await page.getByLabel('Giờ bắt đầu').selectOption('2026-12-01T10:00');
   await page.getByLabel('Phòng',{exact:true}).selectOption('room-i24');
   await button('Áp dụng').click();
+  await rejectWrite('/api/campaigns/current/schedule','PUT',{'rows.0.roomId':'Phòng do API từ chối.'},async()=>{
+    await button('Lưu thay đổi').click();
+    await row('A01').getByText('Phòng do API từ chối.').waitFor();
+    await button('Giải quyết A01').click();
+    const room=page.getByLabel('Phòng',{exact:true});
+    await expectFieldError(room,/API từ chối/);
+    assert.equal(await room.inputValue(),'room-i24');
+    await button('Hủy').click();
+  });
   await button('Lưu thay đổi').click();
   await page.getByText('Đã lưu bản nháp.',{exact:true}).waitFor();
   assert.equal(await button('Phê duyệt & xác nhận lịch').isDisabled(),true);
@@ -159,6 +446,11 @@ async function teamFlow() {
   await page.getByText('Đã lưu bản nháp.',{exact:true}).waitFor();
   await button('Phê duyệt & xác nhận lịch').click();
   await page.getByText('Đã phê duyệt và xác nhận lịch phỏng vấn.').waitFor();
+  await checkDownload('Xuất CSV',/"A01"[\s\S]*"A02"/);
+  await page.reload();
+  await row('A01').waitFor();
+  assert.equal(await button('Tạo lại lịch nháp').isDisabled(),true);
+  assert.equal(await button('Sửa A01').count(),0);
   await checkRoutes([
     ['/executive/applications',()=>page.getByLabel('Tìm kiếm')],
     ['/executive/schedule',()=>row('A01')],
@@ -188,7 +480,13 @@ async function teamFlow() {
   await signIn('exec','exec-demo');
   await page.waitForURL(base+'/executive');
   await page.locator('main a[href="/executive/results"]').click();
-  await row('A01').getByRole('button',{name:'Đạt (Pass)',exact:true}).click();
+  const pass=row('A01').getByRole('button',{name:'Đạt (Pass)',exact:true});
+  await rejectWrite('/api/applications/A01/outcome','PATCH',{outcome:'Kết quả do API từ chối.'},async()=>{
+    await pass.click();
+    await row('A01').getByText('Kết quả do API từ chối.',{exact:true}).waitFor();
+    assert.equal(await pass.getAttribute('aria-describedby'),'outcome-error-A01');
+  });
+  await pass.click();
   await page.getByText(/Đã ghi nhận kết quả.*A01/).waitFor();
   await row('A02').getByRole('button',{name:'Không đạt (Fail)',exact:true}).click();
   await page.getByText(/Đã ghi nhận kết quả.*A02/).waitFor();
@@ -212,6 +510,7 @@ try {
     preview:{host:'127.0.0.1',port:0}
   });
   base = 'http://127.0.0.1:' + previewServer.httpServer.address().port;
+  await checkMockModes();
   for (const width of [360,768,1280]) {
     await page.setViewportSize({width,height:850});
     await page.goto(base+'/');
@@ -220,6 +519,12 @@ try {
     await validateMarkup();
   }
   await link('Ứng tuyển').click();
+  await rejectWrite('/api/auth/login','POST',{email:'Email đăng nhập do API từ chối.'},async()=>{
+    await signIn('studenta','studenta-demo');
+    await page.getByText('Email đăng nhập do API từ chối.',{exact:true}).waitFor();
+    await expectFieldError(page.getByLabel('Email',{exact:true}),/API từ chối/);
+    assert.equal(await page.getByLabel('Email',{exact:true}).inputValue(),'studenta@clubflow.test');
+  });
   await signIn('studenta','wrong');
   await page.getByRole('alert').waitFor();
   await validateMarkup();
@@ -243,6 +548,18 @@ try {
   const workflow = page.getByRole('navigation',{name:'Các bước tuyển thành viên'});
   await workflow.getByRole('link',{name:/Chuẩn bị đợt tuyển/}).waitFor();
   await page.getByLabel('Thời lượng mỗi buổi').selectOption('30');
+  await rejectWrite('/api/campaigns/current/interview-setup','PUT',{
+    roomIds:'Phòng cấu hình do API từ chối.',
+    duration:'Thời lượng do API từ chối.'
+  },async()=>{
+    await button('Lưu cấu hình').click();
+    await page.getByText('Phòng cấu hình do API từ chối.',{exact:true}).waitFor();
+    const room=page.getByRole('group',{name:'Phòng có thể sử dụng'}).getByRole('checkbox').first();
+    await expectFieldError(room,/API từ chối/);
+    const duration=page.getByLabel('Thời lượng mỗi buổi');
+    await expectFieldError(duration,/API từ chối/);
+    assert.equal(await duration.inputValue(),'30');
+  });
   await page.getByRole('button',{name:'Lưu cấu hình'}).click();
   await page.getByText('Đã lưu cấu hình phỏng vấn.').waitFor();
   await page.reload();

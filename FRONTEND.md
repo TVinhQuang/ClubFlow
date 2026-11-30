@@ -110,7 +110,9 @@ From the repository root run `npm test` for the foundation, application and inte
 
 For the optional browser check, build the client, free port 3001, and run `node checks/browser-foundation.mjs`. It starts and stops its own preview and mocks. It needs Playwright and a Chromium browser on the test machine. Set `CLUBFLOW_PLAYWRIGHT` to an installed Playwright module entry and `CLUBFLOW_BROWSER` to a browser executable when using local tools. Set `CLUBFLOW_VNU_JAR` to a local Nu checker JAR to check rendered HTML in the same run.
 
+The browser suite uses the real mock to exercise 16 data routes in normal, slow, error and empty modes. It also walks C1–C11, checks the actual CSV downloads, and checks labels, heading order and 44 px targets at the rubric widths. It intercepts selected writes with the contract's 400 response shape to verify field placement and retained values. The Node tests and contract checker independently exercise the real mock's responses.
+
 ## Not done
 
 - The mock returns a readable sample CV for every attachment. Uploaded CV bytes and long-term data persistence are outside PA3.
-- Schedule conflict and row-validation responses are exercised through the API tests. The browser disables confirmation for the conflicts it detects and restricts the slot editor to available catalog choices.
+- The browser suite checks PDF responses, and the sample file was parsed separately. Visual rendering in the embedded PDF viewer was outside the browser test.
