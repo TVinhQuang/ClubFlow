@@ -110,3 +110,40 @@ Requirements:
 
 Do not commit. Stop and report: files changed, test results, and anything you were unsure about.
 ```
+
+### Round 3 — React screens (2026-11-30)
+
+```text
+The mock is committed and answers every example in 06 and 07. I accept your extra rule (a successful confirm drops rows of applications that are no longer shortlisted). This round builds the React screens. docs/api/06-schedule.md and 07-interviews.md are the only endpoints you may call, with exactly their field names.
+
+You may create only: client/src/features/schedule/ (routes.jsx, the page components, schedule.css) and client/src/features/interviews/ (routes.jsx, the page components, interviews.css).
+You must NOT edit: docs/api/, mock/, shared/, checks/, client/src/main.jsx, client/src/shared/*, client/src/design/*, Quang's or Thành's feature folders, or package.json. Do not add any dependency. If you need an endpoint, a field or a shared function that does not exist, or a change to shared code: STOP AND TELL ME.
+
+Reuse shared/schedule.js from the client (import it with a relative path, as client/src/pages/Setup.jsx imports shared/validation.js): settingsErrors, startTimes, evaluateRows, rowsErrors, blockingApplications, scheduleCsv, assessmentErrors, REASONS, WARNINGS, DURATIONS. Build the `entries` it needs from the GET answer's rows plus the working copy's placements. Any helper the screens need beyond that (for example a free-slot suggestion for Resolve) lives inside the feature folder and must use these functions, not a second copy of the rules.
+
+Routes:
+1. /executive/schedule — Executive, `step: 'C8'`, label "Xếp lịch phỏng vấn" (Thành's review page already links here). One page covers C8 and C9:
+   - C8 form: date, windowStart, windowEnd, duration, pre-filled from `defaults` (or the saved `schedule.settings`) → button "Tạo lịch nháp". If a draft exists, the button says "Tạo lại lịch nháp" and asks for confirmation, because it replaces the draft.
+   - Stat cards (Total, Proposed, Unassigned, Conflict) counted from the rows shown, never typed in. In empty mode they read 0.
+   - The table: one row per application with time, room, interviewer, state, the reason, each conflict (which application and which kind) and each warning. Row buttons: "Sửa" (proposed), "Giải quyết" (conflict, pre-filled with a free combination when one exists), "+ Gán giờ" (unassigned).
+   - The slot dialog: choose the start time (from startTimes), interviewer (only those assigned to the position), room; it previews the row's resulting state, conflicts and warnings as the choice changes, using evaluateRows on the working copy; "Bỏ xếp lịch" removes the placement. Changes stay in the working copy until "Lưu thay đổi" (PUT), which is enabled only when something changed. A 400 from the PUT shows its rows.<i>.<field> messages on the matching rows.
+   - "Xuất CSV" downloads scheduleCsv of the rows shown, in the browser.
+   - C9 section "Phê duyệt & xác nhận lịch": a summary (date, window, duration, rooms, interviews per interviewer, the stats); the blocking applications by ID with their reasons; the non-blocking warnings from `review` (awaitingReview, applicationsClosed). The confirm button is disabled while there are unsaved changes or blocking applications, with the reason shown next to it. A 409 SCHEDULE_NOT_READY shows exactly the applications in its fields.
+   - After confirmation: a Confirmed notice, the table read-only, and generating, editing and saving disabled.
+2. /interviewer/interviews — Interviewer, label "Buổi phỏng vấn của tôi". Before confirmation: a message that the schedule is not confirmed yet. Confirmed but empty: an empty message. Otherwise one card per interview, sorted as the API returns them, with its assessment status.
+3. /interviewer/interviews/:applicationId — the detail (no label). A button opens the CV (GET /api/applications/:id/cv as a blob, in a new tab). The assessment form has exactly the contract's fields (rating 1–5, recommendation pass/fail, summary up to 1000 characters). Once submitted, show the assessment read-only with no form. 403/404/409 answers show the API's message with a link back to the list.
+
+Mandatory rules (AGENTS.md + rubric):
+- Call the API only through useSession().api() with relative /api/… paths. No business data hard-coded in components. No localStorage for data.
+- Every screen that loads data uses Resource (loading / error with "Thử lại" / empty). One request per thing a screen loads; no repeated requests while waiting.
+- Exactly one <h1> per page (use Page), no skipped heading levels. Actions are <button>, navigation is Link. Every input has a visible <label>; its error sits next to it and is tied with aria-describedby (use Field). After the first submit attempt, validate before sending with the shared functions. Keep what the user typed after an error. A submit button cannot send twice while a request is out.
+- Dialogs use the native <dialog>: Escape closes it and focus returns to the button that opened it.
+- On-screen text in Vietnamese. Use the CSS variables in client/src/design/tokens.css (light and dark themes). Prefix your classes (sch-, iv-). Follow the look of client/src/features/applications/ReviewPage.jsx. Standalone buttons at least 44px tall at 360px. No horizontal scroll at 360/768/1280px; below 768px the table becomes cards or scrolls inside its own wrapper.
+
+Check, then report real results (say plainly what you could not check):
+1. `npm run build` succeeds.
+2. With `node mock/server.mjs` and `npm run dev`: walk the demo (shortlist A01 on /executive/applications, generate, move A01 to 10:00 in I.24, save, see confirmation refused naming A01 and A02, move A01 to 09:40 in I.23, save, confirm), then sign in as studentA, int-content and int-comms. Open every new route directly and reload it. Check 360/768/1280px, light and dark, and the four MOCK_MODE values (normal, slow, error, empty); for error, Retry must load the data after restarting the mock in normal mode.
+3. `npm test` still has 0 FAIL, and `git diff --stat -- docs/api mock shared checks` is empty.
+
+Do not commit. Stop and report.
+```
