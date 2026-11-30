@@ -190,3 +190,28 @@ Then check and report real results:
 
 Then add one short entry "Round 5: review fixes" at the top of the C8–C10 entries in AI-LOG.md, saying which check found each problem (the activeElement check, the 360 px card view, the conflict text compared with PA2 Screen 3, which showed the overlapping time) and what changed. Stop.
 ```
+
+### Round 6 — rubric self-assessment, read and test only (2026-11-30)
+
+```text
+The review fixes are done. This round is a strict self-assessment of the whole app on this branch against the PA#3 rubric (the attached PA3-rubric-react-front-end.md) and the ClubFlow brief. Act as the grader, not as the developer.
+
+READ AND TEST ONLY. Do not create, edit or delete any repository file, and do not commit. If you need a scratch file or a different port, put it outside the repository and say so. Stop every server you start before you finish, and do not stop processes you did not start.
+
+How to run it, the way the graders do:
+1. `npm run build`, then serve client/dist with `npx vite preview` (in client/) and the mock with `node mock/server.mjs`. If port 3001 or the preview port is taken by a process you did not start, tell me and stop; do not work around it silently.
+2. Sign in through the sign-in screen as exec, studentA, int-content and int-comms (the Demo accounts table in FRONTEND.md).
+3. Open every route in the FRONTEND.md Routes table directly, and after a reload, at 360, 768 and 1280 px. For each: horizontal scroll, tap targets under 44 px, one <h1>, skipped heading levels, inputs without a visible label, buttons vs links.
+4. Walk C1 → C11 in order with the brief's example data (A01 and A02 of Student A), using only the app's own links and buttons: publish the campaign (C3, including a failed publish with a missing field), save the interview setup (C4), apply for a second position and try a duplicate (C5), My applications (C6), review with filters, drawer, note, shortlist A01, CSV (C7), the C8–C10 demo, then record and publish Pass/Fail and see the result and notification as Student A (C11). Check that a decision on A01 never changes A02.
+5. Restart the mock in slow, error and empty modes and open every data screen: loading state, error with "Thử lại" that works after restarting in normal mode without a page reload, empty messages with counts at 0. Watch the mock's request log for repeated requests.
+6. Run `npm test` and `node --test checks/interviews.test.mjs checks/applications.test.mjs`. Compare the requests in the mock log during your walk with docs/api/README.md: list any request the app makes that is not in the contract.
+7. Check the "Fix these" list from the brief on every screen: one timeline, each screen's own title, drawer and list both readable, counts computed from the API, a Conflict that is a real overlap, no person who is both applicant and interviewer, nothing that says "verified", no template footer.
+8. Read the history and documents for criteria 5, 7, 8 and 9: was each endpoint committed to docs/api before the first front-end commit that calls it (git log)? Does every later change to docs/api or mock have a ## Changes line? Does brief.md hold the prompts actually given? Does AI-LOG.md have one entry per task with Tool, Changed, Rejected and the check that caught each mistake? Are commit messages specific, and is each commit under the real author's name? Does FRONTEND.md have all seven sections the rubric lists? Is SELF_ASSESSMENT_REPORT.md filled in?
+
+Report, in English, in this shape:
+- A table with one row per rubric criterion (1–9): max points, the points you would give, and the evidence (route, file, contract example or commit) for that score.
+- A table of steps C1–C11: works / partly / broken, with what you saw.
+- Every problem found, most severe first, each with: where, how to reproduce, which criterion it costs, and who owns it (Quang: foundation and C1–C4; Thành: C5–C7 and C11; Cường: C8–C10; or team: zip, W3C, self-assessment).
+- What you could not check, and why.
+Say plainly what you did not test. Do not round scores up. Stop.
+```

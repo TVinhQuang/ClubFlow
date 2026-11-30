@@ -2,6 +2,26 @@
 
 ## PA#3
 
+### 2026-11-30 — Round 6: rubric self-assessment of the whole branch (Nguyễn Thái Cường)
+
+Tool: Claude Code (Claude Opus 5.5). Prompt: Round 6 in brief.md.
+
+Asked for: Act as the grader. Read and test only: build and preview `client/dist`, walk C1–C11 with the four demo accounts, open every Routes path at 360/768/1280 px, restart the mock in slow, error and empty modes, compare the mock log with the contract, and read the history and documents. Score criteria 1–9 with evidence.
+
+Changed: Nothing in the repository. Scratch logs and a CSV stayed outside it. The assistant stopped a Vite process it had left running in round 5 (port 5174).
+
+Rejected: Nothing. No change was asked for.
+
+Caught (reported to the team; most are outside C8–C10):
+- `SELF_ASSESSMENT_REPORT.md` is still the foundation draft, with "Pending" and no total (team).
+- `closesAt` is 2026-11-30T22:00, the deadline, and `POST /api/applications` checks the real clock, so the graders' C5 walk would get 409 `CAMPAIGN_CLOSED` (Quang, Thành).
+- `client/dist` is gitignored, so the zip must be built from the working folder (team).
+- No prompts from Thành in `brief.md`; the Routes row `/applicant/applications/:id` is not a real id; on the review page, empty mode shows "Trang 1 / 2", and every filter change re-fetches the campaign (Thành).
+- W3C not run on the PA3 screens (team).
+- No new problem in C8–C10.
+
+Verification: C1–C11 worked in the walk on 30/11 before 22:00. `npm test` 41/41 examples, 0 FAIL; `node --test checks/interviews.test.mjs checks/applications.test.mjs` 13/13. The assistant's strict estimate was 83/100 before the honesty adjustment. Not checked: W3C, downloads (CSV click, CV PDF), real file upload, the graders' Playwright script.
+
 ### 2026-11-30 — Round 5: review fixes (Nguyễn Thái Cường)
 
 Tool: Claude Code (Claude Opus 5.5).
