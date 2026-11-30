@@ -1,0 +1,166 @@
+# Interviews and assessments
+
+Covers step C10. Interviewer only: every endpoint returns `401` without a valid token and `403` for the Executive and Applicant roles. No query parameters. An Interviewer sees only **confirmed** interviews (after C9, `state.campaign.confirmed` is `true`) whose stored schedule row in `state.schedule.rows` has their own account ID as `interviewerId`. Answers never include the applicant's e-mail or the internal note. The CV of an interview is read through `GET /api/applications/:id/cv` ([04-applications](04-applications.md)).
+
+Each application has at most one interview and one assessment. The assessment is stored on the application as `application.assessment`, so the Executive reads it through `GET /api/applications` (C11). Applicants never see it.
+
+## Fields
+
+- **Interview (list item)**: `applicationId`, `studentName`, `positionId`, `positionName`, `departmentName`, `startsAt`, `endsAt`, `roomId`, `roomName`, `cvFileName` (strings) and `assessment` (object or `null`).
+- **Interview (detail)**: the list fields plus `year`, `major` and `motivation` (strings).
+- **Assessment**: `interviewerId`, `interviewerName`, `rating` (integer 1–5), `recommendation` (`"pass"` | `"fail"`), `summary` (string) and `submittedAt` (local date-time).
+
+## GET /api/interviews
+
+Returns `{interviews, confirmed}`, with the signed-in Interviewer's confirmed interviews sorted by `startsAt`, then application ID. Before confirmation, `interviews` is `[]` and `confirmed` is `false`. Errors: `401`, `403`.
+
+```http
+GET /api/interviews
+Authorization: Bearer {{token:int-content}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"interviews":[{"applicationId":"A03","studentName":"Nguyễn Hoàng Bảo Ngọc","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","startsAt":"2026-12-01T09:20","endsAt":"2026-12-01T09:40","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","cvFileName":"NguyenHoangBaoNgoc_CV.pdf","assessment":null},{"applicationId":"A01","studentName":"Student A","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","startsAt":"2026-12-01T09:40","endsAt":"2026-12-01T10:00","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","cvFileName":"StudentA_Content_CV.pdf","assessment":null}],"confirmed":true}
+```
+
+```http
+GET /api/interviews
+Authorization: Bearer {{token:int-comms}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"interviews":[{"applicationId":"A04","studentName":"Phạm Quốc Bảo","positionId":"position-comms","positionName":"Truyền thông","departmentName":"Ban Truyền thông","startsAt":"2026-12-01T09:00","endsAt":"2026-12-01T09:20","roomId":"room-i24","roomName":"Phòng I.24 · Nhà I","cvFileName":"PhamQuocBao_CV.pdf","assessment":null},{"applicationId":"A02","studentName":"Student A","positionId":"position-comms","positionName":"Truyền thông","departmentName":"Ban Truyền thông","startsAt":"2026-12-01T10:00","endsAt":"2026-12-01T10:20","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","cvFileName":"StudentA_Comms_CV.pdf","assessment":null}],"confirmed":true}
+```
+
+## GET /api/interviews/:applicationId
+
+Returns `{interview}` (detail fields). Path parameter: `applicationId`, an application ID.
+
+Errors:
+- `401`, `403` (wrong role, or a confirmed interview assigned to another interviewer).
+- `404`: unknown application, the schedule is not confirmed yet, or the application has no confirmed interview.
+
+```http
+GET /api/interviews/A01
+Authorization: Bearer {{token:int-content}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"interview":{"applicationId":"A01","studentName":"Student A","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","startsAt":"2026-12-01T09:40","endsAt":"2026-12-01T10:00","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","cvFileName":"StudentA_Content_CV.pdf","assessment":null,"year":"Năm 2","major":"Công nghệ thông tin","motivation":"Mình thích viết lách và kể lại những hoạt động sinh viên theo góc nhìn gần gũi. Mong muốn được học hỏi quy trình sản xuất nội dung chuyên nghiệp cùng Ban Nội dung."}}
+```
+
+```http
+GET /api/interviews/A02
+Authorization: Bearer {{token:int-content}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error":{"code":"FORBIDDEN","message":"…","fields":{}}}
+```
+
+```http
+GET /api/interviews/A99
+Authorization: Bearer {{token:int-content}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error":{"code":"NOT_FOUND","message":"…","fields":{}}}
+```
+
+## POST /api/interviews/:applicationId/assessment
+
+Submits the one assessment for an interview assigned to the signed-in Interviewer. It returns `201` with `{interview}`, where `assessment` is filled in. `interviewerId` and `interviewerName` come from the token, and `submittedAt` is the current Vietnam time. Nothing checks whether the interview time has passed.
+
+Body (JSON, all fields required):
+- `rating`: integer 1–5.
+- `recommendation`: `"pass"` or `"fail"`.
+- `summary`: string, 1–1000 characters after trimming. It is stored trimmed.
+
+Checks, in this order:
+1. `404` `NOT_FOUND`: unknown application, or (once confirmed) an application with no confirmed interview.
+2. `409` `NOT_CONFIRMED`: the schedule is not confirmed yet.
+3. `403` `FORBIDDEN`: the interview is assigned to another interviewer.
+4. `409` `ALREADY_ASSESSED`: the interview already has an assessment.
+5. `400` `VALIDATION`, with `fields.rating`, `fields.recommendation` and/or `fields.summary`; or `400` `BAD_JSON`.
+
+Also `401`.
+
+```http
+POST /api/interviews/A01/assessment
+Authorization: Bearer {{token:int-content}}
+Content-Type: application/json
+
+{"rating":6,"recommendation":"maybe","summary":""}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error":{"code":"VALIDATION","message":"…","fields":{"rating":"…","recommendation":"…","summary":"…"}}}
+```
+
+```http
+POST /api/interviews/A01/assessment
+Authorization: Bearer {{token:int-content}}
+Content-Type: application/json
+
+{"rating":4,"recommendation":"pass","summary":"Trình bày mạch lạc, bài viết mẫu có góc nhìn riêng."}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"interview":{"applicationId":"A01","studentName":"Student A","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","startsAt":"2026-12-01T09:40","endsAt":"2026-12-01T10:00","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","cvFileName":"StudentA_Content_CV.pdf","assessment":{"interviewerId":"iv-content","interviewerName":"Võ Khánh Linh","rating":4,"recommendation":"pass","summary":"Trình bày mạch lạc, bài viết mẫu có góc nhìn riêng.","submittedAt":"…"},"year":"Năm 2","major":"Công nghệ thông tin","motivation":"Mình thích viết lách và kể lại những hoạt động sinh viên theo góc nhìn gần gũi. Mong muốn được học hỏi quy trình sản xuất nội dung chuyên nghiệp cùng Ban Nội dung."}}
+```
+
+```http
+POST /api/interviews/A01/assessment
+Authorization: Bearer {{token:int-content}}
+Content-Type: application/json
+
+{"rating":5,"recommendation":"pass","summary":"Gửi lại lần hai."}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error":{"code":"ALREADY_ASSESSED","message":"…","fields":{}}}
+```
+
+## The applicant's view after confirmation
+
+Once the schedule is confirmed, the applicant's application read ([04-applications](04-applications.md)) shows the confirmed interview. The assessment and the internal note stay hidden. A01's outcome was already published by the C11 examples in 04.
+
+```http
+GET /api/applications/A01
+Authorization: Bearer {{token:studentA}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A01","campaignId":"campaign-media-2026","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","applicantId":"u-studenta","studentName":"Student A","studentId":"24127001","email":"studenta@clubflow.test","year":"Năm 2","major":"Công nghệ thông tin","motivation":"Mình thích viết lách và kể lại những hoạt động sinh viên theo góc nhìn gần gũi. Mong muốn được học hỏi quy trình sản xuất nội dung chuyên nghiệp cùng Ban Nội dung.","cvFileName":"StudentA_Content_CV.pdf","slotIds":["slot-am1"],"status":"shortlisted","submittedAt":"2026-11-22T09:15","interview":{"startsAt":"2026-12-01T09:40","endsAt":"2026-12-01T10:00","roomName":"Phòng I.23 · Nhà I","interviewerName":"Võ Khánh Linh"},"outcome":"pass","outcomePublished":true}}
+```
+
+## Changes
+
+2026-11-30 — Initial contract for interviewer schedules and assessments (C10).

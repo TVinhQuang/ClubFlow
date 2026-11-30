@@ -20,10 +20,19 @@ Base path `/api`. Send `Authorization: Bearer <token>` after sign-in. Public rea
 | POST | `/api/applications/outcomes/publish` | Executive | [04-applications](04-applications.md) |
 | GET | `/api/notifications` | Executive, Applicant, Interviewer | [05-notifications](05-notifications.md) |
 | PATCH | `/api/notifications/:id/read` | Executive, Applicant, Interviewer | [05-notifications](05-notifications.md) |
+| GET | `/api/campaigns/:id/schedule` | Executive | [06-schedule](06-schedule.md) |
+| POST | `/api/campaigns/:id/schedule/generate` | Executive | [06-schedule](06-schedule.md) |
+| PUT | `/api/campaigns/:id/schedule` | Executive | [06-schedule](06-schedule.md) |
+| POST | `/api/campaigns/:id/schedule/confirm` | Executive | [06-schedule](06-schedule.md) |
+| GET | `/api/interviews` | Interviewer | [07-interviews](07-interviews.md) |
+| GET | `/api/interviews/:applicationId` | Interviewer | [07-interviews](07-interviews.md) |
+| POST | `/api/interviews/:applicationId/assessment` | Interviewer | [07-interviews](07-interviews.md) |
 
 JSON errors use `{"error":{"code":"VALIDATION","message":"…","fields":{"name":"…"}}}`. Every error has all three keys. Fields is empty for non-field errors. Indexed field paths use dots, e.g. `departments.0.positions.0.quota`. 200 success, 400 invalid fields or malformed JSON, 401 missing/invalid credentials, 403 wrong role, 404 unknown resource, 409 confirmed/locked, 500 server failure. Successful sign-in is available even in simulated error mode.
 
 ## Changes
+
+2026-11-30 — Added interview scheduling and confirmation (C8, C9) and interviewer schedule and assessment endpoints (C10). New error codes: NO_SHORTLISTED, NO_DRAFT, SCHEDULE_NOT_READY (409, fields keyed by application ID), NOT_CONFIRMED, ALREADY_ASSESSED. The schedule table is exported in the browser, with no endpoint.
 
 2026-11-28 — Added application submission, review, outcome publishing and notification endpoints (C5–C7, C11).
 
