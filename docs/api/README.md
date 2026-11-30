@@ -9,10 +9,23 @@ Base path `/api`. Send `Authorization: Bearer <token>` after sign-in. Public rea
 | POST | `/api/campaigns/:id/publish` | Executive | [02-campaigns](02-campaigns.md) |
 | GET | `/api/campaigns/:id/interview-setup` | Executive | [03-interview-setup](03-interview-setup.md) |
 | PUT | `/api/campaigns/:id/interview-setup` | Executive | [03-interview-setup](03-interview-setup.md) |
+| GET | `/api/applications/mine` | Applicant | [04-applications](04-applications.md) |
+| POST | `/api/applications` | Applicant | [04-applications](04-applications.md) |
+| GET | `/api/applications` | Executive | [04-applications](04-applications.md) |
+| GET | `/api/applications/export` | Executive | [04-applications](04-applications.md) |
+| GET | `/api/applications/:id` | Executive, Applicant | [04-applications](04-applications.md) |
+| GET | `/api/applications/:id/cv` | Executive, Applicant, Interviewer | [04-applications](04-applications.md) |
+| PATCH | `/api/applications/:id/screening` | Executive | [04-applications](04-applications.md) |
+| PATCH | `/api/applications/:id/outcome` | Executive | [04-applications](04-applications.md) |
+| POST | `/api/applications/outcomes/publish` | Executive | [04-applications](04-applications.md) |
+| GET | `/api/notifications` | Executive, Applicant, Interviewer | [05-notifications](05-notifications.md) |
+| PATCH | `/api/notifications/:id/read` | Executive, Applicant, Interviewer | [05-notifications](05-notifications.md) |
 
 JSON errors use `{"error":{"code":"VALIDATION","message":"…","fields":{"name":"…"}}}`. Every error has all three keys. Fields is empty for non-field errors. Indexed field paths use dots, e.g. `departments.0.positions.0.quota`. 200 success, 400 invalid fields or malformed JSON, 401 missing/invalid credentials, 403 wrong role, 404 unknown resource, 409 confirmed/locked, 500 server failure. Successful sign-in is available even in simulated error mode.
 
 ## Changes
+
+2026-11-28 — Added application submission, review, outcome publishing and notification endpoints (C5–C7, C11).
 
 2026-11-28 — Verified module responses for team integration. CSV responses keep their bytes and download headers. When empty mode changes a JSON body, the mock discards its old Content-Length so clients can finish reading the new body.
 

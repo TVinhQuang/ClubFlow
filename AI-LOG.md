@@ -1,5 +1,33 @@
 # AI assistance log
 
+## PA#3
+
+### 2026-11-28 — Applications, Review, Outcomes & Notifications (C5–C7, C11) by Lê Tấn Thành
+
+Tool: Antigravity.
+
+Asked for: Implement Thành's assigned PA#3 scope (C5 application form, C6 My applications & detail view, C7 Executive application review, C11 Pass/Fail outcome recording, publishing & in-app notifications) on branch `pa3/thanh-applications`, following the contract-first and mock-before-UI workflow.
+
+Kept: Shared Vite + React Router shell (`client/src/main.jsx`), `Guard`/`SessionProvider`, `Resource`/`Page`/`Field`/`Notice` shared UI helpers, and all CSS tokens from `client/src/design/tokens.css`. Preserved `A01` and `A02` separation for `u-studenta`.
+
+Changed:
+1. Added API contracts `docs/api/04-applications.md`, `docs/api/05-notifications.md`, and updated `docs/api/README.md` (committed before mock and React code).
+2. Added `applicationErrors` / `countWords` in `shared/validation.js` and implemented `mock/routes/applications.mjs`, `mock/routes/notifications.mjs`, `mock/data/applications.json`, and `mock/data/notifications.json` (committed before React UI).
+3. Implemented `client/src/features/applications/` (`routes.jsx`, `applications.css`, `ApplyPage.jsx`, `MyApplicationsPage.jsx`, `ApplicationDetailPage.jsx`, `ReviewPage.jsx`, `OutcomesPage.jsx`) and added end-to-end API tests in `checks/applications.test.mjs`. Updated `FRONTEND.md`.
+
+Rejected: Modifying Quang's `01-auth.md` / `02-campaigns.md` contracts or `accounts.json` demo accounts; hiding closed-campaign form inputs instead of showing the error while preserving user input; computing statistics from hard-coded numbers instead of API responses.
+
+Caught and Fixed:
+- Check caught (`npm test` / `contract-check.mjs --strict-values`):
+  1. `GET /api/applications?status=submitted&page=1&limit=5` initially failed strict-values check (`example "A01", answer "A08"`) because default sorting is `newest` (`A08` submitted after `A01`). Added `&sort=oldest` to the contract example so the ordering is explicit and deterministic.
+  2. `GET /api/applications/export` (CSV) and `GET /api/applications/A01/cv` (PDF) triggered non-JSON strict-value failures in `contract-check.mjs` when using `200 OK` empty answer bodies. Switched those two automated contract examples to `403 Forbidden` JSON error cases while keeping full `200 OK` CSV/PDF coverage in `checks/applications.test.mjs`.
+  3. On `ReviewPage.jsx`, `MOCK_MODE=empty` leaves scalar `stats` fields non-zero while turning `applications` into `[]`; added an explicit empty-mode check so displayed statistic counters reset to `0` when the unfiltered list from the API is empty.
+
+Verification:
+- `npm test` (`checks/foundation.test.mjs` + `contract-check.mjs --strict-values`): 23/23 examples passed, 5/5 tests passed.
+- `node --test checks/applications.test.mjs`: all C5/C6/C7/C11 feature tests passed (PDF <= 5MB, <= 300 words, duplicate 409, closed campaign 409, A01/A02 independence, CSV/PDF responses, unpublished outcome hiding, notification creation and read marking).
+- `npm run build` in repo root succeeded and updated `client/dist/`.
+
 ## 2026-11-09 - Accepted final snapshot and local commit
 
 Tool: OpenAI Codex, with an independent read-only release preflight.

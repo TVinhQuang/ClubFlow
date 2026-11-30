@@ -68,3 +68,63 @@ export function setupErrors(settings, {rooms, slots, interviewers, departments})
   });
   return errors;
 }
+
+export const MAX_CV_BYTES = 5 * 1024 * 1024;
+export const MAX_MOTIVATION_WORDS = 300;
+
+export function countWords(text) {
+  if (typeof text !== 'string') return 0;
+  const trimmed = text.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+export function applicationErrors(input, { positions = [], slots = [], file = null } = {}) {
+  const errors = {};
+  const str = (key, label, max) => {
+    const val = typeof input?.[key] === 'string' ? input[key].trim() : '';
+    if (!val || val.length > max) errors[key] = `Nhập ${label} hợp lệ (tối đa ${max} ký tự).`;
+    return val;
+  };
+  str('studentName', 'họ và tên', 120);
+  str('studentId', 'mã số sinh viên', 40);
+  const email = str('email', 'email', 254);
+  if (!errors.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.email = 'Nhập địa chỉ email hợp lệ.';
+  }
+  str('year', 'năm học', 40);
+  str('major', 'ngành học', 120);
+
+  const posId = typeof input?.positionId === 'string' ? input.positionId.trim() : '';
+  if (!posId || (positions.length && !positions.some(p => p.id === posId))) {
+    errors.positionId = 'Chọn vị trí ứng tuyển hợp lệ.';
+  }
+
+  const motivation = typeof input?.motivation === 'string' ? input.motivation.trim() : '';
+  const words = countWords(motivation);
+  if (!motivation) {
+    errors.motivation = 'Nhập bài giới thiệu động lực.';
+  } else if (words > MAX_MOTIVATION_WORDS) {
+    errors.motivation = `Bài động lực tối đa ${MAX_MOTIVATION_WORDS} từ (hiện tại ${words} từ).`;
+  }
+
+  const slotIds = Array.isArray(input?.slotIds) ? input.slotIds : [];
+  if (!slotIds.length || new Set(slotIds).size !== slotIds.length || (slots.length && !slotIds.every(id => slots.some(s => s.id === id)))) {
+    errors.slotIds = 'Chọn ít nhất một khung giờ phỏng vấn phù hợp.';
+  }
+
+  if (!file || !file.name) {
+    errors.cv = 'Đính kèm CV định dạng PDF (tối đa 5 MB).';
+  } else {
+    const isPdfName = /\.pdf$/i.test(file.name);
+    const isPdfType = !file.type || file.type === 'application/pdf';
+    if (!isPdfName || !isPdfType) {
+      errors.cv = 'CV phải là tệp định dạng PDF (.pdf).';
+    } else if (file.size <= 0) {
+      errors.cv = 'Tệp CV không được để trống.';
+    } else if (file.size > MAX_CV_BYTES) {
+      errors.cv = 'Dung lượng CV tối đa 5 MB.';
+    }
+  }
+
+  return errors;
+}
