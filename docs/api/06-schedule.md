@@ -34,7 +34,7 @@ Covers steps C8 (generate and adjust a draft schedule) and C9 (approve and confi
 ## GET /api/campaigns/:id/schedule
 
 Returns:
-- `schedule`: `{settings, savedAt, confirmedAt, needsRegeneration}`. The boolean is true when an existing draft uses a different duration from the current C4 configuration.
+- `schedule`: `{settings, savedAt, confirmedAt, needsRegeneration}`. The flag marks an existing draft as stale when the C4 configuration changes. `defaults.duration` is the current campaign duration. The stale draft stays visible until regenerated.
 - `defaults`: form values derived from C4. `date` is the date of the earliest slot. `windowStart` and `windowEnd` are the earliest start and latest end of the slots on that date. `duration` is the C4 duration.
 - `rows`.
 - `rooms`: the rooms chosen in C4, as `{id, name}`.
@@ -144,7 +144,7 @@ Errors:
 - `400` `BAD_JSON`.
 - `401`, `403`, `404` unknown campaign.
 - `409` `NO_DRAFT` before the first generation.
-- `409` `SCHEDULE_STALE` when C4 changed the duration after generation.
+- `409` `SCHEDULE_STALE` when the C4 configuration changed after generation.
 - `409` `LOCKED` after confirmation.
 
 Moving A01 to 10:00 in I.24 puts it at the same time as A02, the other application of Student A. Interviewer and room differ, yet both rows become `conflict`. A01 also gets a warning, because Student A chose only 09:00–10:00 for A01.
@@ -173,7 +173,7 @@ Errors:
 - `401`, `403`, `404` unknown campaign.
 - `409` `SCHEDULE_NOT_READY`: `fields` has one key per application to fix (its ID), with the reason. Nothing changes.
 - `409` `APPLICATIONS_OPEN` when the application period has yet to end or the campaign has not been published.
-- `409` `SCHEDULE_STALE` when C4 changed the duration after generation.
+- `409` `SCHEDULE_STALE` when the C4 configuration changed after generation.
 - `409` `REVIEW_INCOMPLETE` when the application period has ended and some applications still await review. The message includes their IDs.
 - `409` `NO_SHORTLISTED`.
 - `409` `LOCKED` when already confirmed.
@@ -244,7 +244,7 @@ Content-Type: application/json
 
 ## Changes
 
-2026-11-30 — Generation writes the chosen duration to C4 and C8 together. Save and confirm refuse a draft built for a different duration with `409 SCHEDULE_STALE`. The examples advance the shared mock clock without changing the deadline.
+2026-11-30 — Generation writes the chosen duration to C4 and C8 together. Save and confirm refuse a draft built for an earlier C4 configuration with `409 SCHEDULE_STALE`. The examples advance the shared mock clock without changing the deadline.
 
 2026-11-30 — Confirmation now also requires valid availability windows, a closed published campaign and a screening decision for every application, as specified in the project brief.
 
