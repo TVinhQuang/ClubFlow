@@ -86,3 +86,27 @@ I reviewed 06-schedule.md and 07-interviews.md. Good work. Fix two things before
 
 Do not change anything else. Report the lines you changed. Do not commit.
 ```
+
+### Round 2 — mock, shared rules and tests (2026-11-30)
+
+```text
+The contract is committed (docs/api/06-schedule.md, 07-interviews.md, README.md). This round makes the mock answer every example in 06 and 07 exactly as written. The contract is the source of truth: field names, codes, messages and order must match it.
+
+You may create or edit only: shared/schedule.js, mock/routes/schedule.mjs, mock/routes/interviews.mjs, mock/data/schedule.json, checks/interviews.test.mjs.
+You must NOT edit docs/api/, Quang's or Thành's mock routes (auth, campaigns, setup, applications, notifications), their data files, mock/server.mjs, mock/http.mjs or package.json. If the contract looks wrong or incomplete, or a test can only pass by changing someone else's file: STOP AND TELL ME. Do not change the contract to match the code.
+
+Requirements:
+1. shared/schedule.js: pure functions with no imports, used by the mock now and by the React client in the next round. Port the logic from PA2 (git show b297635:src/features/schedule/model.js) where it helps, adapted to the contract. It must cover: validation of {date, windowStart, windowEnd, duration}; candidate start times; the first-fit generation exactly as written in 06; per-row evaluation (state, reason with the five unassigned reasons in the contract's order, conflicts with kind applicant|interviewer|room sorted as the contract says, warnings applicant-availability and interviewer-availability); the list of applications blocking confirmation; validation of the PUT rows (rows.<i>.<field>); CSV text with a UTF-8 BOM for the browser export; validation of {rating, recommendation, summary}.
+2. mock/data/schedule.json = {"settings":null,"rows":[],"savedAt":null,"confirmedAt":null}.
+3. Routes follow the shape of mock/routes/setup.mjs. Use requireCampaign(state, id, true) for 409 LOCKED and ApiError/validate from mock/http.mjs. Store only placed rows in state.schedule.rows as {applicationId, startsAt, endsAt, roomId, interviewerId}, so Thành's interviewFor reads them. A successful confirmation sets confirmedAt and state.campaign.confirmed = true in the same handler; a refused one changes nothing. Store the assessment on application.assessment with exactly the contract's fields (its summary is what Thành's OutcomesPage shows). review.applicationsClosed compares the current Vietnam time with the published closesAt.
+4. Empty mode must still answer with the documented shapes (lists become []).
+5. checks/interviews.test.mjs (node:test, starting its own mock with PORT=0 like checks/applications.test.mjs):
+   - Unit tests for shared/schedule.js: settings errors; first-fit never double-books one student; each conflict kind; back-to-back interviews do not overlap; each of the five unassigned reasons; warnings never make a Conflict; CSV starts with the BOM.
+   - The demo on a fresh mock: shortlist A01 → generate 09:00–11:00 → PUT with A01 at 10:00 in I.24 → confirm 409 SCHEDULE_NOT_READY naming A01 and A02 → GET still has confirmed false → PUT with A01 at 09:40 in I.23 → confirm 200 → generate, PUT, PUT campaign draft, PUT interview-setup and PATCH screening all return 409 → Student A sees two separate interviews in GET /api/applications/mine → int-content sees A03 and A01 only; int-comms gets 403 for /api/interviews/A01 and for A01's CV → assessment 201, then 409 ALREADY_ASSESSED → the Executive sees application.assessment, the Applicant does not.
+   - Before confirmation: GET /api/interviews answers [] with confirmed false, and an assessment answers 409 NOT_CONFIRMED.
+   - PUT errors: 409 NO_DRAFT before generation; 400 with rows.<i>.<field>; wrong roles 403; empty mode.
+6. Run and report REAL results: `npm test` (must have 0 FAIL with --strict-values) and `node --test checks/interviews.test.mjs checks/applications.test.mjs`. If an example fails, fix the MOCK. If you believe the contract itself is wrong, stop and tell me the line and why.
+7. Finally run `git diff --stat -- docs/api` and confirm it is empty.
+
+Do not commit. Stop and report: files changed, test results, and anything you were unsure about.
+```
