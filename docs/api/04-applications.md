@@ -1,6 +1,6 @@
 # Applications
 
-Covers steps C5 (application submission), C6 (applicant application tracking), C7 (executive CV screening) and C11 (executive Pass/Fail recording and publishing).
+Covers steps C5 (application submission), C6 (applicant application tracking), C7 (executive CV screening).
 Each application belongs to one student and one position inside `campaign-media-2026`. Applying to two positions creates two independent application records (`A01`, `A02`). Screening or outcome changes on one never affect the other.
 Dates and times are local Vietnam time (`YYYY-MM-DDTHH:mm`).
 
@@ -28,13 +28,11 @@ Dates and times are local Vietnam time (`YYYY-MM-DDTHH:mm`).
   - Query params: `search` (matches name, studentId, id), `status` (`all` | `submitted` | `shortlisted` | `rejected`), `positionId` (`all` or position ID), `sort` (`newest` | `oldest` | `name`), `page` (int >= 1, default 1), `limit` (int 1–50, default 10).
   - `stats` counts `{ total, submitted, shortlisted, rejected, pass, fail, uniqueApplicants }` across all applications of the campaign.
 - **CV download (`GET /api/applications/:id/cv`)**:
-  - Allowed for Executive, the owning Applicant, or an Interviewer assigned to that application's `positionId`. Returns `application/pdf`.
+  - Allowed for Executive, the owning Applicant, or the Interviewer assigned to that application's confirmed interview. Returns `application/pdf`.
 - **Screening (`PATCH /api/applications/:id/screening`)**:
   - Executive only. Body: `{ status?: "submitted" | "shortlisted" | "rejected", internalNote?: string }`.
-  - Changing `status` after `confirmed: true` returns `409` (`LOCKED`). `internalNote` max 2000 chars.
-- **Outcome (`PATCH /api/applications/:id/outcome`, `POST /api/applications/outcomes/publish`)**:
-  - Executive only. `outcome` must be `"pass"` or `"fail"` on a `shortlisted` application (`400` otherwise).
-  - `POST /api/applications/outcomes/publish` accepts `{ applicationIds?: string[] }`, sets `outcomePublished: true`, and appends an in-app notification for each newly published application.
+  - Updating the screening status or internal note after `confirmed: true` returns `409` (`LOCKED`). `internalNote` max 2000 chars.
+Outcomes are defined in [08-outcomes](08-outcomes.md).
 
 ```http
 GET /api/applications/mine
@@ -145,7 +143,7 @@ Content-Type: application/json
 {"application":{"id":"A01","campaignId":"campaign-media-2026","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","applicantId":"u-studenta","studentName":"Student A","studentId":"24127001","email":"studenta@clubflow.test","year":"Năm 2","major":"Công nghệ thông tin","motivation":"…","cvFileName":"StudentA_Content_CV.pdf","slotIds":["slot-am1"],"status":"submitted","submittedAt":"…","interview":null,"outcome":null,"outcomePublished":false}}
 ```
 
-> `GET /api/applications/:id/cv` returns `200 OK` with `Content-Type: application/pdf` for Executive, the owning Applicant, or an Interviewer assigned to that position. An unassigned Interviewer receives `403`:
+> `GET /api/applications/:id/cv` returns `200 OK` with `Content-Type: application/pdf` for Executive, the owning Applicant, or the Interviewer assigned to that specific confirmed interview. An Interviewer without that assignment receives `403`, including before schedule confirmation. The mock returns a readable sample CV.
 
 ```http
 GET /api/applications/A01/cv
@@ -174,36 +172,72 @@ Content-Type: application/json
 {"application":{"id":"A01","campaignId":"campaign-media-2026","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","applicantId":"u-studenta","studentName":"Student A","studentId":"24127001","email":"studenta@clubflow.test","year":"Năm 2","major":"Công nghệ thông tin","motivation":"…","cvFileName":"StudentA_Content_CV.pdf","slotIds":["slot-am1"],"status":"shortlisted","internalNote":"Văn phong rõ ràng, phù hợp ban nội dung.","submittedAt":"…","interview":null,"assessment":null,"outcome":null,"outcomePublished":false}}
 ```
 
+The remaining demo applications need a screening decision before confirmation. A01 is already shortlisted by the earlier example. Mark A05, A07 and A08 as rejected for the complete walkthrough.
+
 ```http
-PATCH /api/applications/A01/outcome
+PATCH /api/applications/A05/screening
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"outcome":"pass"}
+{"status":"rejected"}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application":{"id":"A01","campaignId":"campaign-media-2026","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","applicantId":"u-studenta","studentName":"Student A","studentId":"24127001","email":"studenta@clubflow.test","year":"Năm 2","major":"Công nghệ thông tin","motivation":"…","cvFileName":"StudentA_Content_CV.pdf","slotIds":["slot-am1"],"status":"shortlisted","internalNote":"Văn phong rõ ràng, phù hợp ban nội dung.","submittedAt":"…","interview":null,"assessment":null,"outcome":"pass","outcomePublished":false}}
+{"application":{"id":"A05","status":"rejected", …}}
 ```
-
++
 ```http
-POST /api/applications/outcomes/publish
+PATCH /api/applications/A07/screening
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"applicationIds":["A01"]}
+{"status":"rejected"}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"publishedCount":1,"applications":[{"id":"A01","campaignId":"campaign-media-2026","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","applicantId":"u-studenta","studentName":"Student A","studentId":"24127001","email":"studenta@clubflow.test","year":"Năm 2","major":"Công nghệ thông tin","motivation":"…","cvFileName":"StudentA_Content_CV.pdf","slotIds":["slot-am1"],"status":"shortlisted","internalNote":"Văn phong rõ ràng, phù hợp ban nội dung.","submittedAt":"…","interview":null,"assessment":null,"outcome":"pass","outcomePublished":true}]}
+{"application":{"id":"A07","status":"rejected", …}}
+```
++
+```http
+PATCH /api/applications/A08/screening
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status":"rejected"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A08","status":"rejected", …}}
+```
++
+The final publication below closes the demo intake before the schedule examples.
+
+```http
+POST /api/campaigns/campaign-media-2026/publish
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"id":"campaign-media-2026","name":"Tuyển thành viên mùa Thu 2026","club":"CLB Truyền thông HCMUS","description":"Cùng kể những câu chuyện của sinh viên qua nội dung và truyền thông.","opensAt":"2026-11-20T08:00","closesAt":"2026-11-28T22:00","instructions":"Chọn vị trí phù hợp, chuẩn bị CV và đánh dấu khung giờ bạn có thể phỏng vấn.","departments":[{"id":"dept-content","name":"Ban Nội dung","positions":[{"id":"position-content","name":"Sáng tạo nội dung","quota":8,"description":"Viết và biên tập nội dung cho các kênh của CLB.","requirements":"Có khả năng viết tiếng Việt rõ ràng."}]},{"id":"dept-comms","name":"Ban Truyền thông","positions":[{"id":"position-comms","name":"Truyền thông","quota":6,"description":"Lên kế hoạch giới thiệu hoạt động của CLB.","requirements":"Biết phối hợp và làm việc theo nhóm."}]}]}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"campaign":{"id":"campaign-media-2026","name":"Tuyển thành viên mùa Thu 2026","club":"CLB Truyền thông HCMUS","description":"Cùng kể những câu chuyện của sinh viên qua nội dung và truyền thông.","opensAt":"2026-11-20T08:00","closesAt":"2026-11-28T22:00","instructions":"Chọn vị trí phù hợp, chuẩn bị CV và đánh dấu khung giờ bạn có thể phỏng vấn.","departments":[{"id":"dept-content","name":"Ban Nội dung","positions":[{"id":"position-content","name":"Sáng tạo nội dung","quota":8,"description":"Viết và biên tập nội dung cho các kênh của CLB.","requirements":"Có khả năng viết tiếng Việt rõ ràng."}]},{"id":"dept-comms","name":"Ban Truyền thông","positions":[{"id":"position-comms","name":"Truyền thông","quota":6,"description":"Lên kế hoạch giới thiệu hoạt động của CLB.","requirements":"Biết phối hợp và làm việc theo nhóm."}]}]},"confirmed":false}
 ```
 
 ## Changes
+
+2026-11-30 — Limited Interviewer CV access to their assigned, confirmed interviews and replaced the placeholder bytes with a readable PDF. Screening becomes read-only after confirmation. Outcome examples moved to 08-outcomes.md.
 
 2026-11-28 — Initial contract for application submission, review, CV preview and Pass/Fail outcome publishing (C5–C7, C11).

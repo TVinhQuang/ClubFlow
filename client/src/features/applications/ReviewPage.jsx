@@ -22,6 +22,7 @@ export function ReviewPage() {
   const [selectedId, setSelectedId] = useState(null);
   const [noteText, setNoteText] = useState('');
   const [noteDirty, setNoteDirty] = useState(false);
+  const [noteError, setNoteError] = useState('');
 
   const [data, setData] = useState(null);
   const [campaign, setCampaign] = useState(null);
@@ -92,6 +93,7 @@ export function ReviewPage() {
     setSelectedId(app.id);
     setNoteText(app.internalNote || '');
     setNoteDirty(false);
+    setNoteError('');
     setFeedback('');
   }
 
@@ -101,7 +103,12 @@ export function ReviewPage() {
   }
 
   async function updateScreening(appId, payload, successMessage) {
-    if (actionBusy) return;
+    if (actionBusy || data?.confirmed) return;
+    setNoteError('');
+    if (payload.internalNote?.length > 2000) {
+      setNoteError('Ghi chú nội bộ tối đa 2000 ký tự.');
+      return;
+    }
     setActionBusy(true);
     setFeedback('');
     setFeedbackError(false);
@@ -119,6 +126,7 @@ export function ReviewPage() {
       setFeedback(successMessage);
       setVersion(v => v + 1);
     } catch (err) {
+      setNoteError(err.fields?.internalNote || '');
       setFeedbackError(true);
       setFeedback(err.message || 'Không thể cập nhật hồ sơ.');
     } finally {
@@ -423,17 +431,22 @@ export function ReviewPage() {
                       id="drawer-internal-note"
                       rows={3}
                       value={noteText}
+                      disabled={data?.confirmed}
+                      aria-invalid={Boolean(noteError)}
+                      aria-describedby={noteError ? 'drawer-note-error' : undefined}
                       placeholder="Nhập nhận xét cho hồ sơ này…"
                       onChange={e => {
                         setNoteText(e.target.value);
                         setNoteDirty(true);
+                        setNoteError('');
                       }}
                     />
+                    {noteError && <small className="invalid" id="drawer-note-error">{noteError}</small>}
                   </div>
                   <button
                     type="button"
                     className="button secondary small"
-                    disabled={actionBusy}
+                    disabled={actionBusy || data?.confirmed}
                     onClick={() => updateScreening(selectedApp.id, { internalNote: noteText }, `Đã lưu ghi chú cho ${selectedApp.id}.`)}
                   >
                     Lưu ghi chú

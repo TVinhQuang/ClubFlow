@@ -47,13 +47,13 @@ export default [
     return {interview: detail(app, row, state)};
   }},
   {method: 'POST', path: '/api/interviews/:applicationId/assessment', roles, status: 201, async handle({state, user, params, json}) {
+    const body = await json();
     const app = findApplication(state, params.applicationId);
     const row = rowFor(state, app.id);
     if (confirmed(state) && !row) throw noInterview();
     if (!confirmed(state)) throw new ApiError(409, 'NOT_CONFIRMED', 'Lịch phỏng vấn chưa được xác nhận.');
     if (row.interviewerId !== user.id) throw notYours();
     if (app.assessment) throw new ApiError(409, 'ALREADY_ASSESSED', 'Buổi phỏng vấn này đã có đánh giá.');
-    const body = await json();
     validate(assessmentErrors(body));
     app.assessment = {
       interviewerId: user.id, interviewerName: user.name, rating: body.rating,

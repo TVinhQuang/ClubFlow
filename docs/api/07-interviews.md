@@ -147,7 +147,7 @@ Content-Type: application/json
 
 ## The applicant's view after confirmation
 
-Once the schedule is confirmed, the applicant's application read ([04-applications](04-applications.md)) shows the confirmed interview. The assessment and the internal note stay hidden. A01's outcome was already published by the C11 examples in 04.
+Once the schedule is confirmed, the applicant's application read ([04-applications](04-applications.md)) shows the confirmed interview. The assessment and the internal note stay hidden. A01's outcome remains private until the publication examples in 08-outcomes.md.
 
 ```http
 GET /api/applications/A01
@@ -158,9 +158,11 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application":{"id":"A01","campaignId":"campaign-media-2026","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","applicantId":"u-studenta","studentName":"Student A","studentId":"24127001","email":"studenta@clubflow.test","year":"Năm 2","major":"Công nghệ thông tin","motivation":"Mình thích viết lách và kể lại những hoạt động sinh viên theo góc nhìn gần gũi. Mong muốn được học hỏi quy trình sản xuất nội dung chuyên nghiệp cùng Ban Nội dung.","cvFileName":"StudentA_Content_CV.pdf","slotIds":["slot-am1"],"status":"shortlisted","submittedAt":"2026-11-22T09:15","interview":{"startsAt":"2026-12-01T09:40","endsAt":"2026-12-01T10:00","roomName":"Phòng I.23 · Nhà I","interviewerName":"Võ Khánh Linh"},"outcome":"pass","outcomePublished":true}}
+{"application":{"id":"A01","campaignId":"campaign-media-2026","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","applicantId":"u-studenta","studentName":"Student A","studentId":"24127001","email":"studenta@clubflow.test","year":"Năm 2","major":"Công nghệ thông tin","motivation":"Mình thích viết lách và kể lại những hoạt động sinh viên theo góc nhìn gần gũi. Mong muốn được học hỏi quy trình sản xuất nội dung chuyên nghiệp cùng Ban Nội dung.","cvFileName":"StudentA_Content_CV.pdf","slotIds":["slot-am1"],"status":"shortlisted","submittedAt":"2026-11-22T09:15","interview":{"startsAt":"2026-12-01T09:40","endsAt":"2026-12-01T10:00","roomName":"Phòng I.23 · Nhà I","interviewerName":"Võ Khánh Linh"},"outcome":null,"outcomePublished":false}}
 ```
 
 ## Changes
+
+2026-11-30 — The example reads the confirmed interview before C11 publishes A01. Assessment submission rechecks the existing assessment after reading the request body.
 
 2026-11-30 — Initial contract for interviewer schedules and assessments (C10).

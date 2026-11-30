@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {fileURLToPath} from 'node:url';
 import {
-  REASONS, assessmentErrors, evaluateRows, generateRows, scheduleCsv, settingsErrors, startTimes
+  REASONS, assessmentErrors, blockingApplications, evaluateRows, generateRows, scheduleCsv, settingsErrors, startTimes
 } from '../shared/schedule.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -137,13 +137,14 @@ test('the five unassigned reasons, in the contract order', () => {
   assert.ok([noIv, noDraft, noCommon].every(rows => rows[0].state === 'unassigned'));
 });
 
-test('warnings never make a Conflict', () => {
+test('availability warnings block confirmation without becoming a Conflict', () => {
   const rows = evaluate([
     entry('A01', 'u-a', 'position-content', ['slot-am1'], at('10:00', 'room-i24', 'iv-content'))
   ], {interviewers: [{...interviewers[0], slotIds: ['slot-am1']}, interviewers[1]]});
   assert.equal(rows[0].state, 'proposed');
   assert.equal(rows[0].reason, null);
   assert.deepEqual(rows[0].warnings.map(w => w.kind), ['applicant-availability', 'interviewer-availability']);
+  assert.deepEqual(blockingApplications(rows), {A01:rows[0].warnings.map(w => w.message).join(' ')});
 });
 
 test('CSV export starts with the UTF-8 BOM; assessment fields are checked', () => {
@@ -159,6 +160,36 @@ test('CSV export starts with the UTF-8 BOM; assessment fields are checked', () =
 // ------------------------------------------------------------ mock endpoints
 
 const S = '/api/campaigns/current/schedule';
+const CAMPAIGN = '/api/campaigns/current';
+
+async function publishWithDeadline(call, closesAt) {
+  const {data: {campaign}} = await call('u-exec', 'GET', CAMPAIGN + '/draft');
+  const result = await call('u-exec', 'POST', CAMPAIGN + '/publish', {...campaign, closesAt});
+  assert.equal(result.status, 200);
+}
+
+async function reviewRemaining(call) {
+  for (const id of ['A05', 'A07', 'A08']) {
+    assert.equal((await call('u-exec', 'PATCH', '/api/applications/' + id + '/screening', {status:'rejected'})).status, 200);
+  }
+}
+
+test('valid draft is still blocked until intake is closed and all applications are reviewed', () => withMock('normal', async base => {
+  const call = client(base);
+  await publishWithDeadline(call, '2099-11-30T22:00');
+  assert.equal((await call('u-exec', 'POST', S + '/generate', settings)).status, 200);
+  const open = await call('u-exec', 'POST', S + '/confirm', {});
+  assert.equal(open.status, 409);
+  assert.equal(open.data.error.code, 'APPLICATIONS_OPEN');
+
+  await publishWithDeadline(call, '2026-11-28T22:00');
+  const pending = await call('u-exec', 'POST', S + '/confirm', {});
+  assert.equal(pending.status, 409);
+  assert.equal(pending.data.error.code, 'REVIEW_INCOMPLETE');
+  assert.match(pending.data.error.message, /A01, A05, A07, A08/);
+  assert.equal((await call('u-exec', 'GET', S)).data.confirmed, false);
+}));
+
 const fixedRows = a01 => [
   {applicationId: 'A01', ...a01},
   {applicationId: 'A02', startsAt: '2026-12-01T10:00', roomId: 'room-i23', interviewerId: 'iv-comms'},
@@ -190,6 +221,8 @@ test('demo: conflict on Student A blocks confirmation, the fix confirms and lock
   assert.equal(still.data.schedule.confirmedAt, null);
 
   assert.equal((await call('u-exec', 'PUT', S, {rows: fixedRows({startsAt: '2026-12-01T09:40', roomId: 'room-i23', interviewerId: 'iv-content'})})).status, 200);
+  await publishWithDeadline(call, '2026-11-28T22:00');
+  await reviewRemaining(call);
   const confirmed = await call('u-exec', 'POST', S + '/confirm', {});
   assert.equal(confirmed.status, 200);
   assert.equal(confirmed.data.confirmed, true);
@@ -200,7 +233,8 @@ test('demo: conflict on Student A blocks confirmation, the fix confirms and lock
   for (const [method, path, body] of [
     ['POST', S + '/generate', settings], ['PUT', S, {rows: []}], ['POST', S + '/confirm', {}],
     ['PUT', '/api/campaigns/current/draft', draft], ['PUT', '/api/campaigns/current/interview-setup', setup],
-    ['PATCH', '/api/applications/A05/screening', {status: 'shortlisted'}]
+    ['PATCH', '/api/applications/A05/screening', {status: 'shortlisted'}],
+    ['PATCH', '/api/applications/A01/screening', {internalNote: 'Locked note'}]
   ]) {
     const res = await call('u-exec', method, path, body);
     assert.equal(res.status, 409, method + ' ' + path);
@@ -216,6 +250,10 @@ test('demo: conflict on Student A blocks confirmation, the fix confirms and lock
   assert.ok(content.interviews.every(i => !('email' in i) && !('internalNote' in i)));
   assert.equal((await call('iv-comms', 'GET', '/api/interviews/A01')).status, 403);
   assert.equal((await call('iv-comms', 'GET', '/api/applications/A01/cv')).status, 403);
+  assert.equal((await call('iv-content', 'GET', '/api/applications/A05/cv')).status, 403);
+  const assignedCv = await fetch(base + '/api/applications/A01/cv', {headers:{Authorization:'Bearer demo-iv-content'}});
+  assert.equal(assignedCv.status, 200);
+  assert.match(await assignedCv.text(), /startxref\n\d+\n%%EOF/);
   assert.equal((await call('iv-content', 'POST', '/api/interviews/A01/assessment', {rating: 4, recommendation: 'pass', summary: '  Rõ ràng  '})).status, 201);
   const again = await call('iv-content', 'POST', '/api/interviews/A01/assessment', {rating: 5, recommendation: 'pass', summary: 'Lần hai'});
   assert.equal(again.status, 409);
@@ -227,6 +265,20 @@ test('demo: conflict on Student A blocks confirmation, the fix confirms and lock
     {interviewerId: 'iv-content', interviewerName: 'Võ Khánh Linh', rating: 4, recommendation: 'pass', summary: 'Rõ ràng', submittedAt: undefined});
   const own = (await call('u-studenta', 'GET', '/api/applications/A01')).data.application;
   assert.equal('assessment' in own, false);
+
+  assert.equal((await call('u-exec', 'PATCH', '/api/applications/A01/outcome', {outcome:'pass'})).status, 200);
+  assert.equal((await call('u-studenta', 'GET', '/api/applications/A01')).data.application.outcome, null);
+  const published = await call('u-exec', 'POST', '/api/applications/outcomes/publish', {applicationIds:['A01']});
+  assert.equal(published.data.publishedCount, 1);
+  assert.equal((await call('u-studenta', 'GET', '/api/applications/A01')).data.application.outcome, 'pass');
+  assert.equal((await call('u-studenta', 'GET', '/api/applications/A02')).data.application.outcome, null);
+  const changed = await call('u-exec', 'PATCH', '/api/applications/A01/outcome', {outcome:'fail'});
+  assert.equal(changed.status, 409);
+  assert.equal(changed.data.error.code, 'OUTCOME_PUBLISHED');
+  const inbox = (await call('u-studenta', 'GET', '/api/notifications')).data;
+  assert.equal(inbox.unreadCount, 1);
+  assert.equal(inbox.notifications[0].applicationId, 'A01');
+  assert.equal((await call('u-studenta', 'PATCH', '/api/notifications/' + inbox.notifications[0].id + '/read')).data.notification.read, true);
 }));
 
 test('before confirmation: no interviews and no assessment', () => withMock('normal', async base => {
@@ -234,6 +286,7 @@ test('before confirmation: no interviews and no assessment', () => withMock('nor
   const list = await call('iv-content', 'GET', '/api/interviews');
   assert.deepEqual(list, {status: 200, data: {interviews: [], confirmed: false}});
   assert.equal((await call('iv-content', 'GET', '/api/interviews/A03')).status, 404);
+  assert.equal((await call('iv-content', 'GET', '/api/applications/A03/cv')).status, 403);
   const early = await call('iv-content', 'POST', '/api/interviews/A03/assessment', {rating: 4, recommendation: 'pass', summary: 'Tốt'});
   assert.equal(early.status, 409);
   assert.equal(early.data.error.code, 'NOT_CONFIRMED');

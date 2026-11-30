@@ -215,3 +215,9 @@ Report, in English, in this shape:
 - What you could not check, and why.
 Say plainly what you did not test. Do not round scores up. Stop.
 ```
+
+### Team integration request (2026-11-30, translated from Vietnamese)
+
+The other two members of my team have pushed their code to GitHub. Sync their code down and merge it into mine to complete all PA3 requirements. Make sure it follows PA3 as closely as possible.
+
+Please check again. Cường pushed about a minute ago, on the interviews branch.

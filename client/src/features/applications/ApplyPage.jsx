@@ -33,7 +33,7 @@ function ApplyForm({ campaign, slots, existingApplications }) {
   const [message, setMessage] = useState('');
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [created, setCreated] = useState(null);
+  const [created, setCreated] = useState([]);
 
   if (!campaign) {
     return (
@@ -47,7 +47,8 @@ function ApplyForm({ campaign, slots, existingApplications }) {
   }
 
   const existing = existingApplications.find(a => a.positionId === form.positionId);
-  const activeApplication = created && created.positionId === form.positionId ? created : existing;
+  const createdApplication = created.find(a => a.positionId === form.positionId);
+  const activeApplication = createdApplication ?? existing;
 
   const clientErrors = tried ? applicationErrors(form, { positions, slots, file: cvFile }) : {};
   const errors = { ...clientErrors, ...serverErrors };
@@ -98,7 +99,7 @@ function ApplyForm({ campaign, slots, existingApplications }) {
     setBusy(true);
     try {
       const res = await api('/api/applications', { method: 'POST', body });
-      setCreated(res.application);
+      setCreated(prev => [...prev, res.application]);
       setFailed(false);
       setMessage('Đã gửi hồ sơ ứng tuyển thành công.');
     } catch (err) {
@@ -124,6 +125,8 @@ function ApplyForm({ campaign, slots, existingApplications }) {
           <select
             id="apply-position"
             value={form.positionId}
+            aria-invalid={Boolean(errors.positionId)}
+            aria-describedby={errors.positionId ? 'apply-position-error' : undefined}
             onChange={e => {
               const posId = e.target.value;
               updateField('positionId', posId);
@@ -136,18 +139,18 @@ function ApplyForm({ campaign, slots, existingApplications }) {
               </option>
             ))}
           </select>
-          {errors.positionId && <small className="invalid">{errors.positionId}</small>}
+          {errors.positionId && <small className="invalid" id="apply-position-error">{errors.positionId}</small>}
         </div>
       </section>
 
       {activeApplication ? (
         <section className="panel" aria-live="polite">
           <Notice>
-            {created
+            {createdApplication
               ? `Hồ sơ ${activeApplication.id} cho vị trí ${activeApplication.positionName} đã được ghi nhận.`
               : `Bạn đã nộp hồ sơ ${activeApplication.id} cho vị trí ${activeApplication.positionName}. Hệ thống mở lại hồ sơ hiện có của bạn.`}
           </Notice>
-          <h3>Thông tin hồ sơ đã nộp</h3>
+          <h2>Thông tin hồ sơ đã nộp</h2>
           <p><strong>Mã hồ sơ:</strong> {activeApplication.id}</p>
           <p><strong>Ứng viên:</strong> {activeApplication.studentName} ({activeApplication.studentId})</p>
           <p><strong>Ngành / Năm học:</strong> {activeApplication.major} · {activeApplication.year}</p>
@@ -197,13 +200,14 @@ function ApplyForm({ campaign, slots, existingApplications }) {
                 id="apply-year"
                 value={form.year}
                 aria-invalid={Boolean(errors.year)}
+                aria-describedby={errors.year ? 'apply-year-error' : undefined}
                 onChange={e => updateField('year', e.target.value)}
               >
                 {['Năm 1', 'Năm 2', 'Năm 3', 'Năm 4'].map(y => (
                   <option key={y} value={y}>{y}</option>
                 ))}
               </select>
-              {errors.year && <small className="invalid">{errors.year}</small>}
+              {errors.year && <small className="invalid" id="apply-year-error">{errors.year}</small>}
             </div>
           </div>
 

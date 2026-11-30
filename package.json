@@ -9,6 +9,6 @@
     "dev": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
     "preview": "npm --prefix client run preview",
-    "test": "node --test checks/foundation.test.mjs"
+    "test": "node --test checks/*.test.mjs"
   }
 }

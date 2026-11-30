@@ -50,21 +50,25 @@ function evaluate(state) {
   return evaluateRows({entries: entries(state), ...context(state), settings: state.schedule.settings});
 }
 
+function reviewProgress(state, campaign) {
+  const closesAt = campaign.published?.closesAt ?? null;
+  return {
+    awaitingReview: state.applications.filter(a => a.status === 'submitted').map(a => a.id).sort(),
+    closesAt,
+    applicationsClosed: Boolean(closesAt) && nowLocal() > closesAt
+  };
+}
+
 function view(state, id) {
   const campaign = requireCampaign(state, id);
   const {rooms, interviewers, slots} = context(state);
   const {settings, savedAt, confirmedAt} = state.schedule;
-  const closesAt = campaign.published?.closesAt ?? null;
   return {
     schedule: {settings, savedAt, confirmedAt},
     defaults: defaults(state, slots),
     rows: evaluate(state),
     rooms, interviewers, slots,
-    review: {
-      awaitingReview: state.applications.filter(a => a.status === 'submitted').map(a => a.id).sort(),
-      closesAt,
-      applicationsClosed: Boolean(closesAt) && nowLocal() > closesAt
-    },
+    review: reviewProgress(state, campaign),
     confirmed: campaign.confirmed
   };
 }
@@ -104,7 +108,14 @@ export default [
     requireShortlisted(state);
     const blocking = blockingApplications(evaluate(state));
     if (Object.keys(blocking).length) {
-      throw new ApiError(409, 'SCHEDULE_NOT_READY', 'Còn hồ sơ chưa xếp lịch hoặc bị trùng lịch.', blocking);
+      throw new ApiError(409, 'SCHEDULE_NOT_READY', 'Còn hồ sơ có lịch phỏng vấn chưa hợp lệ.', blocking);
+    }
+    const review = reviewProgress(state, campaign);
+    if (!review.applicationsClosed) {
+      throw new ApiError(409, 'APPLICATIONS_OPEN', 'Chỉ xác nhận lịch sau khi đợt tuyển đóng nhận hồ sơ.');
+    }
+    if (review.awaitingReview.length) {
+      throw new ApiError(409, 'REVIEW_INCOMPLETE', 'Còn hồ sơ chưa duyệt: ' + review.awaitingReview.join(', ') + '.');
     }
     // Drop rows of applications that left the shortlist after the draft was saved, so interviewFor
     // and /api/interviews only ever see confirmed interviews of Shortlisted applications.

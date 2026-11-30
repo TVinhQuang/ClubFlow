@@ -438,3 +438,14 @@ Verification: On 2026-11-07 generation, 19/19 Node tests, seven-page structural 
 - Tool used — OpenAI Codex.
 - Checked — GitHub's default branch and both earlier feature branches contain PA2. The PA3 client, mock, contract examples and dependency lockfile are on `pa3/foundation`.
 - Changed — Added first-clone and existing-clone commands to the README, with a suggested branch for each teammate and the pull request target for integration.
+
+### 2026-11-30 — Team integration and submission checks
+
+- Tool used — OpenAI Codex.
+- Asked for — Quang asked to merge Thành's and Cường's GitHub branches and check the integrated application against PA3.
+- Kept — The authors' original commits, the existing design and shared routing, and the contract-first history for C1–C11.
+- Changed — New tests observed 200 OK on schedule confirmation while admissions were open and on a CV request from an interviewer with no confirmed assignment. Confirmation checks the published deadline, all screening decisions, availability and overlaps. CV visibility follows each confirmed assignment. The mock now serves a readable sample PDF.
+- Changed — The integrated check found that a shortlist alone let the Executive save an outcome and that confirmed screening still accepted note changes. Recording requires an assessment, publication freezes the outcome, and confirmation locks screening. The contract examples now run from submission and screening to confirmation, assessment, then publication and notifications.
+- Changed — In the browser, signing out on an interviewer detail page could send the next account back to that page. The session marks an explicit sign-out for the current visit, and the integration walk checks account switching separately from the protected-route return.
+- Rejected — Approving a schedule with pending reviews or an out-of-availability assignment. Overlap labels still identify actual conflicts only.
+- By hand — Quang specified the integration scope and confirmed when the interviews branch became available. The checks and self-assessment draft were prepared with Codex.

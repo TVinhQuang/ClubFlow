@@ -174,10 +174,13 @@ export function evaluateRows({entries, interviewers = [], rooms = [], slots = []
   });
 }
 
-/** Applications blocking confirmation: {applicationId: reason} for every unassigned or conflict row. */
+/** Map each application that cannot be confirmed to its reason. */
 export function blockingApplications(rows) {
   const fields = {};
-  for (const row of rows) if (row.state !== 'proposed') fields[row.applicationId] = row.reason;
+  for (const row of rows) {
+    if (row.state !== 'proposed') fields[row.applicationId] = row.reason;
+    else if (row.warnings.length) fields[row.applicationId] = row.warnings.map(warning => warning.message).join(' ');
+  }
   return fields;
 }
 

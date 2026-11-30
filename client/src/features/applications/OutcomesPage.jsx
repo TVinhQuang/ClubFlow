@@ -94,7 +94,7 @@ export function OutcomesPage() {
     <Page title="Công bố kết quả tuyển chọn">
       <div className="apps-header">
         <p className="apps-subtitle">
-          Ghi nhận kết quả Đạt / Không đạt cho từng hồ sơ đã qua vòng CV và công bố để ứng viên nhận thông báo.
+          Ghi nhận kết quả Đạt / Không đạt sau khi hồ sơ có đánh giá phỏng vấn. Khi công bố, ứng viên sẽ nhận thông báo.
         </p>
         <div className="actions">
           <Link className="button secondary" to="/executive/applications">Quay lại Duyệt hồ sơ</Link>
@@ -178,7 +178,7 @@ export function OutcomesPage() {
                         <button
                           type="button"
                           className="button secondary small"
-                          disabled={busy || app.outcomePublished || app.outcome === 'pass'}
+                          disabled={busy || !app.assessment || app.outcomePublished || app.outcome === 'pass'}
                           onClick={() => recordOutcome(app.id, 'pass')}
                         >
                           Đạt (Pass)
@@ -186,7 +186,7 @@ export function OutcomesPage() {
                         <button
                           type="button"
                           className="button danger small"
-                          disabled={busy || app.outcomePublished || app.outcome === 'fail'}
+                          disabled={busy || !app.assessment || app.outcomePublished || app.outcome === 'fail'}
                           onClick={() => recordOutcome(app.id, 'fail')}
                         >
                           Không đạt (Fail)

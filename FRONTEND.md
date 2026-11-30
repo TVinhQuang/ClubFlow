@@ -47,26 +47,33 @@ On PowerShell, set `$env:MOCK_MODE='slow'` before starting the mock to see the l
 | `/interviewer` | Interviewer | C2 | GET `/api/campaigns/current` |
 | `/executive/campaign` | Executive | C3 | GET and PUT `/api/campaigns/current/draft`, POST `/api/campaigns/current/publish` |
 | `/executive/setup` | Executive | C4 | GET and PUT `/api/campaigns/current/interview-setup` |
-| `/applicant/apply` | Applicant | C5 | GET `/api/campaigns/current`, GET `/api/applications/mine`, POST `/api/applications` |
+| `/applicant/apply?position=position-content` | Applicant | C5 | GET `/api/campaigns/current`, GET `/api/applications/mine`, POST `/api/applications`. Student A's seeded application A01 opens from this position. |
 | `/applicant/applications` | Applicant | C6, C11 | GET `/api/applications/mine`, GET `/api/notifications`, PATCH `/api/notifications/:id/read` |
-| `/applicant/applications/:id` | Applicant | C5, C6, C11 | GET `/api/applications/:id`, GET `/api/applications/:id/cv` |
+| `/applicant/applications/A01`, `/applicant/applications/A02` | Applicant | C5, C6, C11 | GET `/api/applications/:id`, GET `/api/applications/:id/cv` |
 | `/executive/applications` | Executive | C7 | GET `/api/applications`, GET `/api/campaigns/current`, GET `/api/applications/export`, GET `/api/applications/:id/cv`, PATCH `/api/applications/:id/screening` |
 | `/executive/results` | Executive | C11 | GET `/api/applications`, PATCH `/api/applications/:id/outcome`, POST `/api/applications/outcomes/publish` |
 | `/executive/schedule` | Executive | C8, C9 | GET and PUT `/api/campaigns/current/schedule`, POST `/api/campaigns/current/schedule/generate`, POST `/api/campaigns/current/schedule/confirm`. The table is exported to CSV in the browser, with no request. |
 | `/interviewer/interviews` | Interviewer | C10 | GET `/api/interviews` |
 | `/interviewer/interviews/A01` | Interviewer (`int-content`) | C10 | GET `/api/interviews/:applicationId`, POST `/api/interviews/:applicationId/assessment`, GET `/api/applications/:id/cv`. Exists only after C9. Opened before that, it shows the API's message ("Hồ sơ này chưa có buổi phỏng vấn đã xác nhận.") with a link back to `/interviewer/interviews`. |
+| `/interviewer/interviews/A02` | Interviewer (`int-comms`) | C10 | Same C10 endpoints for A02. Before C9, the page explains why the interview is unavailable and offers a link back. |
 
 A signed-out visitor opening a protected URL returns to that URL after authorized sign-in. A visitor with the wrong role returns to their own home. The session survives a reload in the same tab and clears on sign-out.
 
 ## Product owner decisions
 
-The foundation uses the assignment rubric and the instructor's sign-in clarification. No external product-owner ruling was used for C1–C4.
+The team followed the assignment rubric, project brief and instructor's sign-in clarification. The team relied on no external product-owner ruling.
 
-The following C8–C10 rules are **team decisions**. No product-owner post covers them.
+The following are team decisions:
 
-- **(a) When confirmation is refused.** Approve & Confirm Schedule is refused only while a Shortlisted application is Unassigned or in Conflict. Applications still awaiting review and an application period that is still open are shown on the C9 summary as non-blocking warnings (`review.awaitingReview`, `review.applicationsClosed`). The brief (sections 3.2 step 5 and 4 item 5) also requires closed applications and every application reviewed. Applying that rule would block the graders' walk, which shortlists only A01/A02 while A05, A07 and A08 stay submitted.
-- **(b) Availability is a warning.** An interview outside the applicant's chosen windows or the interviewer's C4 windows is a warning (`applicant-availability`, `interviewer-availability`), not a Conflict, and it never blocks confirmation. The rubric requires a Conflict to be a real overlap of applicant, interviewer or room.
-- **(c) Confirmation drops stale rows.** A successful confirmation drops stored schedule rows of applications that are no longer Shortlisted. A row of an application rejected after scheduling therefore never reaches `interviewFor` or `/api/interviews`. A refused confirmation changes nothing.
+- **Manual adjustments.** Automatic assignment uses both parties' selected time windows. Manual adjustments outside those windows display an availability warning and need correction before confirmation. A Conflict means an actual overlap by applicant, interviewer or room.
+- **Schedule confirmation.** Following the project brief, close the published intake and review every application. Confirmation also requires a saved draft with a conflict-free assignment for every shortlisted application. A successful confirmation keeps only the rows of applications still shortlisted.
+- **Results.** The assigned interviewer sends one assessment per confirmed interview. After the assessment, the Executive records a decision, then publishes it to the applicant with an in-app notification.
+
+## Demo walkthrough
+
+Student A already has A01 for Content and A02 for Communications. Click Apply on either position to open the existing record. To demonstrate a new C5 upload using that account, add and publish another position in C3 while intake is open. The mock keeps changes until it restarts.
+
+For C7–C11, shortlist A01 and keep A02 shortlisted. Review the submitted A05, A07 and A08 as well. In the demo you can reject those three. If you submitted an extra application in C5, review it too. To run C9 before the demo deadline, republish in C3 with an earlier closing date after the opening date and before the interview date. For example, use 28 November 2026 at 22:00. Run C8 with the 1 December morning window. Move A01 to 10:00 to overlap A02, then move it back into its own availability before confirming. Sign in as each assigned Interviewer and assess A01 and A02. Return as Executive to publish one Pass and one Fail, then look at both records and notifications as Student A.
 
 ## Libraries
 
@@ -99,23 +106,11 @@ On the primary Executive routes for review and scheduling, set the optional `ste
 
 ### Checks
 
-From the repository root run `node --test checks/foundation.test.mjs` for a fresh mock, strict contract comparison and the four mock modes. Run `node --test checks/interviews.test.mjs` for C8–C10. It covers the shared scheduling rules in `shared/schedule.js`, and runs the demo walk, the locks after confirmation, the PUT and role errors, and empty mode against a fresh mock. To run the lecturer's tool directly, restart the mock in normal mode and run `node checks/contract-check.mjs --base http://localhost:3001 --strict-values`.
+From the repository root run `npm test` for the foundation, application and interview checks. The suites start fresh mocks for strict contract comparison, the four mock modes, the demo conflict, the locks after confirmation, access and results. To run the lecturer's tool directly, restart the mock in normal mode and run `node checks/contract-check.mjs --base http://localhost:3001 --strict-values`.
 
 For the optional browser check, build the client, free port 3001, and run `node checks/browser-foundation.mjs`. It starts and stops its own preview and mocks. It needs Playwright and a Chromium browser on the test machine. Set `CLUBFLOW_PLAYWRIGHT` to an installed Playwright module entry and `CLUBFLOW_BROWSER` to a browser executable when using local tools. Set `CLUBFLOW_VNU_JAR` to a local Nu checker JAR to check rendered HTML in the same run.
 
 ## Not done
 
-This branch covers the shared foundation (C1–C4), Thành's application workflows (C5–C7, C11) and Cường's scheduling and interview steps (C8–C10). The `Tiếp tục xếp lịch phỏng vấn` link opens `/executive/schedule`. Interview times on A01/A02 stay empty until C9 confirms the schedule, then appear on the applicant's rows. Rebuild `client/dist/` after final team integration.
-
-The C8–C10 screens were walked in a browser: the demo, three roles, 360/768/1280 px, light and dark, and the four mock modes. These parts were **not checked in the browser**:
-
-- The on-screen list for a 409 `SCHEDULE_NOT_READY`, and the PUT's 400 `rows.<i>.<field>` messages. The UI prevents both: confirm is disabled while any row blocks, and the slot dialog only offers valid choices and validates before sending. Both answers are covered only by `checks/interviews.test.mjs`.
-- The "confirmed but no interviews" message on `/interviewer/interviews`.
-- Opening the CV PDF itself. The request returned 200, but the browser used for the walk cannot display a blob PDF.
-- The W3C checker on the rendered HTML of the new screens.
-
-Known gaps in other members' code, recorded only (not changed by C8–C10):
-
-- `GET /api/applications/:id/cv` lets an interviewer read CVs by assigned position, not by assigned interview. For example, `int-content` can open A05's CV.
-- An outcome can be recorded (`PATCH /api/applications/:id/outcome`) before any assessment exists.
-- The shared client `ApiError` (`client/src/shared/api.js`) does not expose `error.code`. The C8/C9 screen tells 409 answers apart by whether `fields` is empty.
+- The mock returns a readable sample CV for every attachment. Uploaded CV bytes and long-term data persistence are outside PA3.
+- Schedule conflict and row-validation responses are exercised through the API tests. The browser disables confirmation for the conflicts it detects and restricts the slot editor to available catalog choices.

@@ -1,13 +1,11 @@
+import { readFile } from 'node:fs/promises';
 import { ApiError, validate } from '../http.mjs';
 import { applicationErrors } from '../../shared/validation.js';
 
 const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
 const nowLocal = () => new Date(Date.now() + VIETNAM_OFFSET_MS).toISOString().slice(0, 16);
 
-const SAMPLE_PDF = Buffer.from(
-  '%PDF-1.4\n1 0 obj<<>>endobj\n2 0 obj<< /Length 44 >>stream\nBT /F1 12 Tf 72 720 Td (ClubFlow Demo CV) Tj ET\nendstream\nendobj\ntrailer<<>>\n%%EOF\n',
-  'latin1'
-);
+const SAMPLE_PDF = await readFile(new URL('../data/sample-cv.pdf', import.meta.url));
 
 function findPosition(campaign, positionId) {
   if (!campaign) return null;
@@ -300,9 +298,11 @@ export default [
         throw new ApiError(403, 'FORBIDDEN', 'Bạn không có quyền truy cập CV này.');
       }
       if (user.role === 'interviewer') {
-        const assignment = (state.setup?.settings?.assignments || []).find(item => item.interviewerId === user.id);
-        if (!assignment || !assignment.positionIds.includes(app.positionId)) {
-          throw new ApiError(403, 'FORBIDDEN', 'Bạn chỉ xem được CV thuộc vị trí được phân công.');
+        const assigned = state.campaign.confirmed && state.schedule.rows.some(row =>
+          row.applicationId === app.id && row.interviewerId === user.id
+        );
+        if (!assigned) {
+          throw new ApiError(403, 'FORBIDDEN', 'Bạn chỉ xem được CV của buổi phỏng vấn đã xác nhận và được giao.');
         }
       }
       return new Response(SAMPLE_PDF, {
@@ -322,6 +322,9 @@ export default [
       const app = state.applications.find(a => a.id === params.id);
       if (!app) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy hồ sơ ứng tuyển.');
       const body = await json();
+      if (state.campaign.confirmed) {
+        throw new ApiError(409, 'LOCKED', 'Lịch phỏng vấn đã xác nhận, hồ sơ vòng CV chỉ còn xem.');
+      }
       const errors = {};
       if (body.status !== undefined && !['submitted', 'shortlisted', 'rejected'].includes(body.status)) {
         errors.status = 'Trạng thái xét duyệt không hợp lệ.';
@@ -331,9 +334,6 @@ export default [
       }
       validate(errors);
 
-      if (body.status !== undefined && body.status !== app.status && state.campaign?.confirmed) {
-        throw new ApiError(409, 'LOCKED', 'Lịch phỏng vấn đã xác nhận, không thể đổi trạng thái vòng CV.');
-      }
       if (body.status !== undefined) app.status = body.status;
       if (body.internalNote !== undefined) app.internalNote = body.internalNote;
       return { application: toExecutiveView(app, state) };
@@ -354,6 +354,12 @@ export default [
         errors.outcome = 'Chỉ ghi kết quả phỏng vấn cho hồ sơ đã qua vòng CV.';
       }
       validate(errors);
+      if (app.outcomePublished) {
+        throw new ApiError(409, 'OUTCOME_PUBLISHED', 'Kết quả đã công bố và chỉ còn xem.');
+      }
+      if (!app.assessment) {
+        throw new ApiError(409, 'ASSESSMENT_REQUIRED', 'Chờ người phỏng vấn gửi đánh giá trước khi ghi kết quả.');
+      }
       app.outcome = body.outcome;
       return { application: toExecutiveView(app, state) };
     }
@@ -366,7 +372,7 @@ export default [
       const body = await json();
       const ids = Array.isArray(body.applicationIds) ? body.applicationIds : null;
       const targets = state.applications.filter(a => {
-        if (!a.outcome) return false;
+        if (!a.outcome || !a.assessment) return false;
         if (ids && !ids.includes(a.id)) return false;
         return !a.outcomePublished;
       });

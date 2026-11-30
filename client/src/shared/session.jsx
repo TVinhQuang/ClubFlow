@@ -11,6 +11,7 @@ function readSession() {
   } catch {return null;}
 }
 export function SessionProvider({children}) {
+  const location = useLocation();
   const [session,setSession] = useState(readSession);
   const api = useCallback((path, options) => request(path,{...options,token:session?.token}),[session]);
   async function signIn(body) {
@@ -21,15 +22,20 @@ export function SessionProvider({children}) {
   }
   function signOut() {
     sessionStorage.removeItem(key);
-    setSession(null);
+    setSession({signedOutAt:location.key});
   }
-  return <Session.Provider value={{user:session?.user,api,signIn,signOut}}>{children}</Session.Provider>;
+  return <Session.Provider value={{user:session?.user,signedOutAt:session?.signedOutAt,api,signIn,signOut}}>{children}</Session.Provider>;
 }
 export const useSession = () => useContext(Session);
 export function Guard({role,children}) {
   const location = useLocation();
-  const {user} = useSession();
-  if (!user) return <Navigate replace to="/login" state={{from:location.pathname + location.search + location.hash}}/>;
+  const {user,signedOutAt} = useSession();
+  if (!user) {
+    const state = signedOutAt === location.key ? undefined : {
+      from:location.pathname + location.search + location.hash
+    };
+    return <Navigate replace to="/login" state={state}/>;
+  }
   if (user.role !== role) return <Navigate replace to={homes[user.role]}/>;
   return children;
 }

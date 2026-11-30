@@ -136,7 +136,7 @@ test('C5: applicant submission validates PDF <= 5MB, <= 300 words, duplicate and
   assert.equal((await closedRes.json()).error.code, 'CAMPAIGN_CLOSED');
 }));
 
-test('C6, C7, C11: A01 and A02 stay independent; CV/CSV download; outcomes stay hidden until published', () => withMock('normal', async base => {
+test('C6 and C7: A01 and A02 stay independent, notes stay private, and CV/CSV download works', () => withMock('normal', async base => {
   const execHeaders = { Authorization: 'Bearer demo-u-exec', 'Content-Type': 'application/json' };
   const studentHeaders = { Authorization: 'Bearer demo-u-studenta' };
 
@@ -148,13 +148,14 @@ test('C6, C7, C11: A01 and A02 stay independent; CV/CSV download; outcomes stay 
   });
   assert.equal(screenRes.status, 200);
 
-  // Record Pass on A01 without publishing
+  // A shortlist decision does not replace an interview assessment.
   const outcomeRes = await fetch(`${base}/api/applications/A01/outcome`, {
     method: 'PATCH',
     headers: execHeaders,
     body: JSON.stringify({ outcome: 'pass' })
   });
-  assert.equal(outcomeRes.status, 200);
+  assert.equal(outcomeRes.status, 409);
+  assert.equal((await outcomeRes.json()).error.code, 'ASSESSMENT_REQUIRED');
 
   // Applicant must NOT see internalNote or unpublished outcome
   const mineBefore = await (await fetch(`${base}/api/applications/mine`, { headers: studentHeaders })).json();
@@ -165,33 +166,8 @@ test('C6, C7, C11: A01 and A02 stay independent; CV/CSV download; outcomes stay 
   assert.equal(a01Before.outcomePublished, false);
   assert.equal(a02Before.outcome, null);
 
-  // Publish outcome -> Applicant sees Pass + Notification
-  const pubRes = await fetch(`${base}/api/applications/outcomes/publish`, {
-    method: 'POST',
-    headers: execHeaders,
-    body: JSON.stringify({ applicationIds: ['A01'] })
-  });
-  assert.equal(pubRes.status, 200);
-  assert.equal((await pubRes.json()).publishedCount, 1);
-
-  const mineAfter = await (await fetch(`${base}/api/applications/mine`, { headers: studentHeaders })).json();
-  const a01After = mineAfter.applications.find(a => a.id === 'A01');
-  const a02After = mineAfter.applications.find(a => a.id === 'A02');
-  assert.equal(a01After.outcome, 'pass');
-  assert.equal(a01After.outcomePublished, true);
-  assert.equal(a02After.outcome, null);
-  assert.equal(a02After.outcomePublished, false);
-
-  // Notification created and can be marked read
-  const notifRes = await (await fetch(`${base}/api/notifications`, { headers: studentHeaders })).json();
-  assert.equal(notifRes.unreadCount, 1);
-  assert.equal(notifRes.notifications[0].applicationId, 'A01');
-  const readRes = await fetch(`${base}/api/notifications/${notifRes.notifications[0].id}/read`, {
-    method: 'PATCH',
-    headers: studentHeaders
-  });
-  assert.equal(readRes.status, 200);
-  assert.equal((await readRes.json()).notification.read, true);
+  assert.equal(a01Before.status, 'shortlisted');
+  assert.equal(a02Before.status, 'shortlisted');
 
   // CSV export returns real CSV bytes
   const csvRes = await fetch(`${base}/api/applications/export`, { headers: execHeaders });

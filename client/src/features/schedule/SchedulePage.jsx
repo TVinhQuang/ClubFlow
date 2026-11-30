@@ -146,14 +146,16 @@ function Workspace({initial}) {
     say('Đã xuất bảng lịch ra tệp CSV.');
   }
 
+  const awaiting=view.review.awaitingReview;
   const confirmBlock=confirmed?'Lịch đã được xác nhận.'
     :!settings?'Hãy tạo lịch nháp trước.'
     :!rows.length?'Chưa có hồ sơ nào qua vòng CV.'
     :dirty?'Lưu thay đổi trước khi xác nhận.'
-    :blockingIds.length?'Còn '+blockingIds.length+' hồ sơ chưa xếp lịch hoặc bị trùng: '+blockingIds.join(', ')+'.':'';
+    :blockingIds.length?'Còn '+blockingIds.length+' hồ sơ có lịch chưa hợp lệ: '+blockingIds.join(', ')+'.'
+    :!view.review.applicationsClosed?'Chỉ xác nhận lịch sau khi đợt tuyển đóng nhận hồ sơ.'
+    :awaiting.length?'Còn hồ sơ chưa duyệt: '+awaiting.join(', ')+'.':'';
   const canConfirm=!confirmBlock;
   const perInterviewer=view.interviewers.map(iv=>({iv,count:rows.filter(row=>row.startsAt&&row.interviewerId===iv.id).length}));
-  const awaiting=view.review.awaitingReview;
   const slotRow=slot&&rows.find(row=>row.applicationId===slot.row.applicationId);
 
   return <>
@@ -239,7 +241,7 @@ function Workspace({initial}) {
         <ul>{Object.entries(notReady).map(([id,text])=><li key={id}><strong>{id}</strong>: {text}</li>)}</ul>
       </div>}
       {!confirmed && <div className="sch-review">
-        <h3>Lưu ý (không chặn xác nhận)</h3>
+        <h3>Điều kiện về hồ sơ trước khi xác nhận</h3>
         <ul>
           <li>{awaiting.length?awaiting.length+' hồ sơ chưa duyệt CV: '+awaiting.join(', ')+'.':'Mọi hồ sơ đã được duyệt CV.'}</li>
           <li>{view.review.applicationsClosed?'Đợt tuyển đã đóng nhận hồ sơ.':'Đợt tuyển vẫn đang nhận hồ sơ'+(view.review.closesAt?' đến '+dateTime(view.review.closesAt):'')+'.'}</li>

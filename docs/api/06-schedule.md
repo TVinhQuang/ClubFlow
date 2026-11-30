@@ -20,7 +20,7 @@ Covers steps C8 (generate and adjust a draft schedule) and C9 (approve and confi
 | `state` | `"proposed"` \| `"unassigned"` \| `"conflict"` | `conflict` when `conflicts` is not empty. |
 | `reason` | string or `null` | `null` for `proposed`. Otherwise one of the messages below. |
 | `conflicts` | `{applicationId, kind}`[] | Every other placed row whose time overlaps this one and that shares the applicant (`kind: "applicant"`), the interviewer (`"interviewer"`) or the room (`"room"`). One entry per other row and kind, sorted by application ID, then in that order of kinds. Two interviews overlap when each one starts before the other ends; back-to-back interviews do not overlap. |
-| `warnings` | `{kind, message}`[] | Non-blocking. `applicant-availability` ("Ngoài khung giờ ứng viên đã chọn.") when the interview is not inside one of the applicant's windows. `interviewer-availability` ("Ngoài khung giờ rảnh của người phỏng vấn.") when it is not inside one of the interviewer's windows from C4. A warning never makes a row a Conflict and never blocks confirmation. |
+| `warnings` | `{kind, message}`[] | `applicant-availability` ("Ngoài khung giờ ứng viên đã chọn.") when the interview is not inside one of the applicant's windows. `interviewer-availability` ("Ngoài khung giờ rảnh của người phỏng vấn.") when it is not inside one of the interviewer's windows from C4. A warning requires correction before confirmation. Conflict labels are reserved for actual overlaps. |
 
 `reason` messages:
 - Conflict: one sentence per entry of `conflicts`, joined by a space: `Trùng ứng viên với A02.`, `Trùng người phỏng vấn với A04.`, `Trùng phòng với A03.`
@@ -40,7 +40,7 @@ Returns:
 - `rooms`: the rooms chosen in C4, as `{id, name}`.
 - `interviewers`: the assigned interviewers, as `{id, name, positionIds, slotIds}`.
 - `slots`: the availability windows.
-- `review`: the non-blocking C9 warnings. `awaitingReview` lists the IDs of applications still `submitted`. `closesAt` is the published closing time. `applicationsClosed` is `true` once the current Vietnam time is after `closesAt`.
+- `review`: the C9 screening and intake prerequisites. `awaitingReview` lists the IDs of applications still `submitted`. `closesAt` is the published closing time. `applicationsClosed` is `true` once the current Vietnam time is after `closesAt`.
 - `confirmed`.
 
 In empty mode every list is `[]`, so the screen counts Proposed, Unassigned and Conflict from `rows` and shows 0.
@@ -56,7 +56,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"schedule":{"settings":null,"savedAt":null,"confirmedAt":null},"defaults":{"date":"2026-12-01","windowStart":"09:00","windowEnd":"11:00","duration":20},"rows":[{"applicationId":"A01","applicantId":"u-studenta","studentName":"Student A","positionId":"position-content","positionName":"Sáng tạo nội dung","slotIds":["slot-am1"],"startsAt":null,"endsAt":null,"roomId":null,"roomName":null,"interviewerId":null,"interviewerName":null,"state":"unassigned","reason":"Chưa có lịch nháp. Hãy tạo lịch nháp.","conflicts":[],"warnings":[]},{"applicationId":"A02","applicantId":"u-studenta","studentName":"Student A","positionId":"position-comms","positionName":"Truyền thông","slotIds":["slot-am2"],"startsAt":null,"endsAt":null,"roomId":null,"roomName":null,"interviewerId":null,"interviewerName":null,"state":"unassigned","reason":"Chưa có lịch nháp. Hãy tạo lịch nháp.","conflicts":[],"warnings":[]},{"applicationId":"A03","applicantId":"u-app-3","studentName":"Nguyễn Hoàng Bảo Ngọc","positionId":"position-content","positionName":"Sáng tạo nội dung","slotIds":["slot-am1","slot-am2"],"startsAt":null,"endsAt":null,"roomId":null,"roomName":null,"interviewerId":null,"interviewerName":null,"state":"unassigned","reason":"Chưa có lịch nháp. Hãy tạo lịch nháp.","conflicts":[],"warnings":[]},{"applicationId":"A04","applicantId":"u-app-4","studentName":"Phạm Quốc Bảo","positionId":"position-comms","positionName":"Truyền thông","slotIds":["slot-am1"],"startsAt":null,"endsAt":null,"roomId":null,"roomName":null,"interviewerId":null,"interviewerName":null,"state":"unassigned","reason":"Chưa có lịch nháp. Hãy tạo lịch nháp.","conflicts":[],"warnings":[]}],"rooms":[{"id":"room-i23","name":"Phòng I.23 · Nhà I"},{"id":"room-i24","name":"Phòng I.24 · Nhà I"}],"interviewers":[{"id":"iv-content","name":"Võ Khánh Linh","positionIds":["position-content"],"slotIds":["slot-am1","slot-am2"]},{"id":"iv-comms","name":"Đặng Hoài Nam","positionIds":["position-comms"],"slotIds":["slot-am1","slot-am2"]}],"slots":[{"id":"slot-am1","startsAt":"2026-12-01T09:00","endsAt":"2026-12-01T10:00"},{"id":"slot-am2","startsAt":"2026-12-01T10:00","endsAt":"2026-12-01T11:00"}],"review":{"awaitingReview":["A05","A07","A08"],"closesAt":"…","applicationsClosed":…},"confirmed":false}
+{"schedule":{"settings":null,"savedAt":null,"confirmedAt":null},"defaults":{"date":"2026-12-01","windowStart":"09:00","windowEnd":"11:00","duration":20},"rows":[{"applicationId":"A01","applicantId":"u-studenta","studentName":"Student A","positionId":"position-content","positionName":"Sáng tạo nội dung","slotIds":["slot-am1"],"startsAt":null,"endsAt":null,"roomId":null,"roomName":null,"interviewerId":null,"interviewerName":null,"state":"unassigned","reason":"Chưa có lịch nháp. Hãy tạo lịch nháp.","conflicts":[],"warnings":[]},{"applicationId":"A02","applicantId":"u-studenta","studentName":"Student A","positionId":"position-comms","positionName":"Truyền thông","slotIds":["slot-am2"],"startsAt":null,"endsAt":null,"roomId":null,"roomName":null,"interviewerId":null,"interviewerName":null,"state":"unassigned","reason":"Chưa có lịch nháp. Hãy tạo lịch nháp.","conflicts":[],"warnings":[]},{"applicationId":"A03","applicantId":"u-app-3","studentName":"Nguyễn Hoàng Bảo Ngọc","positionId":"position-content","positionName":"Sáng tạo nội dung","slotIds":["slot-am1","slot-am2"],"startsAt":null,"endsAt":null,"roomId":null,"roomName":null,"interviewerId":null,"interviewerName":null,"state":"unassigned","reason":"Chưa có lịch nháp. Hãy tạo lịch nháp.","conflicts":[],"warnings":[]},{"applicationId":"A04","applicantId":"u-app-4","studentName":"Phạm Quốc Bảo","positionId":"position-comms","positionName":"Truyền thông","slotIds":["slot-am1"],"startsAt":null,"endsAt":null,"roomId":null,"roomName":null,"interviewerId":null,"interviewerName":null,"state":"unassigned","reason":"Chưa có lịch nháp. Hãy tạo lịch nháp.","conflicts":[],"warnings":[]}],"rooms":[{"id":"room-i23","name":"Phòng I.23 · Nhà I"},{"id":"room-i24","name":"Phòng I.24 · Nhà I"}],"interviewers":[{"id":"iv-content","name":"Võ Khánh Linh","positionIds":["position-content"],"slotIds":["slot-am1","slot-am2"]},{"id":"iv-comms","name":"Đặng Hoài Nam","positionIds":["position-comms"],"slotIds":["slot-am1","slot-am2"]}],"slots":[{"id":"slot-am1","startsAt":"2026-12-01T09:00","endsAt":"2026-12-01T10:00"},{"id":"slot-am2","startsAt":"2026-12-01T10:00","endsAt":"2026-12-01T11:00"}],"review":{"awaitingReview":[],"closesAt":"2026-11-28T22:00","applicationsClosed":true},"confirmed":false}
 ```
 
 ```http
@@ -165,12 +165,14 @@ Content-Type: application/json
 
 ## POST /api/campaigns/:id/schedule/confirm
 
-Approve & Confirm Schedule. Body: an empty JSON object `{}`. It checks the **stored** draft, so the screen saves its changes first. Confirmation is refused while any Shortlisted application is `unassigned` or in `conflict`. Applications still awaiting review and an open application period are shown as warnings from `review` and do not block confirmation (team decision). On success it returns the GET shape with `confirmed: true`.
+Approve & Confirm Schedule. Body: an empty JSON object `{}`. It checks the stored draft, so the screen saves its changes first. To confirm, every Shortlisted application must be assigned inside both parties' availability without conflicts, the published application period must have ended, and every application must have a screening decision. On success it returns the GET shape with `confirmed: true`.
 
 Errors:
 - `400` `BAD_JSON`.
 - `401`, `403`, `404` unknown campaign.
 - `409` `SCHEDULE_NOT_READY`: `fields` has one key per application to fix (its ID), with the reason. Nothing changes.
+- `409` `APPLICATIONS_OPEN` when the application period has yet to end or the campaign has not been published.
+- `409` `REVIEW_INCOMPLETE` when the application period has ended and some applications still await review. The message includes their IDs.
 - `409` `NO_SHORTLISTED`.
 - `409` `LOCKED` when already confirmed.
 
@@ -189,7 +191,7 @@ Content-Type: application/json
 {"error":{"code":"SCHEDULE_NOT_READY","message":"…","fields":{"A01":"…","A02":"…"}}}
 ```
 
-Moving A01 to 09:40 in I.23 removes the overlap: A03 ends at 09:40 in the same room with the same interviewer, which does not overlap. 09:40–10:00 is inside Student A's window for A01.
+Moving A01 to 09:40 in I.23 removes the overlap. A03 ends at 09:40 in the same room with the same interviewer. 09:40–10:00 is inside Student A's window for A01. The successful confirm example uses the closed campaign published in `04-applications.md` and the screening decisions in the same file.
 
 ```http
 PUT /api/campaigns/campaign-media-2026/schedule
@@ -239,5 +241,7 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+2026-11-30 — Confirmation now also requires valid availability windows, a closed published campaign and a screening decision for every application, as specified in the project brief.
 
 2026-11-30 — Initial contract for interview scheduling and confirmation (C8, C9).
