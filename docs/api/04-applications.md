@@ -220,25 +220,54 @@ Content-Type: application/json
 
 {"application":{"id":"A08","status":"rejected", …}}
 ```
-+
-The final publication below closes the demo intake before the schedule examples.
+Successful responses carry a file body. The response blocks show status and headers because the supplied checker parses example bodies as JSON. The Node integration tests verify the actual files and headers.
 
 ```http
-POST /api/campaigns/campaign-media-2026/publish
+GET /api/applications/export?search=A01&sort=oldest
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: text/csv; charset=utf-8
+Content-Disposition: attachment; filename="clubflow-applications.csv"
+```
+
+The CSV contains the header and the matching A01 record.
+
+```http
+GET /api/applications/A01/cv
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/pdf
+Content-Disposition: inline; filename="A01.pdf"; filename*=UTF-8''StudentA_Content_CV.pdf
+```
+
+The response body is the demo PDF.
+
+After screening, advance the shared mock clock beyond the published application deadline before confirming the interview schedule.
+
+```http
+PATCH /api/demo/clock
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"id":"campaign-media-2026","name":"Tuyển thành viên mùa Thu 2026","club":"CLB Truyền thông HCMUS","description":"Cùng kể những câu chuyện của sinh viên qua nội dung và truyền thông.","opensAt":"2026-11-20T08:00","closesAt":"2026-11-28T22:00","instructions":"Chọn vị trí phù hợp, chuẩn bị CV và đánh dấu khung giờ bạn có thể phỏng vấn.","departments":[{"id":"dept-content","name":"Ban Nội dung","positions":[{"id":"position-content","name":"Sáng tạo nội dung","quota":8,"description":"Viết và biên tập nội dung cho các kênh của CLB.","requirements":"Có khả năng viết tiếng Việt rõ ràng."}]},{"id":"dept-comms","name":"Ban Truyền thông","positions":[{"id":"position-comms","name":"Truyền thông","quota":6,"description":"Lên kế hoạch giới thiệu hoạt động của CLB.","requirements":"Biết phối hợp và làm việc theo nhóm."}]}]}
+{"now":"2026-11-30T22:01"}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"campaign":{"id":"campaign-media-2026","name":"Tuyển thành viên mùa Thu 2026","club":"CLB Truyền thông HCMUS","description":"Cùng kể những câu chuyện của sinh viên qua nội dung và truyền thông.","opensAt":"2026-11-20T08:00","closesAt":"2026-11-28T22:00","instructions":"Chọn vị trí phù hợp, chuẩn bị CV và đánh dấu khung giờ bạn có thể phỏng vấn.","departments":[{"id":"dept-content","name":"Ban Nội dung","positions":[{"id":"position-content","name":"Sáng tạo nội dung","quota":8,"description":"Viết và biên tập nội dung cho các kênh của CLB.","requirements":"Có khả năng viết tiếng Việt rõ ràng."}]},{"id":"dept-comms","name":"Ban Truyền thông","positions":[{"id":"position-comms","name":"Truyền thông","quota":6,"description":"Lên kế hoạch giới thiệu hoạt động của CLB.","requirements":"Biết phối hợp và làm việc theo nhóm."}]}]},"confirmed":false}
+{"now":"2026-11-30T22:01"}
 ```
 
 ## Changes
+
+2026-11-30 — Added successful CSV and PDF examples while retaining their 403 cases. The demo advances the clock after screening and preserves the C3 dates.
 
 2026-11-30 — Aligned both listing and CSV with the documented search and sorting. The empty-mode counts and CSV now reflect the empty application data.
 

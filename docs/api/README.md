@@ -3,6 +3,7 @@ Base path `/api`. Send `Authorization: Bearer <token>` after sign-in. Public rea
 | Method | Path | Allowed roles | Resource |
 |---|---|---|---|
 | POST | `/api/auth/login` | Public | [01-auth](01-auth.md) |
+| PATCH | `/api/demo/clock` | Executive | [00-demo-clock](00-demo-clock.md) |
 | GET | `/api/campaigns/current` | Public | [02-campaigns](02-campaigns.md) |
 | GET | `/api/campaigns/:id/draft` | Executive | [02-campaigns](02-campaigns.md) |
 | PUT | `/api/campaigns/:id/draft` | Executive | [02-campaigns](02-campaigns.md) |
@@ -31,6 +32,8 @@ Base path `/api`. Send `Authorization: Bearer <token>` after sign-in. Public rea
 JSON errors use `{"error":{"code":"VALIDATION","message":"…","fields":{"name":"…"}}}`. Every error has all three keys. Fields is empty for non-field errors. Indexed field paths use dots, e.g. `departments.0.positions.0.quota`. 200 success, 400 invalid fields or malformed JSON, 401 missing/invalid credentials, 403 wrong role, 404 unknown resource, 409 confirmed/locked, 500 server failure. Successful sign-in is available even in simulated error mode.
 
 ## Changes
+
+2026-11-30 — Added the authenticated PA3 demo clock and binary success examples. The campaign deadline precedes the interview day, C4 and C8 share a duration, and assessments become available after an interview ends.
 
 2026-11-30 — Schedule confirmation now checks the application deadline and pending screening decisions. Interviewer CV access follows the confirmed assignment for the specific application.
 

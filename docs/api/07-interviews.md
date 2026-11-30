@@ -7,7 +7,7 @@ Each application has at most one interview and one assessment. The assessment is
 ## Fields
 
 - **Interview (list item)**: `applicationId`, `studentName`, `positionId`, `positionName`, `departmentName`, `startsAt`, `endsAt`, `roomId`, `roomName`, `cvFileName` (strings) and `assessment` (object or `null`).
-- **Interview (detail)**: the list fields plus `year`, `major` and `motivation` (strings).
+- **Interview (detail)**: the list fields plus `year`, `major` and `motivation` (strings) and `canAssess` (boolean). The flag is true when the interview has ended and no assessment exists.
 - **Assessment**: `interviewerId`, `interviewerName`, `rating` (integer 1–5), `recommendation` (`"pass"` | `"fail"`), `summary` (string) and `submittedAt` (local date-time).
 
 ## GET /api/interviews
@@ -55,7 +55,7 @@ Authorization: Bearer {{token:int-content}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"interview":{"applicationId":"A01","studentName":"Student A","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","startsAt":"2026-12-01T09:40","endsAt":"2026-12-01T10:00","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","cvFileName":"StudentA_Content_CV.pdf","assessment":null,"year":"Năm 2","major":"Công nghệ thông tin","motivation":"Mình thích viết lách và kể lại những hoạt động sinh viên theo góc nhìn gần gũi. Mong muốn được học hỏi quy trình sản xuất nội dung chuyên nghiệp cùng Ban Nội dung."}}
+{"interview":{"applicationId":"A01","studentName":"Student A","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","startsAt":"2026-12-01T09:40","endsAt":"2026-12-01T10:00","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","cvFileName":"StudentA_Content_CV.pdf","assessment":null,"canAssess":false,"year":"Năm 2","major":"Công nghệ thông tin","motivation":"Mình thích viết lách và kể lại những hoạt động sinh viên theo góc nhìn gần gũi. Mong muốn được học hỏi quy trình sản xuất nội dung chuyên nghiệp cùng Ban Nội dung."}}
 ```
 
 ```http
@@ -84,7 +84,7 @@ Content-Type: application/json
 
 ## POST /api/interviews/:applicationId/assessment
 
-Submits the one assessment for an interview assigned to the signed-in Interviewer. It returns `201` with `{interview}`, where `assessment` is filled in. `interviewerId` and `interviewerName` come from the token, and `submittedAt` is the current Vietnam time. Nothing checks whether the interview time has passed.
+Submits the one assessment for an interview assigned to the signed-in Interviewer. It returns `201` with `{interview}`, where `assessment` is filled in. `interviewerId` and `interviewerName` come from the token, and `submittedAt` is the current Vietnam time. Submission is allowed from the interview end time onward.
 
 Body (JSON, all fields required):
 - `rating`: integer 1–5.
@@ -96,9 +96,42 @@ Checks, in this order:
 2. `409` `NOT_CONFIRMED`: the schedule is not confirmed yet.
 3. `403` `FORBIDDEN`: the interview is assigned to another interviewer.
 4. `409` `ALREADY_ASSESSED`: the interview already has an assessment.
-5. `400` `VALIDATION`, with `fields.rating`, `fields.recommendation` and/or `fields.summary`; or `400` `BAD_JSON`.
+5. `409` `INTERVIEW_IN_PROGRESS`: the mock time is earlier than the interview end time.
+6. `400` `VALIDATION`, with `fields.rating`, `fields.recommendation` and/or `fields.summary`; or `400` `BAD_JSON`.
 
 Also `401`.
+
+```http
+POST /api/interviews/A01/assessment
+Authorization: Bearer {{token:int-content}}
+Content-Type: application/json
+
+{"rating":4,"recommendation":"pass","summary":"Trình bày mạch lạc."}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error":{"code":"INTERVIEW_IN_PROGRESS","message":"…","fields":{}}}
+```
+
+Advance the mock to the scheduled end of A01 before validating and submitting its assessment.
+
+```http
+PATCH /api/demo/clock
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"now":"2026-12-01T10:00"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"now":"2026-12-01T10:00"}
+```
 
 ```http
 POST /api/interviews/A01/assessment
@@ -127,7 +160,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"interview":{"applicationId":"A01","studentName":"Student A","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","startsAt":"2026-12-01T09:40","endsAt":"2026-12-01T10:00","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","cvFileName":"StudentA_Content_CV.pdf","assessment":{"interviewerId":"iv-content","interviewerName":"Võ Khánh Linh","rating":4,"recommendation":"pass","summary":"Trình bày mạch lạc, bài viết mẫu có góc nhìn riêng.","submittedAt":"…"},"year":"Năm 2","major":"Công nghệ thông tin","motivation":"Mình thích viết lách và kể lại những hoạt động sinh viên theo góc nhìn gần gũi. Mong muốn được học hỏi quy trình sản xuất nội dung chuyên nghiệp cùng Ban Nội dung."}}
+{"interview":{"applicationId":"A01","studentName":"Student A","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","startsAt":"2026-12-01T09:40","endsAt":"2026-12-01T10:00","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","cvFileName":"StudentA_Content_CV.pdf","assessment":{"interviewerId":"iv-content","interviewerName":"Võ Khánh Linh","rating":4,"recommendation":"pass","summary":"Trình bày mạch lạc, bài viết mẫu có góc nhìn riêng.","submittedAt":"…"},"canAssess":false,"year":"Năm 2","major":"Công nghệ thông tin","motivation":"Mình thích viết lách và kể lại những hoạt động sinh viên theo góc nhìn gần gũi. Mong muốn được học hỏi quy trình sản xuất nội dung chuyên nghiệp cùng Ban Nội dung."}}
 ```
 
 ```http
@@ -162,6 +195,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+2026-11-30 — Assessment requires the interview to have ended. Detail exposes canAssess and the examples verify refusal before the scheduled end.
 
 2026-11-30 — The example reads the confirmed interview before C11 publishes A01. Assessment submission rechecks the existing assessment after reading the request body.
 
