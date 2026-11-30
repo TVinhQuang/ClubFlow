@@ -31,5 +31,7 @@ Content-Type: application/json
 
 ## Changes
 
+2026-11-30 — C8 may also set the campaign's duration when generating a draft. Changing the duration, rooms or assignments here after generation makes the draft stale until regenerated. See [06-schedule](06-schedule.md).
+
 2026-11-28 — Added the current alias for the setup editor.
 2026-11-28 — Initial contract for the shared PA3 foundation.

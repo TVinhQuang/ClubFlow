@@ -1,3 +1,4 @@
+import {isDeepStrictEqual} from 'node:util';
 import {requireCampaign, validate} from '../http.mjs';
 import {setupErrors} from '../../shared/validation.js';
 const roles = ['executive'];
@@ -12,6 +13,9 @@ export default [
     const body = await json();
     requireCampaign(state,params.id,true);
     validate(setupErrors(body,view(state,params.id)));
+    if (state.schedule.settings && !isDeepStrictEqual(body,state.setup.settings)) {
+      state.schedule.needsRegeneration = true;
+    }
     state.setup.settings = body;
     return view(state,params.id);
   }}

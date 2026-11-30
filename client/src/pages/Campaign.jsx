@@ -29,7 +29,8 @@ function Editor({initial}) {
   const [attempt,setAttempt]=useState(null),[busy,setBusy]=useState(false);
   const [message,setMessage]=useState(''),[server,setServer]=useState({}),[failed,setFailed]=useState(false);
   const [locked,setLocked]=useState(initial.confirmed);
-  const errors={...(attempt===null?{}:campaignErrors(form,attempt,initial.campaign.id)),...server};
+  const validationErrors=publish=>campaignErrors(form,publish,initial.campaign.id,initial.interviewStartsAt);
+  const errors={...(attempt===null?{}:validationErrors(attempt)),...server};
   function edit(update) {
     setForm(old => {const copy=structuredClone(old);update(copy);return copy;});
     setServer({});setMessage('');
@@ -39,7 +40,7 @@ function Editor({initial}) {
     if (busy || locked) return;
     const publish=e.nativeEvent.submitter?.value==='publish';
     setAttempt(publish);setServer({});setMessage('');
-    if (Object.keys(campaignErrors(form,publish,initial.campaign.id)).length) {
+    if (Object.keys(validationErrors(publish)).length) {
       setFailed(true);setMessage('Kiểm tra các trường được đánh dấu.');return;
     }
     setBusy(true);

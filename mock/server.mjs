@@ -53,7 +53,7 @@ const server = http.createServer(async (request, response) => {
     if (route.roles.length && !account) throw new ApiError(401,'UNAUTHORIZED','Vui lòng đăng nhập.');
     if (route.roles.length && !route.roles.includes(account.role)) throw new ApiError(403,'FORBIDDEN','Bạn không có quyền truy cập.');
     const user = account ? {id:account.id, name:account.name, role:account.role} : null;
-    const result = await route.handle({request, url, params, user, state, json:() => readJson(request)});
+    const result = await route.handle({request, url, params, user, state, empty:mode === 'empty', json:() => readJson(request)});
     await sendResult(response, result, route.status ?? 200, mode === 'empty' && !login);
   } catch (err) {
     const known = err instanceof ApiError;
