@@ -1,216 +1,5 @@
 # AI assistance log
 
-## PA#3
-
-### 2026-11-30 — Round 6: rubric self-assessment of the whole branch (Nguyễn Thái Cường)
-
-Tool: Claude Code (Claude Opus 5.5). Prompt: Round 6 in brief.md.
-
-Asked for: Act as the grader. Read and test only: build and preview `client/dist`, walk C1–C11 with the four demo accounts, open every Routes path at 360/768/1280 px, restart the mock in slow, error and empty modes, compare the mock log with the contract, and read the history and documents. Score criteria 1–9 with evidence.
-
-Changed: Nothing in the repository. Scratch logs and a CSV stayed outside it. The assistant stopped a Vite process it had left running in round 5 (port 5174).
-
-Rejected: Nothing. No change was asked for.
-
-Caught (reported to the team; most are outside C8–C10):
-- `SELF_ASSESSMENT_REPORT.md` is still the foundation draft, with "Pending" and no total (team).
-- `closesAt` is 2026-11-30T22:00, the deadline, and `POST /api/applications` checks the real clock, so the graders' C5 walk would get 409 `CAMPAIGN_CLOSED` (Quang, Thành).
-- `client/dist` is gitignored, so the zip must be built from the working folder (team).
-- No prompts from Thành in `brief.md`; the Routes row `/applicant/applications/:id` is not a real id; on the review page, empty mode shows "Trang 1 / 2", and every filter change re-fetches the campaign (Thành).
-- W3C not run on the PA3 screens (team).
-- No new problem in C8–C10.
-
-Verification: C1–C11 worked in the walk on 30/11 before 22:00. `npm test` 41/41 examples, 0 FAIL; `node --test checks/interviews.test.mjs checks/applications.test.mjs` 13/13. The assistant's strict estimate was 83/100 before the honesty adjustment. Not checked: W3C, downloads (CSV click, CV PDF), real file upload, the graders' Playwright script.
-
-### 2026-11-30 — Round 5: review fixes (Nguyễn Thái Cường)
-
-Tool: Claude Code (Claude Opus 5.5).
-
-Asked for: Fix three UI problems found by my strict browser review of `/executive/schedule`, editing only `client/src/features/schedule/`.
-
-Changed:
-- `SchedulePage.jsx` and `schedule.css`: focus after Hoàn tác and Lưu thay đổi.
-- `schedule.css`: the card layout.
-- `planning.js`, `SchedulePage.jsx` and `SlotDialog.jsx`: the conflict text.
-
-Rejected: Nothing was rejected in this round.
-
-Caught and fixed:
-1. **Focus lost (the `document.activeElement` check).** After a successful Hoàn tác or Lưu thay đổi, the button disabled itself and focus fell back to `<body>`. The save-bar status now has `tabIndex={-1}` and receives focus after either action. Rechecked: `document.activeElement` is `<p class="sch-muted sch-save-status">` after both.
-2. **Values wrapped badly (the 360 px card view).** The 7.5rem label column left values too narrow ("Phòng I.24 · Nhà" with a lone "I", a very narrow notes column). Each card label now sits above its value: values are 284 px wide at 360 px, and the room name fits on one line. The 768 px check then showed the seven-column table was still cramped there (Room column 68 px, Notes 80 px). The table now becomes cards below 1024 px instead of 768 px, two per line at 768 px.
-3. **Conflict without a time (compared with PA2 Screen 3, which showed the overlapping time).** A conflict note said only "A02 · trùng ứng viên". It now reads "A02 · trùng ứng viên (10:00–10:20)", with the time taken from the other row on screen, in the table and in the slot dialog's preview. No rule changed.
-
-Verification:
-- **Browser:** checked on a fresh mock on port 3002 (port 3001 belonged to another process), with a draft holding a Conflict, an Unassigned row and a warning. At 360, 768 and 1280 px: no horizontal scroll, no button, select or input under 44 px, values readable.
-- **Build and tests:** `npm run build` succeeded. `npm test`: 41/41 examples, 0 FAIL, 5/5 tests. `node --test checks/interviews.test.mjs checks/applications.test.mjs`: 13/13.
-
-### 2026-11-30 — Round 4: C8–C10 documentation (Nguyễn Thái Cường)
-
-Tool: Claude Code (Claude Opus 5.5).
-
-Asked for: Update only `FRONTEND.md` and `AI-LOG.md`, keeping other members' rows and text as they are.
-- **FRONTEND.md:** the C8–C10 routes, the three team decisions, what is not done or not checked in the browser, the known gaps in other members' code, and the C8–C10 check.
-- **AI-LOG.md:** one entry per round of the C8–C10 work.
-
-Changed:
-- **FRONTEND.md:**
-  - three Routes rows;
-  - team decisions (a)–(c) under "Product owner decisions";
-  - the "Not done" text rewritten for C8–C10, with the unchecked items and the known gaps;
-  - `node --test checks/interviews.test.mjs` under "Checks".
-- **AI-LOG.md:** entries for rounds 0, 1, 1b, 2, 3 and 4.
-
-Rejected: Nothing was rejected in this round.
-
-Caught and fixed: Nothing went wrong in this round.
-
-Verification: `npm run build`: "✓ built in 1.22s". `npm test`: "41/41 examples answered as written; 0 FAIL line(s)", tests 5, pass 5, fail 0. `node --test checks/interviews.test.mjs checks/applications.test.mjs`: tests 13, pass 13, fail 0. `git diff --stat` lists only `FRONTEND.md` and `AI-LOG.md`.
-
-### 2026-11-30 — Round 3: C8–C10 React screens (Nguyễn Thái Cường)
-
-Tool: Claude Code (Claude Opus 5.5).
-
-Asked for: Build `/executive/schedule` (C8 form, stat cards, table, slot dialog, Save Changes, CSV export in the browser, C9 summary and confirmation), `/interviewer/interviews` and `/interviewer/interviews/:applicationId` (CV, one assessment). Only inside `client/src/features/schedule/` and `client/src/features/interviews/`, reusing `shared/schedule.js`, calling only the endpoints in 06/07, with no new dependency.
-
-Changed: Added `client/src/features/schedule/` (`routes.jsx`, `SchedulePage.jsx`, `SlotDialog.jsx`, `planning.js`, `controls.jsx`, `schedule.css`) and `client/src/features/interviews/` (`routes.jsx`, `InterviewsPage.jsx`, `InterviewDetailPage.jsx`, `interviews.css`).
-- The table shows the API's rows, or, while there are unsaved edits, `evaluateRows` on the working copy.
-- The counts are computed from the rows shown.
-- Resolve pre-fills the first free combination, found by previewing each choice with `evaluateRows`.
-- Dialogs use the native `<dialog>`.
-
-Rejected: Nothing proposed by the assistant was rejected in this round.
-
-Caught and fixed:
-- **Width check at 360 px:** the position name under "A01 · Student A" fell into the label column of the table cards. Each cell's content is now wrapped so it stays in the value column; the notes cell had the same problem.
-- **Width check at 360 px:** in the slot dialog, the three action buttons were squeezed ("Bỏ xếp lịch" wrapped onto three lines). Below 768 px they are now stacked, full width and 48 px tall.
-- **Port check before the walk:** `node mock/server.mjs` failed with `EADDRINUSE` on 3001. The process holding it (PID 276) was a mock the assistant had started in round 1 and failed to stop (`node mock/server.mjs & … kill %1` in Git Bash). It predates the schedule routes, so it answered 404 for them. The assistant's attempt to stop it was denied by the Claude Code permission check. The walk ran instead against a fresh `PORT=3002 node mock/server.mjs`, through a second Vite server started from a config in the assistant's scratch folder, identical except that `/api` goes to 3002. No repository file changed. The old process was left for the team member to stop.
-
-Not checked in the browser:
-- the 409 `SCHEDULE_NOT_READY` list and the PUT's 400 `rows.<i>.<field>` messages (the UI prevents both; they are covered by `checks/interviews.test.mjs`);
-- the "confirmed but no interviews" message;
-- opening the CV PDF itself (only the 200 answer);
-- the W3C checker;
-- `npx vite preview` of the build (the walk used the dev server).
-
-Verification:
-- **Browser walk on a fresh mock:** shortlist A01 → generate 09:00–11:00 (four Proposed rows) → A01 to 10:00 in I.24 → save → confirm disabled, naming A01 and A02 → A01 to 09:40 in I.23 → save → confirm → Confirmed and read-only, still after a reload.
-- **Other roles:** Student A sees 09:40 and 10:00 on separate rows. `int-content` sees A03 then A01, gets the 403 message on A02, and submitted one assessment (empty submit first showed one error per field). `int-comms` sees A04 then A02.
-- **Routes, widths, theme, dialog:** every new route was opened directly and after a reload. No horizontal scroll at 360/768/1280 px. Dark theme checked at 360 px. Escape closes the dialog and focus returns to the opening button.
-- **Mock modes:** error → Retry after restarting in normal mode (no page reload). slow → loading text, and one request per screen in the mock log. empty → counts 0 and the empty message.
-- `npm run build` succeeded. `npm test`: 41/41 examples, 0 FAIL, 5/5 tests. `node --test checks/interviews.test.mjs checks/applications.test.mjs`: 13/13. `git diff --stat -- docs/api mock shared checks`: empty.
-
-### 2026-11-30 — Round 2: C8–C10 mock, shared rules and tests (Nguyễn Thái Cường)
-
-Tool: Claude Code (Claude Opus 5.5).
-
-Asked for: Make the mock answer every example in 06 and 07, creating only `shared/schedule.js`, `mock/routes/schedule.mjs`, `mock/routes/interviews.mjs`, `mock/data/schedule.json` and `checks/interviews.test.mjs`. No change to the contract or to other members' files.
-
-Changed:
-- **`shared/schedule.js`:** settings validation, start times, first-fit generation, per-row evaluation (state, the five unassigned reasons, sorted conflicts, warnings), blocking applications, PUT row validation, CSV with BOM, assessment validation.
-- **The two route modules:**
-  - only placed rows are stored in `state.schedule.rows`;
-  - confirmation sets `confirmedAt` and `state.campaign.confirmed` in the same handler;
-  - the assessment is stored on `application.assessment`.
-- **Seed and tests:** empty seed `{"settings":null,"rows":[],"savedAt":null,"confirmedAt":null}`; 11 tests in `checks/interviews.test.mjs`.
-
-Rejected: Nothing was rejected in this round.
-
-Caught and fixed:
-- **The assistant's own review of `mock/routes/schedule.mjs` after the first green run:** an application shortlisted, scheduled, then rejected before confirmation would keep its stored row, so `interviewFor` and `/api/interviews` would show an interview for a rejected application. A successful confirmation now drops stored rows of applications that are no longer Shortlisted; a refused one still changes nothing. The assistant reported this extra rule, and it was accepted (FRONTEND.md, decision (c)).
-- **The assistant's re-read of the new test file before its first run:**
-  - a leftover nonsense expected status (`403 + 0 === 403 ? 201 : 0`) was replaced with `201`;
-  - the "freeSlot" PUT test sent a row for A01, which is not Shortlisted on a fresh mock and would have answered 400. It now saves only A02 and A04.
-
-Verification: `npm test`: 41/41 examples, 0 FAIL with `--strict-values`, 5/5 tests (after the edge-case change too). `node --test checks/interviews.test.mjs checks/applications.test.mjs`: 13/13. `git diff --stat -- docs/api`: empty.
-
-### 2026-11-30 — Round 1b: contract review fixes (Nguyễn Thái Cường)
-
-Tool: Claude Code (Claude Opus 5.5).
-
-Asked for: Fix two problems found in my review of `docs/api/06-schedule.md`, editing only that file.
-
-Changed:
-- **New unassigned reason 4**, `Còn khung giờ trống phù hợp; dùng + Gán giờ để xếp.`, inserted before the old one, which became reason 5 and now applies only when no free combination exists.
-- **`review.closesAt`** in the first GET example is now `"…"`.
-
-Rejected: Nothing was rejected in this round.
-
-Caught and fixed (by my review of the contract, done with a second Claude Code session that I used as reviewer and prompt writer, before the mock existed):
-- **A false reason.** A saved draft that leaves out a Shortlisted application (for example A03 removed) would have shown "Không còn người phỏng vấn hoặc phòng trống…" even when a free combination still existed.
-- **A literal date.** `review.closesAt` was written as `"2026-11-30T22:00"`, Quang's campaign value. If he moves the closing date, the example would break under `--strict-values`.
-
-Verification: A text search showed `2026-11-30T22:00` no longer appears in 06 or 07. No test was rerun, because no mock existed yet.
-
-### 2026-11-30 — Round 1: C8–C10 contract (Nguyễn Thái Cường)
-
-Tool: Claude Code (Claude Opus 5.5).
-
-Asked for: Write only `docs/api/06-schedule.md`, `docs/api/07-interviews.md` and the README rows/Changes line. Every endpoint has fields, limits, errors and examples in the planned order, with real values after examples 01→05 and `…` only for clock values.
-
-Changed:
-- **06** documents GET, POST generate, PUT (Save Changes) and POST confirm for `/api/campaigns/:id/schedule`.
-- **07** documents GET `/api/interviews`, GET `/api/interviews/:applicationId` and POST `…/assessment`, plus an example of Thành's GET `/api/applications/A01` showing the confirmed interview.
-- **README** has 7 endpoint rows and new error codes.
-
-The exact example JSON was generated with a scratch script from the seed data, to avoid typing mistakes.
-
-Rejected:
-- **My decision: no CSV export endpoint** (raised by the reviewer session while I prepared the round-1 prompt). The round-0 plan proposed `GET /api/campaigns/:id/schedule/export`. An answer block with no body fails when the real answer has one under `--strict-values` (`checks/contract-check.mjs`, around line 563), as Thành found with his CSV export. The table is exported in the browser instead, through `scheduleCsv` in `shared/schedule.js`.
-- **My decision: only my three files.** No edit to Thành's contract file; the extra 07 example only calls his endpoint.
-
-Caught and fixed: See round 1b (my review of this contract).
-
-Verification: `npm test` failed as expected without a mock: 24/41 examples, 17 FAIL lines; 01–05 still 23/23; README coverage 25/25. The one new example that passed (`GET /api/interviews/A99 → 404`) passed only because the route did not exist yet.
-
-### 2026-11-30 — Round 0: read and plan for C8–C10 (Nguyễn Thái Cường)
-
-Tool: Claude Code (Claude Opus 5.5).
-
-Asked for: Read the PA#3 rubric, the brief, the team task split, the contract-check README, the handoff and the repository (contract, mock, shared validation, client shell, Thành's review page, checks), without changing any file. Run the baseline, then propose endpoints, storage and routes, and list the decisions for me.
-
-Changed: Nothing (read only).
-
-Rejected: The CSV export endpoint in this plan was rejected in round 1. I chose the decisions:
-- confirmation refused only for Unassigned/Conflict, with the brief's extra conditions as warnings;
-- availability is a warning only;
-- the demo moves A01 to 10:00 in I.24, then to 09:40 in I.23;
-- empty seed and real first-fit generation.
-
-Caught and fixed: Nothing went wrong in this round. Heads-ups were reported to the team, not fixed:
-- the campaign closes at 2026-11-30T22:00, so the graders' C5 walk will get `CAMPAIGN_CLOSED`;
-- CV access is checked by position;
-- an outcome can be recorded before an assessment.
-
-The trace of the contract examples showed that A01 already has a published pass outcome after 04.
-
-Verification: `npm test`: 23/23 examples, 0 FAIL, 5/5 tests. `node --test checks/applications.test.mjs`: 2/2.
-
-### 2026-11-28 — Applications, Review, Outcomes & Notifications (C5–C7, C11) by Lê Tấn Thành
-
-Tool: Antigravity.
-
-Asked for: Implement Thành's assigned PA#3 scope (C5 application form, C6 My applications & detail view, C7 Executive application review, C11 Pass/Fail outcome recording, publishing & in-app notifications) on branch `pa3/thanh-applications`, following the contract-first and mock-before-UI workflow.
-
-Kept: Shared Vite + React Router shell (`client/src/main.jsx`), `Guard`/`SessionProvider`, `Resource`/`Page`/`Field`/`Notice` shared UI helpers, and all CSS tokens from `client/src/design/tokens.css`. Preserved `A01` and `A02` separation for `u-studenta`.
-
-Changed:
-1. Added API contracts `docs/api/04-applications.md`, `docs/api/05-notifications.md`, and updated `docs/api/README.md` (committed before mock and React code).
-2. Added `applicationErrors` / `countWords` in `shared/validation.js` and implemented `mock/routes/applications.mjs`, `mock/routes/notifications.mjs`, `mock/data/applications.json`, and `mock/data/notifications.json` (committed before React UI).
-3. Implemented `client/src/features/applications/` (`routes.jsx`, `applications.css`, `ApplyPage.jsx`, `MyApplicationsPage.jsx`, `ApplicationDetailPage.jsx`, `ReviewPage.jsx`, `OutcomesPage.jsx`) and added end-to-end API tests in `checks/applications.test.mjs`. Updated `FRONTEND.md`.
-
-Rejected: Modifying Quang's `01-auth.md` / `02-campaigns.md` contracts or `accounts.json` demo accounts; hiding closed-campaign form inputs instead of showing the error while preserving user input; computing statistics from hard-coded numbers instead of API responses.
-
-Caught and Fixed:
-- Check caught (`npm test` / `contract-check.mjs --strict-values`):
-  1. `GET /api/applications?status=submitted&page=1&limit=5` initially failed strict-values check (`example "A01", answer "A08"`) because default sorting is `newest` (`A08` submitted after `A01`). Added `&sort=oldest` to the contract example so the ordering is explicit and deterministic.
-  2. `GET /api/applications/export` (CSV) and `GET /api/applications/A01/cv` (PDF) triggered non-JSON strict-value failures in `contract-check.mjs` when using `200 OK` empty answer bodies. Switched those two automated contract examples to `403 Forbidden` JSON error cases while keeping full `200 OK` CSV/PDF coverage in `checks/applications.test.mjs`.
-  3. On `ReviewPage.jsx`, `MOCK_MODE=empty` leaves scalar `stats` fields non-zero while turning `applications` into `[]`; added an explicit empty-mode check so displayed statistic counters reset to `0` when the unfiltered list from the API is empty.
-
-Verification:
-- `npm test` (`checks/foundation.test.mjs` + `contract-check.mjs --strict-values`): 23/23 examples passed, 5/5 tests passed.
-- `node --test checks/applications.test.mjs`: all C5/C6/C7/C11 feature tests passed (PDF <= 5MB, <= 300 words, duplicate 409, closed campaign 409, A01/A02 independence, CSV/PDF responses, unpublished outcome hiding, notification creation and read marking).
-- `npm run build` in repo root succeeded and updated `client/dist/`.
-
 ## 2026-11-09 - Accepted final snapshot and local commit
 
 Tool: OpenAI Codex, with an independent read-only release preflight.
@@ -458,3 +247,223 @@ Verification: On 2026-11-07 generation, 19/19 Node tests, seven-page structural 
 - Changed — Review fetched the campaign again as the query changed. It now loads the campaign once per visit, debounces the application query and exports the same filtered results. The browser counts one search request and no campaign request while typing a three-character query.
 - Changed — The schedule editor showed server errors in the table alone. It now also shows them next to the affected slot fields. Interview setup links errors to the duration and interviewer controls. The outcomes table displays the decision error in the affected row. A UTF-8 filename test caught a 500 when opening an uploaded CV with Vietnamese accents. The response now encodes the filename in the header.
 - Rejected — Reusing the earlier UI check as evidence for all mock modes or all form states.
+
+
+### 2026-11-30 — Round 6: rubric self-assessment of the whole branch (Nguyễn Thái Cường)
+
+Tool: Claude Code (Claude Opus 5.5). Prompt: Round 6 in brief.md.
+
+Asked for: Act as the grader. Read and test only: build and preview `client/dist`, walk C1–C11 with the four demo accounts, open every Routes path at 360/768/1280 px, restart the mock in slow, error and empty modes, compare the mock log with the contract, and read the history and documents. Score criteria 1–9 with evidence.
+
+Changed: Nothing in the repository. Scratch logs and a CSV stayed outside it. The assistant stopped a Vite process it had left running in round 5 (port 5174).
+
+Rejected: Nothing. No change was asked for.
+
+Caught (reported to the team; most are outside C8–C10):
+- `SELF_ASSESSMENT_REPORT.md` is still the foundation draft, with "Pending" and no total (team).
+- `closesAt` is 2026-11-30T22:00, the deadline, and `POST /api/applications` checks the real clock, so the graders' C5 walk would get 409 `CAMPAIGN_CLOSED` (Quang, Thành).
+- `client/dist` is gitignored, so the zip must be built from the working folder (team).
+- No prompts from Thành in `brief.md`; the Routes row `/applicant/applications/:id` is not a real id; on the review page, empty mode shows "Trang 1 / 2", and every filter change re-fetches the campaign (Thành).
+- W3C not run on the PA3 screens (team).
+- No new problem in C8–C10.
+
+Verification: C1–C11 worked in the walk on 30/11 before 22:00. `npm test` 41/41 examples, 0 FAIL; `node --test checks/interviews.test.mjs checks/applications.test.mjs` 13/13. The assistant's strict estimate was 83/100 before the honesty adjustment. Not checked: W3C, downloads (CSV click, CV PDF), real file upload, the graders' Playwright script.
+
+### 2026-11-30 — Round 5: review fixes (Nguyễn Thái Cường)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: Fix three UI problems found by my strict browser review of `/executive/schedule`, editing only `client/src/features/schedule/`.
+
+Changed:
+- `SchedulePage.jsx` and `schedule.css`: focus after Hoàn tác and Lưu thay đổi.
+- `schedule.css`: the card layout.
+- `planning.js`, `SchedulePage.jsx` and `SlotDialog.jsx`: the conflict text.
+
+Rejected: Nothing was rejected in this round.
+
+Caught and fixed:
+1. **Focus lost (the `document.activeElement` check).** After a successful Hoàn tác or Lưu thay đổi, the button disabled itself and focus fell back to `<body>`. The save-bar status now has `tabIndex={-1}` and receives focus after either action. Rechecked: `document.activeElement` is `<p class="sch-muted sch-save-status">` after both.
+2. **Values wrapped badly (the 360 px card view).** The 7.5rem label column left values too narrow ("Phòng I.24 · Nhà" with a lone "I", a very narrow notes column). Each card label now sits above its value: values are 284 px wide at 360 px, and the room name fits on one line. The 768 px check then showed the seven-column table was still cramped there (Room column 68 px, Notes 80 px). The table now becomes cards below 1024 px instead of 768 px, two per line at 768 px.
+3. **Conflict without a time (compared with PA2 Screen 3, which showed the overlapping time).** A conflict note said only "A02 · trùng ứng viên". It now reads "A02 · trùng ứng viên (10:00–10:20)", with the time taken from the other row on screen, in the table and in the slot dialog's preview. No rule changed.
+
+Verification:
+- **Browser:** checked on a fresh mock on port 3002 (port 3001 belonged to another process), with a draft holding a Conflict, an Unassigned row and a warning. At 360, 768 and 1280 px: no horizontal scroll, no button, select or input under 44 px, values readable.
+- **Build and tests:** `npm run build` succeeded. `npm test`: 41/41 examples, 0 FAIL, 5/5 tests. `node --test checks/interviews.test.mjs checks/applications.test.mjs`: 13/13.
+
+### 2026-11-30 — Round 4: C8–C10 documentation (Nguyễn Thái Cường)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: Update only `FRONTEND.md` and `AI-LOG.md`, keeping other members' rows and text as they are.
+- **FRONTEND.md:** the C8–C10 routes, the three team decisions, what is not done or not checked in the browser, the known gaps in other members' code, and the C8–C10 check.
+- **AI-LOG.md:** one entry per round of the C8–C10 work.
+
+Changed:
+- **FRONTEND.md:**
+  - three Routes rows;
+  - team decisions (a)–(c) under "Product owner decisions";
+  - the "Not done" text rewritten for C8–C10, with the unchecked items and the known gaps;
+  - `node --test checks/interviews.test.mjs` under "Checks".
+- **AI-LOG.md:** entries for rounds 0, 1, 1b, 2, 3 and 4.
+
+Rejected: Nothing was rejected in this round.
+
+Caught and fixed: Nothing went wrong in this round.
+
+Verification: `npm run build`: "✓ built in 1.22s". `npm test`: "41/41 examples answered as written; 0 FAIL line(s)", tests 5, pass 5, fail 0. `node --test checks/interviews.test.mjs checks/applications.test.mjs`: tests 13, pass 13, fail 0. `git diff --stat` lists only `FRONTEND.md` and `AI-LOG.md`.
+
+### 2026-11-30 — Round 3: C8–C10 React screens (Nguyễn Thái Cường)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: Build `/executive/schedule` (C8 form, stat cards, table, slot dialog, Save Changes, CSV export in the browser, C9 summary and confirmation), `/interviewer/interviews` and `/interviewer/interviews/:applicationId` (CV, one assessment). Only inside `client/src/features/schedule/` and `client/src/features/interviews/`, reusing `shared/schedule.js`, calling only the endpoints in 06/07, with no new dependency.
+
+Changed: Added `client/src/features/schedule/` (`routes.jsx`, `SchedulePage.jsx`, `SlotDialog.jsx`, `planning.js`, `controls.jsx`, `schedule.css`) and `client/src/features/interviews/` (`routes.jsx`, `InterviewsPage.jsx`, `InterviewDetailPage.jsx`, `interviews.css`).
+- The table shows the API's rows, or, while there are unsaved edits, `evaluateRows` on the working copy.
+- The counts are computed from the rows shown.
+- Resolve pre-fills the first free combination, found by previewing each choice with `evaluateRows`.
+- Dialogs use the native `<dialog>`.
+
+Rejected: Nothing proposed by the assistant was rejected in this round.
+
+Caught and fixed:
+- **Width check at 360 px:** the position name under "A01 · Student A" fell into the label column of the table cards. Each cell's content is now wrapped so it stays in the value column; the notes cell had the same problem.
+- **Width check at 360 px:** in the slot dialog, the three action buttons were squeezed ("Bỏ xếp lịch" wrapped onto three lines). Below 768 px they are now stacked, full width and 48 px tall.
+- **Port check before the walk:** `node mock/server.mjs` failed with `EADDRINUSE` on 3001. The process holding it (PID 276) was a mock the assistant had started in round 1 and failed to stop (`node mock/server.mjs & … kill %1` in Git Bash). It predates the schedule routes, so it answered 404 for them. The assistant's attempt to stop it was denied by the Claude Code permission check. The walk ran instead against a fresh `PORT=3002 node mock/server.mjs`, through a second Vite server started from a config in the assistant's scratch folder, identical except that `/api` goes to 3002. No repository file changed. The old process was left for the team member to stop.
+
+Not checked in the browser:
+- the 409 `SCHEDULE_NOT_READY` list and the PUT's 400 `rows.<i>.<field>` messages (the UI prevents both; they are covered by `checks/interviews.test.mjs`);
+- the "confirmed but no interviews" message;
+- opening the CV PDF itself (only the 200 answer);
+- the W3C checker;
+- `npx vite preview` of the build (the walk used the dev server).
+
+Verification:
+- **Browser walk on a fresh mock:** shortlist A01 → generate 09:00–11:00 (four Proposed rows) → A01 to 10:00 in I.24 → save → confirm disabled, naming A01 and A02 → A01 to 09:40 in I.23 → save → confirm → Confirmed and read-only, still after a reload.
+- **Other roles:** Student A sees 09:40 and 10:00 on separate rows. `int-content` sees A03 then A01, gets the 403 message on A02, and submitted one assessment (empty submit first showed one error per field). `int-comms` sees A04 then A02.
+- **Routes, widths, theme, dialog:** every new route was opened directly and after a reload. No horizontal scroll at 360/768/1280 px. Dark theme checked at 360 px. Escape closes the dialog and focus returns to the opening button.
+- **Mock modes:** error → Retry after restarting in normal mode (no page reload). slow → loading text, and one request per screen in the mock log. empty → counts 0 and the empty message.
+- `npm run build` succeeded. `npm test`: 41/41 examples, 0 FAIL, 5/5 tests. `node --test checks/interviews.test.mjs checks/applications.test.mjs`: 13/13. `git diff --stat -- docs/api mock shared checks`: empty.
+
+### 2026-11-30 — Round 2: C8–C10 mock, shared rules and tests (Nguyễn Thái Cường)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: Make the mock answer every example in 06 and 07, creating only `shared/schedule.js`, `mock/routes/schedule.mjs`, `mock/routes/interviews.mjs`, `mock/data/schedule.json` and `checks/interviews.test.mjs`. No change to the contract or to other members' files.
+
+Changed:
+- **`shared/schedule.js`:** settings validation, start times, first-fit generation, per-row evaluation (state, the five unassigned reasons, sorted conflicts, warnings), blocking applications, PUT row validation, CSV with BOM, assessment validation.
+- **The two route modules:**
+  - only placed rows are stored in `state.schedule.rows`;
+  - confirmation sets `confirmedAt` and `state.campaign.confirmed` in the same handler;
+  - the assessment is stored on `application.assessment`.
+- **Seed and tests:** empty seed `{"settings":null,"rows":[],"savedAt":null,"confirmedAt":null}`; 11 tests in `checks/interviews.test.mjs`.
+
+Rejected: Nothing was rejected in this round.
+
+Caught and fixed:
+- **The assistant's own review of `mock/routes/schedule.mjs` after the first green run:** an application shortlisted, scheduled, then rejected before confirmation would keep its stored row, so `interviewFor` and `/api/interviews` would show an interview for a rejected application. A successful confirmation now drops stored rows of applications that are no longer Shortlisted; a refused one still changes nothing. The assistant reported this extra rule, and it was accepted (FRONTEND.md, decision (c)).
+- **The assistant's re-read of the new test file before its first run:**
+  - a leftover nonsense expected status (`403 + 0 === 403 ? 201 : 0`) was replaced with `201`;
+  - the "freeSlot" PUT test sent a row for A01, which is not Shortlisted on a fresh mock and would have answered 400. It now saves only A02 and A04.
+
+Verification: `npm test`: 41/41 examples, 0 FAIL with `--strict-values`, 5/5 tests (after the edge-case change too). `node --test checks/interviews.test.mjs checks/applications.test.mjs`: 13/13. `git diff --stat -- docs/api`: empty.
+
+### 2026-11-30 — Round 1b: contract review fixes (Nguyễn Thái Cường)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: Fix two problems found in my review of `docs/api/06-schedule.md`, editing only that file.
+
+Changed:
+- **New unassigned reason 4**, `Còn khung giờ trống phù hợp; dùng + Gán giờ để xếp.`, inserted before the old one, which became reason 5 and now applies only when no free combination exists.
+- **`review.closesAt`** in the first GET example is now `"…"`.
+
+Rejected: Nothing was rejected in this round.
+
+Caught and fixed (by my review of the contract, done with a second Claude Code session that I used as reviewer and prompt writer, before the mock existed):
+- **A false reason.** A saved draft that leaves out a Shortlisted application (for example A03 removed) would have shown "Không còn người phỏng vấn hoặc phòng trống…" even when a free combination still existed.
+- **A literal date.** `review.closesAt` was written as `"2026-11-30T22:00"`, Quang's campaign value. If he moves the closing date, the example would break under `--strict-values`.
+
+Verification: A text search showed `2026-11-30T22:00` no longer appears in 06 or 07. No test was rerun, because no mock existed yet.
+
+### 2026-11-30 — Round 1: C8–C10 contract (Nguyễn Thái Cường)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: Write only `docs/api/06-schedule.md`, `docs/api/07-interviews.md` and the README rows/Changes line. Every endpoint has fields, limits, errors and examples in the planned order, with real values after examples 01→05 and `…` only for clock values.
+
+Changed:
+- **06** documents GET, POST generate, PUT (Save Changes) and POST confirm for `/api/campaigns/:id/schedule`.
+- **07** documents GET `/api/interviews`, GET `/api/interviews/:applicationId` and POST `…/assessment`, plus an example of Thành's GET `/api/applications/A01` showing the confirmed interview.
+- **README** has 7 endpoint rows and new error codes.
+
+The exact example JSON was generated with a scratch script from the seed data, to avoid typing mistakes.
+
+Rejected:
+- **My decision: no CSV export endpoint** (raised by the reviewer session while I prepared the round-1 prompt). The round-0 plan proposed `GET /api/campaigns/:id/schedule/export`. An answer block with no body fails when the real answer has one under `--strict-values` (`checks/contract-check.mjs`, around line 563), as Thành found with his CSV export. The table is exported in the browser instead, through `scheduleCsv` in `shared/schedule.js`.
+- **My decision: only my three files.** No edit to Thành's contract file; the extra 07 example only calls his endpoint.
+
+Caught and fixed: See round 1b (my review of this contract).
+
+Verification: `npm test` failed as expected without a mock: 24/41 examples, 17 FAIL lines; 01–05 still 23/23; README coverage 25/25. The one new example that passed (`GET /api/interviews/A99 → 404`) passed only because the route did not exist yet.
+
+### 2026-11-30 — Round 0: read and plan for C8–C10 (Nguyễn Thái Cường)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: Read the PA#3 rubric, the brief, the team task split, the contract-check README, the handoff and the repository (contract, mock, shared validation, client shell, Thành's review page, checks), without changing any file. Run the baseline, then propose endpoints, storage and routes, and list the decisions for me.
+
+Changed: Nothing (read only).
+
+Rejected: The CSV export endpoint in this plan was rejected in round 1. I chose the decisions:
+- confirmation refused only for Unassigned/Conflict, with the brief's extra conditions as warnings;
+- availability is a warning only;
+- the demo moves A01 to 10:00 in I.24, then to 09:40 in I.23;
+- empty seed and real first-fit generation.
+
+Caught and fixed: Nothing went wrong in this round. Heads-ups were reported to the team, not fixed:
+- the campaign closes at 2026-11-30T22:00, so the graders' C5 walk will get `CAMPAIGN_CLOSED`;
+- CV access is checked by position;
+- an outcome can be recorded before an assessment.
+
+The trace of the contract examples showed that A01 already has a published pass outcome after 04.
+
+Verification: `npm test`: 23/23 examples, 0 FAIL, 5/5 tests. `node --test checks/applications.test.mjs`: 2/2.
+
+### 2026-11-28 — Applications, Review, Outcomes & Notifications (C5–C7, C11) by Lê Tấn Thành
+
+Tool: Antigravity.
+
+Asked for: Implement Thành's assigned PA#3 scope (C5 application form, C6 My applications & detail view, C7 Executive application review, C11 Pass/Fail outcome recording, publishing & in-app notifications) on branch `pa3/thanh-applications`, following the contract-first and mock-before-UI workflow.
+
+Kept: Shared Vite + React Router shell (`client/src/main.jsx`), `Guard`/`SessionProvider`, `Resource`/`Page`/`Field`/`Notice` shared UI helpers, and all CSS tokens from `client/src/design/tokens.css`. Preserved `A01` and `A02` separation for `u-studenta`.
+
+Changed:
+1. Added API contracts `docs/api/04-applications.md`, `docs/api/05-notifications.md`, and updated `docs/api/README.md` (committed before mock and React code).
+2. Added `applicationErrors` / `countWords` in `shared/validation.js` and implemented `mock/routes/applications.mjs`, `mock/routes/notifications.mjs`, `mock/data/applications.json`, and `mock/data/notifications.json` (committed before React UI).
+3. Implemented `client/src/features/applications/` (`routes.jsx`, `applications.css`, `ApplyPage.jsx`, `MyApplicationsPage.jsx`, `ApplicationDetailPage.jsx`, `ReviewPage.jsx`, `OutcomesPage.jsx`) and added end-to-end API tests in `checks/applications.test.mjs`. Updated `FRONTEND.md`.
+
+Rejected: Modifying Quang's `01-auth.md` / `02-campaigns.md` contracts or `accounts.json` demo accounts; hiding closed-campaign form inputs instead of showing the error while preserving user input; computing statistics from hard-coded numbers instead of API responses.
+
+Caught and Fixed:
+- Check caught (`npm test` / `contract-check.mjs --strict-values`):
+  1. `GET /api/applications?status=submitted&page=1&limit=5` initially failed strict-values check (`example "A01", answer "A08"`) because default sorting is `newest` (`A08` submitted after `A01`). Added `&sort=oldest` to the contract example so the ordering is explicit and deterministic.
+  2. `GET /api/applications/export` (CSV) and `GET /api/applications/A01/cv` (PDF) triggered non-JSON strict-value failures in `contract-check.mjs` when using `200 OK` empty answer bodies. Switched those two automated contract examples to `403 Forbidden` JSON error cases while keeping full `200 OK` CSV/PDF coverage in `checks/applications.test.mjs`.
+  3. On `ReviewPage.jsx`, `MOCK_MODE=empty` leaves scalar `stats` fields non-zero while turning `applications` into `[]`; added an explicit empty-mode check so displayed statistic counters reset to `0` when the unfiltered list from the API is empty.
+
+Verification:
+- `npm test` (`checks/foundation.test.mjs` + `contract-check.mjs --strict-values`): 23/23 examples passed, 5/5 tests passed.
+- `node --test checks/applications.test.mjs`: all C5/C6/C7/C11 feature tests passed (PDF <= 5MB, <= 300 words, duplicate 409, closed campaign 409, A01/A02 independence, CSV/PDF responses, unpublished outcome hiding, notification creation and read marking).
+- `npm run build` in repo root succeeded and updated `client/dist/`.
+
+### 2026-11-30 — Follow-up review of the recruitment timeline, CV and interview rules
+
+Tool used: OpenAI Codex. Quang supplied the review and authorized the fixes. The team retains the final scoring decision.
+
+The old tests could publish a deadline after the first interview. C7 opened a separate PDF tab, C4 and C8 could report different durations, and C10 accepted assessments before the interview ended. The CSV and PDF contracts had permission-error examples but lacked successful examples. Three regression checks failed on the previous implementation before the fixes. They exposed acceptance of an invalid deadline, a missing demo-clock endpoint, and mismatched durations.
+
+Codex updated the contracts before the handlers and connected the React screens to the revised responses. The mock now replays one campaign using an Executive-controlled clock. C7 uses an authenticated inline PDF with a fallback link. Changing the setup invalidates a generated schedule. The interviewer can submit one assessment at or after the assigned interview's end.
+
+Verification on the updated checkout: 22/22 Node tests passed. The lecturer's original checker passed 52/52 examples and covered 26/26 endpoints. The two binary examples produced informational notes and separate tests verified file contents. Vite built the client. Playwright on Edge completed C1–C11 with all four accounts, four mock modes on 16 data routes, and 360/768/1280 px layouts. Nu accepted 19 rendered states. Automated checks verified the inline frame, fallback URL, bytes and URL release. The browser's PDF page painting was outside those assertions. The command history and limitations are recorded in SELF_ASSESSMENT_REPORT.md.

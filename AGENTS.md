@@ -34,6 +34,6 @@ Mọi đường dẫn dưới đây tính từ gốc repo ClubFlow, tức thư m
 
 ## Kiểm tra trước khi bàn giao
 
-- Chạy `npm test` từ gốc repo. Lệnh này khởi động mock riêng và chạy bộ kiểm tra hợp đồng của môn với `--strict-values`. Khi thêm bộ test cho tính năng, chạy cả bộ test đó.
+- Chạy `npm test` từ gốc repo. Lệnh này khởi động mock riêng, chạy trình kiểm tra hợp đồng của môn và kiểm các giá trị JSON. Các phản hồi CSV/PDF được kiểm kiểu nội dung và dữ liệu trong `checks/applications.test.mjs`. Khi thêm bộ test cho tính năng, chạy cả bộ test đó.
 - Khi sửa UI, đối chiếu màn hình với trang mẫu ở 360, 768 và 1280 px, kiểm tra sáng/tối và luồng theo vai trò. Chạy `npm run build` rồi thử bản build với bốn chế độ mock `normal`, `slow`, `error`, `empty` theo [hướng dẫn chạy](FRONTEND.md).
 - Với thay đổi chỉ thuộc UI, xem `git diff -- docs/api mock` trước khi commit để phát hiện thay đổi ngoài phạm vi.

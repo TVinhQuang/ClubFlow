@@ -66,14 +66,33 @@ The team followed the assignment rubric, project brief and instructor's sign-in 
 The following are team decisions:
 
 - **Manual adjustments.** Automatic assignment uses both parties' selected time windows. Manual adjustments outside those windows display an availability warning and need correction before confirmation. A Conflict means an actual overlap by applicant, interviewer or room.
-- **Schedule confirmation.** Following the project brief, close the published intake and review every application. Confirmation also requires a saved draft with a conflict-free assignment for every shortlisted application. A successful confirmation keeps only the rows of applications still shortlisted.
-- **Results.** The assigned interviewer sends one assessment per confirmed interview. After the assessment, the Executive records a decision, then publishes it to the applicant with an in-app notification.
+- **Schedule confirmation.** Close the published intake and review every application. Confirmation requires a saved, current draft with a conflict-free assignment for every shortlisted application. C8 generation updates the duration in C4. Changing the C4 setup after generation requires generating the draft again. A successful confirmation keeps only the rows of applications still shortlisted and locks the campaign, setup and schedule.
+- **Results.** The assigned interviewer sends one assessment per confirmed interview once its end time has passed. After the assessment, the Executive records a decision, then publishes it to the applicant with an in-app notification.
 
 ## Demo walkthrough
 
-Student A already has A01 for Content and A02 for Communications. Click Apply on either position to open the existing record. To demonstrate a new C5 upload using that account, add and publish another position in C3 while intake is open. The mock keeps changes until it restarts.
+The mock starts at 12:00 on 30 November 2026 in Vietnam. Intake opened at 08:00 on 20 November and closes at 22:00 on 30 November. The interview windows are on the morning of 1 December. Restarting the mock resets the demo time and data.
 
-For C7–C11, shortlist A01 and keep A02 shortlisted. Review the submitted A05, A07 and A08 as well. In the demo you can reject those three. If you submitted an extra application in C5, review it too. To run C9 before the demo deadline, republish in C3 with an earlier closing date after the opening date and before the interview date. For example, use 28 November 2026 at 22:00. Run C8 with the 1 December morning window. Move A01 to 10:00 to overlap A02, then move it back into its own availability before confirming. Sign in as each assigned Interviewer and assess A01 and A02. Return as Executive to publish one Pass and one Fail, then look at both records and notifications as Student A.
+1. **C1–C4.** Open the public campaign, sign in with each role, and check the campaign draft and interview setup as Executive. In C3, an intake deadline at or after the first interview returns a field error. Keep the seeded dates to follow the demo below.
+2. **C5–C6.** Student A already has A01 for Content and A02 for Communications. Click Apply on either position to open the existing record. To demonstrate a new upload, add and publish another position in C3 while intake is open, then apply with a PDF and open the new application in C6.
+3. **C7.** Click **Xem hồ sơ** on A01 to open the drawer. Its CV preview loads automatically. Use **Mở PDF trong tab mới** to open the same file separately. Shortlist A01 and keep A02 shortlisted. Review A05, A07 and A08, plus the new application if you created one. You can reject these additional applications in the demo.
+4. **C8–C9.** Generate a draft for the 1 December morning windows. Move A01 to 10:00, where it overlaps A02, then move it back to a valid window and save. Advance the mock to `2026-11-30T22:01` using the command below. Refresh the schedule if needed, then confirm. C9 requires both the passed deadline and a valid draft.
+5. **C10–C11.** Open A01 as `int-content` and A02 as `int-comms`. Before their end times the interview details are visible and the assessment form is locked. Advance the mock to `2026-12-01T11:00` and click **Kiểm tra lại** if the page is already open. Submit both assessments, then return as Executive to publish one Pass and one Fail. Sign in as Student A to check both records and notifications.
+
+Run this PowerShell setup in another terminal while the same mock is running. Call `Set-ClubFlowDemoTime` with each timestamp at the corresponding step above.
+
+```powershell
+$mock = 'http://localhost:3001'
+$loginBody = @{ email = 'exec@clubflow.test'; password = 'exec-demo' } | ConvertTo-Json -Compress
+$exec = Invoke-RestMethod -Method Post -Uri "$mock/api/auth/login" -ContentType 'application/json' -Body $loginBody
+
+function Set-ClubFlowDemoTime([string]$now) {
+    $clockBody = @{ now = $now } | ConvertTo-Json -Compress
+    Invoke-RestMethod -Method Patch -Uri "$mock/api/demo/clock" -Headers @{ Authorization = "Bearer $($exec.token)" } -ContentType 'application/json' -Body $clockBody
+}
+```
+
+Run `Set-ClubFlowDemoTime '2026-11-30T22:01'` before C9 and `Set-ClubFlowDemoTime '2026-12-01T11:00'` before submitting the C10 assessments. This control belongs to the mock and requires the demo Executive account. It advances time in the same run, so the applications, review decisions and saved draft remain available.
 
 ## Libraries
 
@@ -106,7 +125,7 @@ On the primary Executive routes for review and scheduling, set the optional `ste
 
 ### Checks
 
-From the repository root run `npm test` for the foundation, application and interview checks. The suites start fresh mocks for strict contract comparison, the four mock modes, the demo conflict, the locks after confirmation, access and results. To run the lecturer's tool directly, restart the mock in normal mode and run `node checks/contract-check.mjs --base http://localhost:3001 --strict-values`.
+From the repository root run `npm test` for the foundation, application and interview checks. The suites start fresh mocks to check contract values, the four modes, the demo conflict, the locks after confirmation, access and results. To run the lecturer's checker directly, restart the mock in normal mode and run `node checks/contract-check.mjs --base http://localhost:3001`. The two `200 OK` binary examples show headers and omit the body in the checker block. The checker reports those bodies as informational notes. `checks/applications.test.mjs` checks the CSV/PDF headers and bytes from the mock.
 
 For the optional browser check, build the client, free port 3001, and run `node checks/browser-foundation.mjs`. It starts and stops its own preview and mocks. It needs Playwright and a Chromium browser on the test machine. Set `CLUBFLOW_PLAYWRIGHT` to an installed Playwright module entry and `CLUBFLOW_BROWSER` to a browser executable when using local tools. Set `CLUBFLOW_VNU_JAR` to a local Nu checker JAR to check rendered HTML in the same run.
 
@@ -115,4 +134,4 @@ The browser suite uses the real mock to exercise 16 data routes in normal, slow,
 ## Not done
 
 - The mock returns a readable sample CV for every attachment. Uploaded CV bytes and long-term data persistence are outside PA3.
-- The browser suite checks PDF responses, and the sample file was parsed separately. Visual rendering in the embedded PDF viewer was outside the browser test.
+- The browser suite checks that the inline frame and new-tab link use the authenticated PDF response, that the drawer handles Retry and that it releases the temporary URL on close. The sample file was parsed separately. The browser test leaves visual rendering of PDF pages to the browser's PDF viewer.
