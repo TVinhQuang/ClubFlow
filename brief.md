@@ -147,3 +147,28 @@ Check, then report real results (say plainly what you could not check):
 
 Do not commit. Stop and report.
 ```
+
+### Round 4 — documentation (2026-11-30)
+
+```text
+The screens are committed. This last round only writes documentation. Do not edit client/src, mock/, shared/, checks/ or docs/api/. Do not commit.
+
+1. FRONTEND.md (English), keeping the other members' rows and text as they are:
+   - Routes table: add /executive/schedule (Executive, C8 and C9, its endpoints) and /interviewer/interviews (Interviewer, C10). Add /interviewer/interviews/A01 with a note that it exists only after C9 and, opened before that, shows the API's message with a link back.
+   - "Product owner decisions": add our team decisions, saying no product-owner post covers them: (a) confirmation is refused only while a shortlisted application is Unassigned or in Conflict; applications awaiting review and an open application period are shown as non-blocking warnings, because the brief's stricter rule would block the graders' walk; (b) an interview outside the applicant's or interviewer's availability is a warning, not a Conflict, because the rubric requires a Conflict to be a real overlap; (c) a successful confirmation drops stored rows of applications that are no longer shortlisted.
+   - "Not done": replace the sentence saying C8–C10 await Cường's modules with what is true now. Add what was not checked in the browser: the on-screen display of the 409 SCHEDULE_NOT_READY list and of the PUT's 400 rows.<i>.<field> messages (the UI prevents both, so they were only covered by checks/interviews.test.mjs), the "confirmed but no interviews" message, opening the CV PDF itself, and the W3C checker on the new screens.
+   - Known gaps in other members' code, recorded only: GET /api/applications/:id/cv lets an interviewer read CVs by position, not by assigned interview; an outcome can be recorded before any assessment exists; the shared client ApiError does not expose error.code.
+   - Under "Checks", add `node --test checks/interviews.test.mjs` for C8–C10.
+2. AI-LOG.md: under "## PA#3", add one entry per round (rounds 0, 1, 1b, 2 and 3 of the C8–C10 work, plus this round 4), newest first like the existing entries. Each entry has Tool, Asked for, Changed, Rejected, Caught and fixed, and Verification, written from what actually happened in this conversation. Include at least these, each with the check that caught it and what was done:
+   - Round 1: your plan had a CSV export endpoint; I rejected it because the contract checker fails a body-less answer under --strict-values (checks/contract-check.mjs, around line 563); the table is exported in the browser instead.
+   - Round 1b: my review of the contract found a false unassigned reason (a draft missing a row would claim no free time was left) and review.closesAt written as a literal value that would break --strict-values if Quang moves the closing date; both were fixed in the contract before the mock existed.
+   - Round 2: the edge case you found yourself (a row of an application rejected after scheduling would survive confirmation), how it was handled, and that I accepted it.
+   - Round 3: at 360 px the position name fell into the label column of the cards and the dialog buttons were cramped (caught by the width check); the orphaned mock on port 3001 that forced the walk onto port 3002; what could not be checked.
+   Do not invent anything. If a round had no problem, write "nothing went wrong" with the checks that were run.
+3. Run `npm run build`, then `npm test` and `node --test checks/interviews.test.mjs checks/applications.test.mjs`, and paste the real summary lines.
+4. Run `git diff --stat` and confirm that only FRONTEND.md and AI-LOG.md changed.
+
+Report the files changed and the test results. Stop.
+```
+
+All prompts in this section were drafted with a second Claude Code session that I used as prompt writer and reviewer; I checked each round's report and the diff before sending the next prompt.
