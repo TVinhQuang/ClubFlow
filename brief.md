@@ -422,3 +422,11 @@ Cung cấp danh sách những việc đã hoàn thành và những việc nhóm 
 > giờ tui muốn chạy lại web thì làm sao
 
 > hình như file brief đang thiếu các promp gần đây ta yêu cầu bổ sung sửa đúng ko bạn hãy bổ sung đầy đủ các prompt tui đã gửi để cho đầy đủ và nhất quán đi
+
+### 30/11/2026 — Kiểm thử cuối và xác nhận bản nộp
+
+> oke giờ tui muốn bạn thực hiện nốt browser test và W3C để cho đầy đủ xong tui kiểm tra là có thể nộp nha
+
+> bản vừa kiểm tra đưa vô bản nộp luôn rồi đúng ko
+
+> oke tui vừa đã chạy lại web và các tính năng đều oke và cũng đọc bản tự chấm ròi nha hãy cập nhật xác nhận này của tui là chốt nha

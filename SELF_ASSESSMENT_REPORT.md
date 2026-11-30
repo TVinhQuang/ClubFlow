@@ -2,9 +2,9 @@
 
 Submitted by Nguyễn Thái Cường (24127336), Trần Vinh Quang (24127523) and Lê Tấn Thành (24127540).
 
-The proposed scores carry forward the previous self-assessment. The team confirms the final scores before packaging.
+**Final self-assessment: 97/100.** On 30 November 2026, Trần Vinh Quang (24127523) ran the web app again, reported that the features worked, and confirmed this self-assessment after reading it.
 
-| Criterion | Max | Proposed | Evidence |
+| Criterion | Max | Final score | Evidence |
 | --- | ---: | ---: | --- |
 | 1. Main flow | 25 | 25 | The Edge walkthrough in checks/browser-foundation.mjs covers C1–C11 with the demo accounts. It submits a CV, opens the existing A01 application from a duplicate position, keeps the review filter after closing the drawer, downloads both CSV files, resolves the A01/A02 overlap, verifies the confirmed schedule stays locked after reload, submits both assessments, and checks different results and two notifications. The API tests cover closed intake and CV assignment. |
 | 2. Routing, sign-in and shared state | 10 | 10 | checks/browser-foundation.mjs passed four demo sign-ins, direct role routes, the original position query across reload, wrong-role redirects, return after sign-in and explicit sign-out from an interview detail. Confirmation, assessments and results remain keyed by application ID. |
@@ -12,16 +12,18 @@ The proposed scores carry forward the previous self-assessment. The team confirm
 | 4. Forms | 10 | 10 | The browser suite checks per-field 400 responses for sign-in, a quota on the second position, interview setup, application submission, screening notes, draft generation, an edited slot and assessment. It checks the outcome field on its own row. Valid input stays in the form after rejection. The application form rejects an invalid type, more than 5 MB or more than 300 words, and a double click sends one POST. The Node tests independently exercise the mock's validation. |
 | 5. Contract and mock | 15 | 15 | The unmodified lecturer's checker passed 52/52 examples across 26 endpoints on a fresh normal mock. CSV export and PDF retrieval each have `200` and `403` examples. The checker reports two informational notes for the binary bodies. `npm test` verifies the JSON values and the actual CSV/PDF content. The resource contracts keep their change records and `docs/api/README.md` lists the endpoint roles and errors. |
 | 6. Responsive, semantic and valid | 5 | 5 | The browser checks the data routes, review drawer, slot editor and form states at 360, 768 and 1280 px for document overflow, a main landmark, one h1, heading order, and visible form labels. It measures standalone controls at 360 px and tests focus restoration after Escape in the review drawer and slot editor. Nu passed 19 rendered route and interaction states. |
-| 7. Brief and rules | 10 | 8 | `brief.md` includes 30 original messages from Quang, his full attached review, the earlier English summaries and Cường's recorded C8–C10 prompts. The Vietnamese entries were checked against the project conversation. `AGENTS.md` gives the stack, contract-first sequence, API states and file rules. |
+| 7. Brief and rules | 10 | 8 | `brief.md` includes Quang's original messages and final confirmation, his full attached review, the earlier English summaries and Cường's recorded C8–C10 prompts. The Vietnamese entries were checked against the project conversation. `AGENTS.md` gives the stack, contract-first sequence, API states and file rules. |
 | 8. AI log | 10 | 9 | `AI-LOG.md` has one PA#3 heading and retains all prior PA#3 entries and the original PA#2 entries. The entries identify the tool, requests and checks that found problems and now include the latest timeline, inline CV and interview changes. |
 | 9. Commit history | 5 | 5 | Quang's contract, mock and React commits are `0d61e35`, `834394f` and `3a5288b`. Thành's are `42c6878`, `c269c36` and `ba64f1e`. Cường's are `e7d832c`, `15a4fac` and `b541273`. Merge commits `a3dc88a` and `25f841d` preserve their authors. The follow-up contracts (`cce7a7a`, `82e1abb`) precede the mock changes (`89454e6`). |
 | **Total** | **100** | **97** | |
 
 ## What we did not manage at this milestone
 
-The mock serves a sample PDF for each attachment and resets time and data when restarted. The automated PDF check covers the response, inline frame, alternate link and URL cleanup. Visual rendering of PDF pages depends on the browser's viewer. The proposed scores for criteria 7 and 8 were recorded before Quang's original messages were added. The team can review those scores against the updated evidence.
+The mock serves a sample PDF for each attachment and resets time and data when restarted. The automated PDF check covers the response, inline frame, alternate link and URL cleanup. Visual rendering of PDF pages depends on the browser's viewer.
 
 ## Verification on 30 November 2026
+
+The final Playwright run on the application at `9768dc2` passed C1–C11. W3C Nu reported zero errors on 19 rendered states and on the additional A02 applicant detail checks in light and dark themes. Chrome displayed the sample CV inside the A01 review drawer. Edge opened the PDF in a separate tab. Quang's subsequent manual check is recorded at the top of this report.
 
 | Command run from the repository root | Observed result |
 | --- | --- |
@@ -49,6 +51,6 @@ The C7 browser test opened the drawer, simulated a failed CV fetch, retried, che
 ## Before submission
 
 - The project includes the React source, mock, API contracts, tests, `FRONTEND.md`, `brief.md`, `AGENTS.md`, `AI-LOG.md` and this report. The local build generated `client/dist/`.
-- Confirm the nine scores as a team and record the total in this report. Package the updated repository as `24127336-24127523-24127540_<total>.zip`.
+- The submission filename for the confirmed score is `24127336-24127523-24127540_97.zip`.
 - Open the resulting archive and check that it includes the hidden `.git/` directory, `client/dist/` and the three submission Markdown files. Exclude `node_modules/` and local scratch files.
 - One member submits the team's single ZIP from their `StudentID@student.hcmus.edu.vn` account by 22:00 on Monday, 30 November 2026, per the PA3 assignment.

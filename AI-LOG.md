@@ -165,6 +165,10 @@ Verification: On 2026-11-07 generation, 19/19 Node tests, seven-page structural 
 
 ## PA#3
 
+### 2026-11-30 — Final confirmation by Trần Vinh Quang
+
+After the final browser and W3C checks, Quang ran the web app again, reported that the features worked, and read and approved the self-assessment. At his request, OpenAI Codex recorded his confirmation and the final 97/100 in the submission documents. His original message appears in the final section of `brief.md`.
+
 ### 2026-11-30 — Quang's original prompts in the working brief
 
 Tool used: OpenAI Codex. Quang found that the brief ended at team integration and asked for his actual prompts to be added. Codex appended 30 project messages in their original order, including the full text of the review attached to one of them. The message text was compared with the conversation and the review with its source file. The existing brief, including Cường's prompts, was preserved. The rubric report now points to the restored evidence. The proposed total remains 97 for the team's review.
