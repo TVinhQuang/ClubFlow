@@ -2,7 +2,7 @@
  * ClubFlow design tokens. Style direction (ui-ux-pro-max, 2026-11-09): clean flat UI for a
  * three-step recruitment workflow — tinted page ground, white cards with hairline borders,
  * one soft elevation for cards and a stronger one for menus/dialogs, 150–200ms motion.
- * Brand colours stay #006bff / #181c31 (AGENTS.md).
+ * Brand colours stay #006bff / #181c31.
  */
 :root {
   /* Shared spacing: 4px rhythm; 2px for compact metadata and optical gaps. */

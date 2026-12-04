@@ -1,33 +1,24 @@
-# ClubFlow PA3
+# ClubFlow
 
-ClubFlow is developed as one React project. The repository root is the course workspace's `src/` directory. Assignment documents and submitted ZIPs are in the sibling `pa/` directory. The final PA2 source is available in Git at `b297635`.
+Nhóm phát triển ClubFlow trong [src/](src/README.md). Mỗi mốc học phần có một thư mục hồ sơ riêng. AI log và báo cáo tự chấm được cập nhật trực tiếp trong thư mục của mốc đang làm.
 
-## Thành và Cường bắt đầu PA3
+| Mốc | Hồ sơ của nhóm |
+| --- | --- |
+| [PA1](pa/PA1/) | Đề xuất ban đầu và wireframe |
+| [PA2](pa/PA2/) | Prototype, AI log và báo cáo tự chấm |
+| [PA3](pa/PA3/) | Frontend React, brief và hồ sơ bàn giao |
+| [PA4](pa/PA4/) | Backend Express và bằng chứng kiểm thử |
+| [PA5](pa/PA5/) | Quy trình kiểm tra, AI log và báo cáo tự chấm |
 
-**Nếu tải repo lần đầu**, lấy thẳng nhánh nền PA3 và mở thư mục vừa tải.
+## Phát triển
 
-```sh
-git clone --branch pa3/foundation https://github.com/TVinhQuang/ClubFlow.git
-cd ClubFlow
-```
+Từ gốc repo, chạy `cd src`. Xem [hướng dẫn chạy ứng dụng](src/README.md) và [hợp đồng API](src/docs/api/README.md). Git theo dõi lịch sử của cả mã và tài liệu. Các ZIP đã nộp, cache kiểm thử và bản tải về của giáo trình được giữ trên máy.
 
-**Nếu đã có repo PA2**, mở terminal trong repo đó và chạy `git fetch origin`. Sau đó, dù dùng repo mới hay cũ, mỗi người chạy **một** lệnh ở dòng của mình để tạo nhánh làm việc từ cùng bản nền.
+## Nhánh nộp
 
-| Thành viên | Phần phụ trách | Lệnh tạo nhánh lần đầu |
-| --- | --- | --- |
-| Lê Tấn Thành | Hồ sơ ứng tuyển và kết quả (C5–C7, C11) | `git switch --no-track -c pa3/thanh-applications origin/pa3/foundation` |
-| Nguyễn Thái Cường | Xếp lịch và đánh giá phỏng vấn (C8–C10) | `git switch --no-track -c pa3/cuong-interviews origin/pa3/foundation` |
+| Nhánh | Bố cục khi chốt bài |
+| --- | --- |
+| `submit/pa4` | Nội dung ứng dụng ở gốc repo cùng `BACKEND.md`, `brief.md`, quy ước backend, log tích lũy đến PA4 và báo cáo tự chấm 10 tiêu chí. |
+| `submit/pa5` | Cùng bản build dùng cho demo PA6, quy ước dự án, workflow CI, `HARNESS.md`, bằng chứng trong `checks/`, log cả dự án và báo cáo tự chấm 6 tiêu chí. |
 
-Chạy web theo hướng dẫn bên dưới, đọc [quy ước của nhóm](AGENTS.md) và xem [dữ liệu hai phần dùng chung](FRONTEND.md#shared-data-between-the-three-parts). Sau khi commit phần của mình, chạy `git push -u origin HEAD` trên nhánh cá nhân. Khi mở pull request trên GitHub, chọn **base** là `pa3/foundation` và **compare** là nhánh cá nhân để Quang tích hợp.
-
-## Run the app
-
-Use Node 22.12 or newer. From this repository, run `npm run mock` in one terminal. In another, run `npm ci --prefix client` and `npm run dev`. Open the URL printed by Vite. To view the build, run `npm run build` and `npm run preview`. Start the mock before using the development server or preview.
-
-Open [FRONTEND.md](FRONTEND.md) for demo accounts, browser routes and the module handoff. See [docs/api/](docs/api/README.md) for the API contract. Frontend source lives in `client/src/`, and the production build goes to `client/dist/`.
-
-Before adding a feature, read [the team's development rules](AGENTS.md) for the existing UI, API-based tests and directory layout.
-
-## Verify
-
-Run `npm test` from this repository for the mock and API contract checks. The browser check and its optional local HTML validation are described in FRONTEND.md.
+Khi chuẩn bị nộp, lấy cùng commit phát triển đã kiểm tra cho cả hai nhánh. Trên nhánh nộp, `client/`, `server/` và `docs/api/` nằm ngay ở gốc. Giữ các mục AI log đã nộp và nối tiếp theo thứ tự. Build lại `client/dist/` cho bản nộp. Đặt tag `final` trên commit demo PA5 khi nhóm chốt bản build.
