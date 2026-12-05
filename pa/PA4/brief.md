@@ -25,3 +25,27 @@ Quang asked, “oke giờ tui cần làm gì tiếp đây” (“Okay, what shou
 ## 2026-12-05 — Share the dossiers and continue to C4
 
 Quang wrote, “oke push luôn của pa4 5 đi cho đầy đủ rồi ta làm tiếp” (“Okay, push the PA4 and PA5 files as well so the team has everything, then continue”). This followed the proposed C4 test: an Executive submits a duration of 25 minutes, receives HTTP 400, and reads the previous setting of 20 minutes. The existing interview-setup contract supplies the allowed durations, catalogs, role checks and confirmation lock.
+
+## 2026-12-05 — Merge team rules and prepare the next handoff
+
+Quang supplied an additional AGENTS.md and asked Codex to merge its PA4/PA5 guidance into the repository rules and continue the unfinished work so the other members could proceed. Quang also asked whether local PostgreSQL setup was necessary. Codex recommended the existing PostgreSQL 17 CI service and prepared the foundation tests for team review.
+
+## 2026-12-05 — Repair C2 after review
+
+Quang confirmed that he had reviewed and committed the C2 test separately. He asked Codex to fix frontend handling of HTTP 401, keep the test unchanged, rerun it and record red and green evidence for both PAs.
+
+Quang then confirmed that he had reviewed, approved and committed the implementation. He asked Codex to check the commit and continue the handoff.
+
+## 2026-12-05 — Shared demo clock for Express
+
+The PA3 clock page limited the route to the mock, while the application and interview examples use it to cross real business deadlines. Codex asked which behavior Thành and Cường should implement against. Trần Vinh Quang chose the following as a team decision (English translation):
+
+> Use the same route on Express. Only the Executive may advance time. Seeding resets the clock to APP_TODAY. Restarting keeps the time that was selected.
+
+The route is `PATCH /api/demo/clock`. The approved examples and lifecycle are in the [API contract](../../src/docs/api/00-demo-clock.md).
+
+Quang then confirmed that he had reviewed and committed the contract and asked Codex to verify it and continue. His commit `114e8a3` contains the five API documents. The next deliverable for his review is the Express HTTP test diff.
+
+Quang subsequently confirmed his review, commit and push of the clock tests and asked Codex to continue. The test commit is `703909b`. Its PostgreSQL CI job failed before implementation. [Test run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47536011339)
+
+After reviewing the backend repair, Quang confirmed that he had pushed it and asked Codex to verify the result and continue the handoff. Both GitHub jobs completed successfully on `cde3f69`. [Implementation run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238)

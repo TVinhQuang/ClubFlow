@@ -79,3 +79,70 @@ Quang authorized publishing the PA4/PA5 working files on the team branch and con
 Codex used the existing HTTP contract to write four tests in `ceae6be`. Before implementation, an Executive submitting a duration of 25 minutes received 404 locally and on PostgreSQL CI. The required response was 400 with a field error on `duration`. The test also reads back the previously saved settings after rejection. The other tests cover draft-only positions, replacing or clearing assignments, the role and confirmation boundaries, and preserving an existing schedule draft until it can be regenerated.
 
 Codex chose to reuse the PA3 validator and campaign row lock. Code in `4029621` stores the settings and flags changed drafts in one transaction. The tests install a generated draft directly in the test database because C8 belongs to Cường. The implementation diff changes neither the tests nor the API contract. The local mock suite passed 22/22. [Red CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517510274) · [Green Express/PostgreSQL CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517781959/job/145667074929)
+
+### 2026-12-05 — Foundation rules and security handoff
+
+Tool: OpenAI Codex.
+Asked for: Merge Quang's team rules and continue the foundation work for the PA4/PA5 handoff.
+Kept: The existing PA4/PA5 rules, approved seed, API examples and test expectations. Added S1/S3 HTTP checks for the implemented routes, S2 startup coverage, independent replay of the three foundation contract files and a restart persistence test.
+Changed: The first draft of the S2 startup probe expected OPTIONS on the login route to return 200. Express returned 404 and the contract only specifies POST. Codex replaced that assumption with the documented field-error response to a POST. Missing-key startup is still required to exit with a diagnostic.
+Rejected: Treating that OPTIONS failure as a backend defect or counting a mock replay as Express evidence.
+By hand: Quang supplied the extra rules and asked for them to be merged. Human review and commit of the red C2 browser test are pending.
+
+Observed: S2 startup passed, the history patterns returned no candidates in 75 reachable commits, and 22 mock tests passed. Three isolated mock contract files passed 2/2, 6/6 and 2/2 on Node 24.22.1. A first Windows Node 24.19.0 checker process aborted in libuv after printing 2/2 for the first file. The new PostgreSQL checks await CI. Chrome logged in through the mock, loaded the setup page, then received a controlled 401 and stayed on that page. This is a red C2 client regression, independent of the role checks already demonstrated on Express.
+
+### 2026-12-05 — C2 session expiry in the built frontend
+
+Tool: OpenAI Codex.
+Asked for: Repair authenticated 401 handling after Quang reviewed the regression test. Run the original test and record both outcomes.
+Kept: Quang's standalone test commit `15a228a`. The test's Git blob before and after the fix was `9a5ae4c720ce88c6f40197a6df1f080679f3cca2`.
+Changed: The session provider clears the active session and redirects to sign-in with the original URL. The login form shows the expiry message. A late response belonging to an earlier session cannot clear a newer sign-in.
+Rejected: The first implementation allowed the route guard to replace the redirect state. Chrome reached the login page, but the test timed out waiting for the message. Codex removed the competing redirect.
+By hand: Trần Vinh Quang read, approved and separately committed the test before asking Codex to repair the client.
+
+Local Chrome replay with the seeded mock and a controlled HTTP 401: red on `15a228a`, still at `/executive/setup`; green after rebuilding, at `/login` with the visible notice and no sign-out control. The same test exited 1 then 0. The mock/contract suite passed 22/22. [Commands and build evidence](../PA5/HARNESS.md#c2-session-expiry)
+
+### 2026-12-05 — Verify the pushed C2 fix
+
+Tool: OpenAI Codex.
+Asked for: Check Quang's approved C2 implementation commit and continue the foundation handoff.
+Kept: The reviewed implementation and browser test. The test blob and both source blobs match the locally verified versions.
+Changed: Codex documented the remote SHA and existing CI job results and prepared an Express-backed browser step for the next push.
+Rejected: Attributing the local browser result or the uncommitted S1/S3 and foundation tests to the prior hosted run.
+By hand: Quang reviewed and committed the two frontend files as `5a351ff`. Codex verified that GitHub served that SHA on `pa4/backend` and reran the unchanged C2 test locally with the matching bundle. Both existing hosted jobs passed. [GitHub run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47524155752)
+
+### 2026-12-05 — Agree the clock used across modules
+
+Tool: OpenAI Codex.
+Asked for: Apply Quang's decision about the Express clock to the handoff for applications, scheduling and interviews.
+Kept: The shared PATCH path, Executive authorization, same-minute retry and validation for earlier times.
+Changed: The contract now distinguishes seed reset to `APP_TODAY` from Express restart with the persisted time. It includes three executable examples and the API setup for replaying the schedule and interview files.
+Rejected: Resetting Express time on every process start, which would reopen intake after the Executive had advanced past the deadline.
+By hand: Trần Vinh Quang selected the Express lifecycle and access rule. Codex updated the contract and replayed the examples on the mock. The member's contract commit and the Express test-first cycle are pending. [Brief](brief.md) · [Contract](../../src/docs/api/00-demo-clock.md)
+
+### 2026-12-05 — Express clock tests after contract review
+
+Tool: OpenAI Codex.
+Asked for: Verify Quang's contract commit and continue the test-first cycle.
+Kept: The five API documents in `114e8a3` supply the expectations for the HTTP tests.
+Changed: Added checks for access, minute validation, restart, reseeding with a custom start, application intake and interviewer eligibility. The restart test first tries the preceding minute, then retries the saved minute. Together those responses reveal the restored time through the API.
+Rejected: Counting a missing database connection as evidence of a clock defect. The two local access cases reached Express and received 404. The six database cases stopped in setup.
+By hand: Quang reviewed and committed the contract before asking for the tests. Review and commit of the clock tests are pending. [Red evidence](../PA5/HARNESS.md#express-clock-before-implementation)
+
+### 2026-12-05 — Implement the approved Express clock
+
+Tool: OpenAI Codex.
+Asked for: Continue after Quang reviewed and pushed the clock tests.
+Kept: The committed tests and API examples. Missing and invalid credentials must yield HTTP 401.
+Changed: Seed and migration initialize a single PostgreSQL clock. Only the Executive can advance it. The submission and interview-detail queries read its selected minute. The server environment variables are now read in `server/src/config.mjs`.
+Rejected: Reading a new clock value from the process environment on restart, which could reopen intake.
+By hand: Quang reviewed the tests and pushed `703909b`. Codex verified the failing CI job and reran the unchanged access test successfully on the local implementation. The implementation review and PostgreSQL verification are pending. [Harness evidence](../PA5/HARNESS.md#express-clock-before-implementation)
+
+### 2026-12-05 — Verify the clock and prepare the foundation handoff
+
+Tool: OpenAI Codex.
+Asked for: Verify Quang's implementation push and continue the remaining PA4/PA5 checks.
+Kept: The approved clock tests. Git showed that only backend implementation files changed between the failing and passing commits.
+Changed: The next independent contract replays include the new clock file alongside sign-in, campaigns and interview setup. The fixture stops Express, seeds, then starts it for each case. Persistence checks restart the server on the existing data.
+Rejected: Treating the interview eligibility fixture as proof of a complete schedule confirmation or assessment submission.
+By hand: Quang reviewed and pushed `cde3f69`. Codex verified its branch SHA and both successful jobs. The next foundation checks await member review and their own CI run. [Green run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238)

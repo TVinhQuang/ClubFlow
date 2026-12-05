@@ -8,6 +8,8 @@ Thành và Cường có thể lấy seed, API chiến dịch R1 và cấu hình 
 
 Mục tiêu là để Thành và Cường có thể đăng nhập vào Express bằng tài khoản đúng vai trò và chạy test trên cùng dữ liệu ban đầu. Nhóm lưu các prompt thực tế theo thứ tự trong [brief.md](brief.md).
 
+Mốc `cde3f69` trên `pa4/backend` đã xanh cả Express/PostgreSQL 17 và mock. Thành có thể kiểm tra nộp hồ sơ lúc 22:00 ngày 30/11 và từ chối lúc 22:01. Cường có thể dùng cùng đồng hồ cho xác nhận lịch và đánh giá. Ca đã xanh của C10 kiểm tra `canAssess` trên một lịch xác nhận dựng sẵn. Bước ghi đánh giá thực tế vẫn thuộc phần tích hợp của Cường. [Hợp đồng đồng hồ](../../src/docs/api/00-demo-clock.md) · [CI của mốc bàn giao](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238)
+
 | Dữ liệu | Đã có trong PA3 | Dự kiến cho lần seed PA4 đầu tiên |
 | --- | --- | --- |
 | Tài khoản và hồ sơ | Bốn tài khoản demo. Student A có A01 (Content) và A02 (Communications). Seed PA3 kết thúc ở A08. | Quang đã chốt A09 cho `studentB` ở Content, trạng thái `rejected`. A01 có ghi chú chỉ Executive được đọc. Hồ sơ mới đầu tiên nhận A10 tự động. Xem [hướng dẫn seed và ghi chú chính xác](../../src/BACKEND.md). |

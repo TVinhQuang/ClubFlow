@@ -15,7 +15,7 @@ Use Node 22.12 or later and a PostgreSQL 17 database for ClubFlow. From the appl
 | DATABASE_URL | Connection URL to the project's PostgreSQL database. The seed transaction restores the ClubFlow tables in the connection's schema. |
 | PORT | HTTP listener port, normally 3001. |
 | JWT_SECRET | A private signing key supplied by the operator. An empty value prevents startup. |
-| APP_TODAY | Demo time in Vietnam, initially `2026-11-30T12:00`. |
+| APP_TODAY | Vietnam-local starting minute, normally `2026-11-30T12:00`. The approved clock contract uses it on each seed. |
 | UPLOAD_DIR | Private storage for submitted CVs, outside the source tree. Seeded records use the bundled sample PDF. |
 
 Run `npm run seed`, then `npm start`. In a second terminal run `npm test` from `server/` with a connection that can create a temporary test schema. Tests start their own HTTP server and isolate their data from the seeded application. Re-running the seed restores the demo records and removes uploaded PDFs previously recorded by those applications.
@@ -23,6 +23,23 @@ Run `npm run seed`, then `npm start`. In a second terminal run `npm test` from `
 ## Data model for this milestone
 
 The schema lives in `server/src/schema.sql`. All nine applications reference an applicant and a position in the same campaign. The six PA3 fixture applicants behind A03–A08 have applicant records without login passwords. The five demo accounts sign in with the credentials below. A campaign owns the numeric application counter. Submission locks the campaign row and commits the increment and insert together, so duplicate or rolled-back writes do not consume the next number. Only the Executive projection selects the screening note.
+
+| Table | Fields and relationships used by the team |
+| --- | --- |
+| users / applicants | A user has an ID, role, unique email and optional password hash. An applicant's ID references a user with the applicant role. |
+| campaigns | Holds draft and published campaign JSON, interview setup, generated schedule draft, confirmation flag and per-campaign application counter. |
+| positions | A stable ID belongs to one campaign. Inactive positions remain readable through historical applications. |
+| applications | Each ID belongs to one applicant and campaign position. The row holds profile, status, note, CV key, and outcome. The applicant/position pair is unique within the campaign. |
+| interviews | The application ID identifies the interview. The row links its interviewer and stores the room, times and assessment. |
+| demo_clock | A single row holds the selected Vietnam-local minute. The primary key and check constraint allow only the key `true`. |
+
+## Demo clock on Express
+
+For an existing database, run `npm run migrate` in `server/`. The migration initializes a missing clock from `APP_TODAY` and preserves an existing selection. A seed resets the clock alongside the nine applications in the same transaction. Both commands default to `2026-11-30T12:00` when the variable is omitted. Express reads the minute from PostgreSQL on each business operation.
+
+Sign in as Executive and send `PATCH /api/demo/clock` with `{"now":"2026-11-30T22:01"}`. A conditional PostgreSQL update compares and writes the minute together, so concurrent requests cannot move it backwards. Application submission reads and locks the clock while it checks the deadline and records the submission. The interview detail query compares the scheduled end with the same clock. Cường can use `SELECT minute FROM demo_clock WHERE singleton FOR SHARE` inside the C9 confirmation and C10 assessment transactions. JWT expiration uses wall time.
+
+From `server/`, run `node --env-file-if-exists=.env --test test/demo-clock-access.test.mjs test/demo-clock.test.mjs` with a disposable PostgreSQL 17 database. For an independent replay, stop the demo server, seed, restart and run `node checks/contract-check.mjs --base http://localhost:3001 --only 00-demo-clock.md --strict-values` from the application root. [Clock examples](docs/api/00-demo-clock.md) · [Test evidence](../pa/PA5/HARNESS.md#express-clock-before-implementation)
 
 ## Campaign publication (R1)
 
@@ -57,3 +74,54 @@ For S4, sign in as `exec` and request `GET /api/applications/A01` to read that n
 | studentB | applicant | studentb@clubflow.test | studentb-demo |
 | int-content | interviewer | int-content@clubflow.test | int-content-demo |
 | int-comms | interviewer | int-comms@clubflow.test | int-comms-demo |
+
+## Rules and checks
+
+Paths below are relative to the application root. Run `npm test` from `server/` with a disposable PostgreSQL 17 database. The next foundation test commit replays files 00–03 independently with strict values. Each case starts Express after seeding its private schema. A separate persistence test saves a 30-minute interview duration and restarts Express on the same data. Run these cases with `node --env-file-if-exists=.env --test test/foundation-contract.test.mjs` from `server/`.
+
+| ID | Server implementation | Evidence or integration handoff |
+| --- | --- | --- |
+| R1 | `server/src/campaigns.mjs`, `shared/validation.js` | `R1 invalid publication reports field errors and preserves both draft and public campaign`; see the campaign publication walkthrough above. |
+| R2 | `server/src/applications.mjs`, `shared/validation.js` | `R2 intake accepts submissions at the deadline and refuses them one minute later` in `server/test/demo-clock.test.mjs`. Thành owns the remaining submission boundaries. |
+| R3 | `server/src/applications.mjs`, `server/src/schema.sql` | Seed concurrency test covers one successful new ID and one duplicate. Thành owns the R3 acceptance pair for A01 and a different position. |
+| R4 | `server/src/applications.mjs` | Thành owns the screening test that changes A01, reads A02 and checks its original state. |
+| R5 | C8 generation route pending | Cường owns assignment feasibility and the Unassigned reason for each application in the [schedule contract](docs/api/06-schedule.md). |
+| R6 | C8 edit route pending | Cường owns rechecking an edited draft and naming both applications involved in a conflict. |
+| R7 | Campaign/setup writes in `server/src/campaigns.mjs`, screening in `server/src/applications.mjs` | Existing tests lock writes using a confirmed fixture. Cường owns the C9 HTTP confirmation, then all owners replay their writes. |
+| R8 | Assessment and outcome writes pending | Cường owns assigned assessments. Thành owns per-application outcomes and notifications. |
+| S1 | `server/src/auth.mjs`, `server/src/applications.mjs` | `S1 sign-in and application filters treat punctuation as data and reject unsupported sort fields`. Extend coverage to CSV when Thành implements export. |
+| S2 | `server/src/auth.mjs`, `server/.env.example` | `S2 the server answers HTTP with a configured key and refuses startup without JWT_SECRET`, plus the history search below. |
+| S3 | `server/src/start.mjs`, `client/vite.config.js` | `S3 public and authenticated responses expose no cross-origin access to an unapproved site`. Browser clients use the same-origin proxy. |
+| S4 | `server/src/applications.mjs`, `server/src/interviews.mjs` | `S4 Executive sees the exact note; other roles cannot obtain its key or contents`. The remaining checks depend on the schedule, assessment and outcome endpoints. |
+| S5 | `server/src/applications.mjs`, `server/src/storage.mjs` | Thành owns the upload refusal and cleanup cases in the final acceptance suite. |
+
+### Reproduce S1–S3
+
+- **S1.** Sign in as `exec` using the [login example](docs/api/01-auth.md). Send `GET /api/applications?search=A01&positionId=position-content&sort=oldest` with that token and expect only A01. Repeat with `search=O%27Neill` and expect zero applications on the seed. With `sort=archived` expect 400 and `error.fields.sort`. The login query binds the email with `$1`; the current list query uses fixed SQL and applies allowed sort keys in JavaScript. These cases exercise literal text and validation in the implemented list.
+- **S2.** From `server/`, run `node --test test/startup-security.test.mjs`. The test starts real Express processes, supplies an ephemeral signing key to one, removes it from the other and checks its startup diagnostic. It runs without a configured database. For the history review, fetch the team branches and run the commands below from the Git root in Git Bash. Inspect any candidate in private. The review produces commit IDs and paths only.
+- **S3.** Request `GET /api/campaigns/current` with `Origin: http://attacker.example`. Expect 200 and the seeded campaign. The response must withhold permission for that origin and the wildcard. Repeat on `/api/campaigns/current/draft` with the Executive token. An OPTIONS preflight for PUT from the same origin must also withhold permission.
+
+```sh
+git fetch origin
+git log --all --full-history --root -m --format=%h --name-only -- '.env' ':(glob)**/.env' '.env.*' ':(glob)**/.env.*' 'marking.env' ':(glob)**/marking.env' ':(exclude,glob)**/.env.example' ':(exclude).env.example'
+git log --all --full-history --root -m --format=%h --name-only -G 'postgres(ql)?://[^[:space:]/@:]+:[^[:space:]/@]+@|-----BEGIN (RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----'
+git log --all --full-history --root -m --format=%h --name-only -G "JWT_SECRET[[:space:]]*[:=][[:space:]]*[\"'][^\"']+[\"']|^[[:space:]]*(export[[:space:]]+)?JWT_SECRET=[a-zA-Z0-9_+/=-]+[[:space:]]*$|JWT_SECRET[[:space:]]*(\\|\\||\\?\\?)[[:space:]]*[\"'][^\"']+[\"']|jwt\\.sign\\([^,]*,[[:space:]]*[\"'][^\"']+[\"']"
+```
+
+On 5 December the fetched refs covered nine remote branches and 75 reachable commits. These filename and content patterns returned no candidates. Repeat on the final refs.
+
+## Uploads and sign-in
+
+Applicants send a PDF of at most 5 MiB. The server checks the PDF signature before writing and uses a generated UUID under `UPLOAD_DIR`. Download access is checked for the owner, Executive or confirmed assigned interviewer. Seeded CVs use the bundled sample PDF. The client stores the signed session in `sessionStorage` so it survives reloads in the same tab. Signing out clears it. A 401 on an authenticated request also clears the current session, returns the user to sign-in with an expiry notice, and preserves the requested URL for re-login. [Local browser evidence](../pa/PA5/HARNESS.md#c2-session-expiry)
+
+## Product owner decisions
+
+Trần Vinh Quang approved the seed data and the shared demo clock as team decisions on 5 December. The clock contract gives only the Executive permission to advance time, resets it to `APP_TODAY` when seeding, and preserves the selected time in PostgreSQL across Express restarts. The course brief and PA4 rubric remain the assignment sources. The handoff cites Quang's recorded instructions for these two decisions. [Decision record](../pa/PA4/brief.md) · [Clock contract and examples](docs/api/00-demo-clock.md)
+
+## Open handoff items
+
+- **Quang:** replay C1–C4 against Express during integration. To run the committed C2 test locally, start the seeded Express server on 3001, run `npm run build` and `npm run preview` in the application root, then run `node checks/session-expiry.mjs http://127.0.0.1:4173` using the PA3 Playwright setup. The new workflow step automates this sequence. Record its first hosted result after the workflow and remaining foundation tests are reviewed and pushed.
+- **Thành:** integrate CSV, outcome and notification routes with the application module and complete its R/S tests. Supply format/lint commands for CI and HARNESS.
+- **Cường:** integrate real generation, editing, confirmation and assessment with the persisted C4 settings. Replace fixture-only handoff evidence with the C4-to-C8/C9 flow through HTTP. Coordinate the published application deadline and demo clock with Thành.
+- **Clock handoff.** Quang reviewed and pushed `cde3f69`. PostgreSQL 17 passed the six clock integration cases, including restart, reseed and the intake and assessment time boundaries. Thành can use the clock for C5–C7. Cường can use it in the C9 confirmation and C10 assessment-write transactions and test those writes when the routes are ready. [PostgreSQL evidence](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238/job/145729220224)
+- **Whole team:** complete C1–C11 browser acceptance on Express, replay each remaining contract file with its documented prerequisites, and collect the final gates, tag and scores.
