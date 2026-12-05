@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { base, get, json, login } from './http-fixture.mjs';
+import { base, db, get, json, login } from './http-fixture.mjs';
 
 test('S1 sign-in and application filters treat punctuation as data and reject unsupported sort fields', async () => {
   const { token } = await login('exec');
@@ -69,6 +69,60 @@ test('S1 literal search values, typed login fields and filter allowlists preserv
     }
   }
   assert.deepEqual(await json('/applications?sort=oldest', (await login('exec')).token), before);
+});
+
+test('S1 sign-in selects the exact account for a quoted email address', async () => {
+  const { user } = await login('studentb');
+  const email = "o'brien+intake@clubflow.test";
+  const password = 'studentb-demo';
+  await db.query('UPDATE users SET email = $1 WHERE id = $2', [email, user.id]);
+
+  async function signIn(email, password) {
+    return fetch(base + '/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+  }
+  for (const [address, secret] of [[email.replace("'", ''), password], [email, 'wrong-demo-password']]) {
+    const response = await signIn(address, secret);
+    assert.equal(response.status, 401);
+    const body = await response.json();
+    assert.deepEqual(Object.keys(body), ['error']);
+    assert.equal(body.error.code, 'UNAUTHORIZED');
+  }
+  const response = await signIn(email, password);
+  assert.equal(response.status, 200);
+  const session = await response.json();
+  assert.deepEqual(session.user, user);
+  const own = await json('/applications/mine', session.token);
+  assert.deepEqual(own.applications.map(application => application.id), ['A09']);
+});
+
+test('S1 list search matches percent and underscore literally among similar profiles', async () => {
+  const { token } = await login('exec');
+  // Only the private test schema gets these three majors. Each near match changes one character.
+  const majors = [
+    ['A01', "O'Brien; Design 50%_"],
+    ['A02', "O'Brien; Design 500_"],
+    ['A03', "O'Brien; Design 50%X"]
+  ];
+  for (const [id, major] of majors) {
+    await db.query("UPDATE applications SET profile = jsonb_set(profile, '{major}', to_jsonb($1::text)) WHERE id = $2", [major, id]);
+  }
+  const before = await json('/applications?sort=oldest', token);
+  assert.equal(before.total, 9);
+  for (const [search, ids] of [
+    ["O'Brien; Design 50", ['A01', 'A02', 'A03']],
+    ['Design 50%', ['A01', 'A03']],
+    ['Design 500_', ['A02']],
+    [majors[0][1], ['A01']]
+  ]) {
+    const result = await json('/applications?' + new URLSearchParams({ search }), token);
+    assert.deepEqual(result.applications.map(application => application.id).sort(), ids, search);
+    assert.equal(result.total, ids.length, search);
+  }
+  assert.deepEqual(await json('/applications?sort=oldest', token), before);
 });
 
 test('S3 public and authenticated responses expose no cross-origin access to an unapproved site', async () => {
