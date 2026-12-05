@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {applyPa4Seed} from '../shared/demo-seed.mjs';
 import {readFile, readdir} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 import {ApiError, readJson, sendResult} from './http.mjs';
@@ -9,6 +10,7 @@ const state = {};
 for (const file of (await readdir(dataDir)).sort().filter(name => name.endsWith('.json'))) {
   state[file.slice(0,-5)] = JSON.parse(await readFile(new URL(file,dataDir),'utf8'));
 }
+applyPa4Seed(state.accounts, state.applications);
 const routes = [];
 const signatures = new Set();
 for (const file of (await readdir(routeDir)).sort().filter(name => name.endsWith('.mjs'))) {
