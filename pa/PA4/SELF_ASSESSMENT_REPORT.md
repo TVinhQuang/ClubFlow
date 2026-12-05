@@ -23,4 +23,6 @@ Working copy. Enter a score and its evidence after verifying each criterion on t
 
 Total and unfinished work are pending the team's final review.
 
+At the foundation audit the new HTTP regression checked the full 401 error shape across 14 implemented protected routes and a distinct 403 for a valid session with the wrong role. S1 evidence covers both login fields and six list parameters with literal text and validation. The HTTP suite covers an explicit unsecured JWT with empty claims and a separate missing-signature case with login claims. The exact rubric SQL payloads remain unverified. No additional points were claimed. [Coverage and replay](../../src/BACKEND.md#reproduce-s1s3) · [PostgreSQL run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47544606085/job/145750292738)
+
 Quang committed the clock contract in `114e8a3`, then the tests in `703909b`. The PostgreSQL 17 job caught HTTP 404 where 401 was required. The same tests passed with the implementation in `cde3f69`, including all six database cases. C9 confirmation and C10 assessment submission still require end-to-end verification. [Red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47536011339/job/145723481574) · [Green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238/job/145729220224)

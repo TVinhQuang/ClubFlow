@@ -19,6 +19,8 @@ Working draft, 5 December 2026. The team will enter marks after checking the fin
 
 **Total:** Pending out of 100.
 
+The foundation audit reconciled dated changes to the root rules with Git, including the marking-layout change and its revert. In `92f27df` Quang delegated routine assigned-branch commits and retained decisions on shared work and irreversible actions. The PA4 and PA5 working logs distinguish his authorization from Codex's execution. [Timeline](HARNESS.md#4-rules-file-timeline) · [Human gates](HARNESS.md#6-human-gates)
+
 Quang reviewed and pushed the clock tests in `703909b` after the contract commit `114e8a3`. The PostgreSQL job failed on missing-route assertions. He then approved and pushed the backend repair in `cde3f69`. The same tests passed on PostgreSQL 17. Both runs belong to PA4 development. [Red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47536011339/job/145723481574) · [Green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238/job/145729220224)
 
 **What we did not manage:** Pending final review. Hosted CI now includes a red-to-green seed check during PA4. The final gate transcript and the PA6 demo build remain pending.

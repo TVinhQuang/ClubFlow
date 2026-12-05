@@ -53,3 +53,7 @@ After reviewing the backend repair, Quang confirmed that he had pushed it and as
 ## 2026-12-05 — Foundation handoff for one member review
 
 Quang confirmed the push and asked Codex to finish the remaining work in one batch so he could review it together. He authorized small intermediate commits. When asked to define the scope, he chose “Finish Quang's part and hand it over to Thành and Cường” (English translation). The resulting handoff covers C1–C4, the shared seed and clock, R1, S1–S3 on the available routes and the CI evidence. Each recipient's first task and the data exchanged between modules are in the [PA4 team handoff](README.md).
+
+## 2026-12-05 — Final foundation audit
+
+Quang requested a rules-only commit delegating small commits on the assigned branch, a real HTTP review of S1 and JWT, reruns on PostgreSQL 17 and a reconciliation of the PA4/PA5 evidence with Git and CI. He explicitly authorized pushes to `pa4/backend`. He reserved business decisions, API contract and schema changes, cross-owner changes and irreversible actions for human review. He asked for green-first regressions to be recorded as such and for the submitted PA2/PA3 logs to be preserved. He made attribution of any independent ChatGPT review conditional on corroborating evidence.

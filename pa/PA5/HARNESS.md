@@ -22,7 +22,7 @@ Working record for PA5. The first CI runs below belong to PA4 development.
 | Executive clock, restart, reseed and recruitment deadlines | `npm test` from `server/` | Express on PostgreSQL 17 in GitHub Actions | Contract `114e8a3`, tests `703909b`, implementation `cde3f69`. | [Red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47536011339/job/145723481574) · [Green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238/job/145729220224) |
 | C1–C4 on the built frontend, including sign-in after key rotation | `node --test checks/express-foundation.mjs` from the application root after building the client | CI Chromium, a private PG17 schema, Express and Vite preview | Added in `ab50925`. The visitor reads the published campaign while the Executive saves a draft. After publication and a setup change, Express restarts with a new key on the same data. | [Passing browser run, step 8](https://github.com/TVinhQuang/ClubFlow/actions/runs/47540522034/job/145737526201) |
 | Upper bound on a verified session's lifetime | `node --test server/test/session-lifetime.test.mjs` from the application root | Locally and in the server job on every push | Contract `341c277`, test `d8dd33d`, fix `86064ef`. | [Boundary failure and repair](#session-lifetime) |
-| Built client on the PA3 mock | `node checks/browser-foundation.mjs` from the application root after the client build and Chromium installation | CI starts its own mock and Vite preview. It checks three viewport widths and normal, slow, empty and error responses, then walks the mock recruitment flow. | The PA3 browser check now runs alongside the two Express browser checks. | This row describes the mock run. The Express job independently checks C1–C4 against PostgreSQL. |
+| Built client on the PA3 mock | `node checks/browser-foundation.mjs` from the application root after the client build and Chromium installation | CI starts its own mock and Vite preview. It checks three widths and normal, slow, empty and error responses, then walks the mock recruitment flow. | Browser script introduced in `3a5288b` and added to hosted CI in `0b7d62f`. | [Mock PDF red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47543545081/job/145746970820) · [Green at `a7838d6`](https://github.com/TVinhQuang/ClubFlow/actions/runs/47543954390/job/145748237950) |
 
 The first two hosted runs on `pa4/backend` both passed. [Workflow introduction, 933efb4](https://github.com/TVinhQuang/ClubFlow/actions/runs/47510596609) · [Team rules update, b17d7fb](https://github.com/TVinhQuang/ClubFlow/actions/runs/47510653388). Both are PA4 runs. Thành owns the upcoming formatter and lint checks.
 
@@ -72,13 +72,30 @@ Commit `fa4648f` also invokes the documented `npm run seed` twice on the service
 | Date | Commit | Rule and reason |
 | --- | --- | --- |
 | 8 Nov 2026 | `074f44f` | Established feature ownership and the approved interface layout for the team. |
+| 8 Nov 2026 | `a12878d` | Replaced the external layout reference with the generated PA2 page, templates and shared styles so a teammate could open the handoff from this repository alone. |
+| 9 Nov 2026 | `9bcb462` | Replaced the blank-screen instruction after the owners implemented screens 2 and 3. Recorded role pages, shared services, feature styles and direct access to twelve pages for integration. |
+| 9 Nov 2026 | `b297635` | At the PA2 submission review, made the rules a standalone product and UI contract. Required checking generated pages and recording the scope of actual manual and automated verification. |
+| 28 Nov 2026 | `0d61e35` | At PA3 kickoff, required contracts and examples before mocks and UI changes, real API data in components, three responsive widths and a fresh mock for contract replay. |
+| 28 Nov 2026 | `66a1ba6` | After consolidating source, directed contributors to the active client and mock directories and identified the separate PA2 reference snapshot. |
+| 28 Nov 2026 | `1bc6169` | The single-working-directory decision removed the sibling checkout dependency. Contributors can retrieve the PA2 reference at `b297635`. |
 | 28 Nov 2026 | `107f41e` | Added the team's API-example testing and feature layout conventions for the React implementation. |
 | 30 Nov 2026 | `baf696c` | Put project scratch files inside ClubFlow so members can identify and clean their own work. |
+| 30 Nov 2026 | `48e3414` | The PA3 evidence review clarified the root `npm test` gate, isolated mock startup, JSON value comparisons and separate content checks for PDF/CSV responses. |
+| 4 Dec 2026 | `bbe4fb5` | The development layout put code under `src/`, moved PA3-specific guidance to `pa/PA3/AGENTS.md` and instructed contributors to keep each PA's log and assessment beside that PA. |
+| 4 Dec 2026 | `d6c471d` | Preparing an application-root marking checkout removed the two development-layout rules files from that tree. This was a packaging change. |
+| 4 Dec 2026 | `e6439f1` | Reverting PR #5 restored both files with the side-by-side layout so development could continue while the submission branches kept their own layout. |
 | 5 Dec 2026 | `b17d7fb` | Quang asked to collect PA5 evidence during PA4. The active rules file now pairs contract changes, red tests and code commits with log entries and CI evidence. |
 | 5 Dec 2026 | `1f96ab4` | Run the server gate against PostgreSQL and isolate one foreign key per failing write. The bulk-write incident in section 5 triggered this rule. |
 | 5 Dec 2026 | `2162659` | The acceptance instructions require restarting Express without reseeding to check persistence. The clock decision in the PA4 brief explains why seed and restart must have different effects. The HTTP review rule also calls for a successful request alongside a refusal when a missing route could pass a negative assertion. The clock's earlier 404 exposed that ambiguity. [Clock decision](../PA4/brief.md) · [Clock failure](#express-clock-before-implementation) |
+| 5 Dec 2026 | `92f27df` | Quang authorized small scoped commits on the assigned branch and explicitly authorized pushes to `pa4/backend`. Keep separate test and implementation commits for a defect. Record a new passing regression as observed. Escalate business, contract, schema, cross-owner and irreversible decisions to Quang. The repeated contract-first instruction was consolidated in the review section. [PA4 decision](../PA4/brief.md#2026-12-05--final-foundation-audit) |
+
+The history check used `git log --all --date=short --name-status -- AGENTS.md pa/PA3/AGENTS.md`. Rows include the two packaging transitions so a reader can follow the file between development and marking checkouts.
 
 ## 5. Self-review
+
+### Browser PDF preview
+
+At `0b7d62f` the first hosted run of the complete PA3 browser check passed the slow/empty/error/retry checks on 16 routes. At Executive application review, Playwright's response-body accessor returned an empty string on the successful PDF retry. The assertion expected the PDF signature. The independent mock HTTP test read the seeded PDF successfully. In `a7838d6` Codex checked the bytes of the blob referenced by the preview iframe, keeping the HTTP content-type, signature and open-in-tab checks, and comparing every byte with the committed sample. The whole flow then passed in the same CI job. Future preview checks can use the bytes the user actually opens. [Failed job](https://github.com/TVinhQuang/ClubFlow/actions/runs/47543545081/job/145746970820) · [Passing job](https://github.com/TVinhQuang/ClubFlow/actions/runs/47543954390/job/145748237950)
 
 ### Session lifetime
 
@@ -118,7 +135,7 @@ Quang personally approved placing Student B's A09 in the rejected state and decl
 
 In PA3 Quang supplied the final review and the team retained the scoring decision. Cường explicitly rejected an extra schedule-export endpoint and kept the existing browser CSV export. These decisions are recorded in the [PA3 AI log](../PA3/AI-LOG.md), in the final review and the interview scheduling entries respectively.
 
-For PA4 the team will record who actually authorized a database reset, a schedule confirmation or publication of results when these actions occur. Include the matching decision or log entry.
+Quang's final audit request delegates routine commits and pushes on `pa4/backend`. Quang retains decisions about business rules, contract or schema changes, work that affects another owner and scope changes. A member controls pushes to `main`, shared database resets or migrations, the submission tag and actions on real CVs, schedules and outcomes. The tests use disposable data. The record attributes human execution only when a member reported it. [Decision and delegation](../PA4/brief.md#2026-12-05--final-foundation-audit)
 
 ## 7. What we would change
 

@@ -2,16 +2,16 @@
 
 ## PA#4
 
-### 2026-12-04 — Dọn thư mục nguồn trước khi làm backend
+### 2026-12-04 — Organize the source directory before backend work
 
 Tool: OpenAI Codex.
-Asked for: Chuyển phần riêng của PA3 về thư mục PA3 để nhóm tiếp tục dùng chung `src/` cho PA4.
-Kept: Codex chuyển hồ sơ và kết quả kiểm tra cũ về `pa/PA3/`, tách hướng dẫn bàn giao khỏi tài liệu phát triển và giữ bảng tài khoản demo mà trình kiểm tra hợp đồng đọc từ `src/FRONTEND.md`.
-Changed: Codex sửa các liên kết tài liệu sau khi chuyển và đổi tên gói npm ở gốc từ `clubflow-pa3` thành `clubflow`.
-Rejected: Người dùng chỉ ra việc giữ `AGENTS.md` của PA3 trong `src/` là sai phạm vi. Codex chuyển file về `pa/PA3/AGENTS.md` và sửa các tham chiếu liên quan.
-By hand: Người dùng xác định cách tổ chức thư mục theo PA và nhận diện quy ước phân công của PA3 khi rà lại `src/`.
+Asked for: Move PA3-specific material into its own directory so PA4 could share `src/`.
+Kept: Codex moved the dossier and prior check results to `pa/PA3/`, separated handoff guidance from development notes and retained the demo-account table read by the checker in `src/FRONTEND.md`.
+Changed: Codex updated document links and renamed the root npm package from `clubflow-pa3` to `clubflow`.
+Rejected: The user identified the PA3-specific rules in `src/` as misplaced. Codex moved them to `pa/PA3/AGENTS.md` and updated the references.
+By hand: The user chose the per-PA layout and identified the PA3 ownership rules while reviewing `src/`.
 
-Kiểm tra sau khi chuyển: 22/22 test đạt, 52/52 ví dụ API khớp hợp đồng. Đã đối chiếu SHA-256 của bản ZIP PA3, ba hồ sơ đã chuyển và nội dung của bốn thư mục kiểm tra cũ.
+After the move, 22/22 tests passed and 52/52 API examples matched. Verification covered the PA3 ZIP's SHA-256, the three moved dossier files and the contents of the four prior check directories.
 
 ### 2026-12-04 — Read the PA4 requirements and submission rules
 
@@ -64,21 +64,21 @@ Final check: [run 47513920260](https://github.com/TVinhQuang/ClubFlow/actions/ru
 
 ### 2026-12-05 — Executive campaign publication (R1)
 
-Quang asked for the next step after the seed. Codex selected the campaign editor contract from Quang's assignment. Quang explicitly authorized pushing the test and implementation commits to `pa4/backend`.
-
-Codex wrote three HTTP tests for rejected publication, draft/public reads and writes, and the Executive-only confirmation lock. A local Express request with a blank campaign name returned 404 instead of 400. The [PostgreSQL run at fb3f840](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516171890) reproduced it. Codex compared the test diff to the existing contract and kept the specified status codes, field paths and response shapes.
-
-Implementation commit `228c427` uses the PA3 field validator and a PostgreSQL transaction. The migration copies the existing public campaign into the initial draft. Publication also updates position names while retaining the foreign-key targets of existing applications. These implementation choices were made by Codex. Quang's recorded decision concerns the push.
-
-The [implementation run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516258856) passed the Express/PostgreSQL 17 and mock/contract jobs. The R1 diff contained no changes to the HTTP tests after the red commit. A full local server test run could not connect to PostgreSQL on port 5432. The nine local role checks and all 22 local mock tests passed.
+Tool: OpenAI Codex.
+Asked for: Continue Quang's foundation work after the seed and push the R1 commits to the team branch.
+Kept: Three HTTP tests for invalid publication, private drafts and the Executive-only lock. A blank campaign name returned 404 locally and on CI where the contract required 400. The tests and API contract stayed fixed during the repair.
+Changed: Codex reused the PA3 validator, copied the original public campaign into the initial draft during migration and updated position names inside the publication transaction while retaining the existing foreign-key targets.
+Rejected: No separate rejection was recorded. Local PostgreSQL on port 5432 was unavailable. Nine local role checks and 22 mock tests passed. The hosted service supplied the database result.
+By hand: Quang authorized the push. Codex selected the R1 work, wrote the tests and implementation, compared the diff and verified both runs. [Red, `fb3f840`](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516171890) · [Green, `228c427`](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516258856)
 
 ### 2026-12-05 — Publish the dossiers and implement C4
 
-Quang authorized publishing the PA4/PA5 working files on the team branch and continuing with C4. Codex pushed the ten dossier and contract-check files in `1ec7f41`.
-
-Codex used the existing HTTP contract to write four tests in `ceae6be`. Before implementation, an Executive submitting a duration of 25 minutes received 404 locally and on PostgreSQL CI. The required response was 400 with a field error on `duration`. The test also reads back the previously saved settings after rejection. The other tests cover draft-only positions, replacing or clearing assignments, the role and confirmation boundaries, and preserving an existing schedule draft until it can be regenerated.
-
-Codex chose to reuse the PA3 validator and campaign row lock. Code in `4029621` stores the settings and flags changed drafts in one transaction. The tests install a generated draft directly in the test database because C8 belongs to Cường. The implementation diff changes neither the tests nor the API contract. The local mock suite passed 22/22. [Red CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517510274) · [Green Express/PostgreSQL CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517781959/job/145667074929)
+Tool: OpenAI Codex.
+Asked for: Publish the working PA4/PA5 dossiers and continue with C4.
+Kept: Four HTTP tests in `ceae6be` used the existing contract. An invalid 25-minute duration returned 404 instead of 400 locally and in CI. The test reads back the settings after refusal. Other cases cover draft-only positions, replacing or clearing assignments, roles, confirmation and preserving a stale schedule draft.
+Changed: Codex published ten dossier and checker files in `1ec7f41`. For C4 it reused the PA3 validator and campaign row lock. Implementation `4029621` saves settings and flags the stale draft in one transaction. The local mock suite passed 22/22.
+Rejected: No separate rejection was recorded. C4 used a database fixture for the C8 draft because Cường owns schedule generation.
+By hand: Quang authorized publication and continuation. Codex chose the implementation, ran the checks and pushed the commits. [Red CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517510274) · [Green PostgreSQL CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517781959/job/145667074929)
 
 ### 2026-12-05 — Foundation rules and security handoff
 
@@ -155,3 +155,12 @@ Kept: The approved seed, clock behavior, C2 test and public error shape. The new
 Changed: Added the browser acceptance in `ab50925`. Documented the JWT lifetime in `341c277`. Test `d8dd33d` exposed a missing upper bound after signature verification. Fix `86064ef` enforces the time bounds and keeps the issued lifetime at 12 hours.
 Rejected: Counting a controlled 401 as proof that changing the real signing key invalidates an open browser session, or counting fixture-only schedule checks as C9/C10 completion.
 By hand: Trần Vinh Quang confirmed his push, set the handoff scope and authorized small Codex commits for a single later review. Codex made and pushed this batch. [Browser replay](https://github.com/TVinhQuang/ClubFlow/actions/runs/47540522034/job/145737526201) · [JWT test and fix](../PA5/HARNESS.md#session-lifetime)
+
+### 2026-12-05 — Verify the foundation with real HTTP sessions and repeated migration
+
+Tool: OpenAI Codex.
+Asked for: Quang requested real HTTP coverage, a rerun of the foundation, and an honest account of the gaps.
+Kept: Production code, schema and API contracts. In `4310f42` PostgreSQL passed the new HTTP checks on the first run. The local mock suite passed 22/22 with 58/58 contract examples. Five focused local checks passed. CI ran the database-backed suite.
+Changed: Codex tested nine invalid credential conditions per protected route, including the anonymous unsecured format sample in `27e13ce`. In `3aa4aba` the altered payload stays valid JSON and retains the original role. The S1 regression checks both login fields, six list fields and a successful sign-in afterwards. The migration rehearsal in `0b7d62f` compares stored data after each of two runs.
+Rejected: Reporting literal-input checks as exact rubric SQL-payload coverage, or treating an anonymous unsecured sample as a test with authenticated user claims. The coverage limits are recorded in BACKEND.
+By hand: Quang requested the audit and authorized the branch commits and pushes. Codex ran the checks and inspected CI. An independent ChatGPT assessment was conditional in the request. No attributable report or confirmed review was present in the evidence examined. [HTTP regression](https://github.com/TVinhQuang/ClubFlow/actions/runs/47543452683/job/145746680350) · [Coverage and commands](../../src/BACKEND.md#reproduce-s1s3)

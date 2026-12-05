@@ -62,13 +62,21 @@ By hand: Quang approved the seed contents, permissions and ID behavior. Codex wr
 
 ### 2026-12-05 — Capture the R1 red and implementation runs
 
-Quang selected the team branch for the R1 evidence. Codex pushed test `fb3f840` first and read the public PostgreSQL annotations. The first invalid publication returned HTTP 404 where the campaign contract required 400. Codex then pushed implementation `228c427` with the same tests and contract. The local mock suite passed 22/22, and nine Express permission requests returned their expected 401 or 403. GitHub supplies PostgreSQL 17 for the database-backed checks.
-
-The [red run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516171890) failed only in Express/PostgreSQL. The [green run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516258856) passed both jobs. These runs cover the PA4 milestone.
+Tool: OpenAI Codex.
+Asked for: Capture R1 test-first evidence on the team branch during PA4.
+Kept: The contract and test from `fb3f840`. The existing CI workflow recorded 404 for the first invalid publication where the contract required 400.
+Changed: Codex pushed `228c427` separately and linked the two hosted runs. The mock stayed green on both. Locally 22/22 mock tests and nine Express permission requests passed.
+Rejected: No separate rejection was recorded for this task.
+By hand: Quang selected the team branch and authorized the push. Codex performed the pushes and read the PostgreSQL annotations. [Red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516171890) · [Green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516258856)
 
 ### 2026-12-05 — Team dossier publication and the C4 test-first evidence
 
-Quang authorized pushing the PA4 and PA5 working dossiers to `pa4/backend`. Codex scoped `1ec7f41` to the two PA folders. For C4, Codex used the existing two-job workflow. Commit `ceae6be` exposed the missing Express route with 404 instead of 400 for a 25-minute interview. Both jobs passed on implementation `4029621`. The generated schedule in the C4 test is a database fixture for Cường's handoff. The team has yet to demonstrate the C4-to-C8 flow through both real APIs. [Red CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517510274) · [Green CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517781959)
+Tool: OpenAI Codex.
+Asked for: Publish the PA4/PA5 working dossiers on `pa4/backend` and preserve C4 test-first evidence.
+Kept: The two-job workflow. Test commit `ceae6be` exposed the missing Express route when a 25-minute duration returned 404 instead of 400.
+Changed: Codex scoped dossier commit `1ec7f41` to the PA folders and recorded both jobs passing at `4029621`.
+Rejected: No separate rejection was recorded. The generated schedule in the C4 test was a fixture. Real integration with C8 remained for the team.
+By hand: Quang authorized publication. Codex pushed the files and checked CI. [Red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517510274) · [Green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517781959)
 
 ### 2026-12-05 — Put the human test review into the team rules
 
@@ -141,3 +149,12 @@ Kept: The original C2 test and its local red/green evidence. On `2162659` the ho
 Changed: Step 8 now covers the built C1–C4 screens and real key rotation. Linked `2162659` in the rules timeline and recorded the failing and passing JWT jobs. The history scan's one JWT candidate was a CI command that generates its signing key at runtime.
 Rejected: Giving the foundation run credit for integrated C5–C11, final scores, an earlier-milestone hosted run or review that a member has yet to perform.
 By hand: Quang chose the scope and a single review for the batch. Codex ran the commands, inspected the CI results and made the intermediate commits under that authorization. Thành retains format/lint and cumulative-log reconciliation. Cường retains the final clean-checkout transcript. [Harness and handoff](HARNESS.md)
+
+### 2026-12-05 — Audit the rules timeline, human decisions and browser gate
+
+Tool: OpenAI Codex.
+Asked for: Apply Quang's revised commit delegation, reconcile the rules with Git, check CI links and complete the six-field log entries for his work.
+Kept: The submitted PA2/PA3 logs, the existing R1/C4 red and green history, and human ownership of irreversible actions. The PA4/PA5 R1 and C4 narratives were organized under the six template fields using their original evidence.
+Changed: Codex committed the rules alone in `92f27df`. The timeline now covers all 17 commits touching the rules paths, including packaging and restoration. The hosted mock browser failed when its response accessor returned empty bytes for the PDF. Codex changed the check in `a7838d6` to compare the displayed blob with the complete seeded file. The same browser suite then passed.
+Rejected: Assigning a red run to security regressions that passed immediately, attributing delegated Git commands to a member, or recording a separate ChatGPT review without confirmation.
+By hand: Quang set the branch, scope and human decision gates. Codex created and pushed the authorized commits, verified the linked runs and recorded its actions. The final submission and team marks remain with the members. [Rules timeline](HARNESS.md#4-rules-file-timeline) · [Browser incident and runs](HARNESS.md#browser-pdf-preview)
