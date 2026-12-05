@@ -1,6 +1,7 @@
 import pg from 'pg';
-if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required.');
-export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+import { databaseUrl } from './config.mjs';
+if (!databaseUrl) throw new Error('DATABASE_URL is required.');
+export const pool = new pg.Pool({ connectionString: databaseUrl });
 export async function transaction(fn) {
   const client = await pool.connect();
   try {

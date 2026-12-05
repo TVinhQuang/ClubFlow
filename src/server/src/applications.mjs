@@ -4,7 +4,7 @@ import { pool, transaction } from './db.mjs';
 import { allow } from './auth.mjs';
 import { publicProfile } from './profile.mjs';
 import { removePdf, samplePdf, storePdf, uploadPath } from './storage.mjs';
-import { applicationErrors, MAX_CV_BYTES, validDate } from '../../shared/validation.js';
+import { applicationErrors, MAX_CV_BYTES } from '../../shared/validation.js';
 import { ApiError, validate } from '../../mock/http.mjs';
 
 export const routes = Router();
@@ -93,10 +93,9 @@ routes.post('/applications',applicant,upload,async (req,res) => {
   let key;
   try {
     const app = await transaction(async client => {
-      const {rows:[c]} = await client.query('SELECT * FROM campaigns LIMIT 1 FOR UPDATE');
-      const now = process.env.APP_TODAY || new Date().toLocaleString('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).slice(0,16).replace(' ','T');
-      if (!validDate(now)) throw new Error('APP_TODAY must be a local date and time.');
-      if (!c?.published || now<c.published.opensAt || now>c.published.closesAt || c.confirmed) throw new ApiError(409,'CAMPAIGN_CLOSED','Đợt tuyển đã đóng.');
+      const {rows:[c]} = await client.query(`SELECT c.*, clock.minute FROM campaigns c CROSS JOIN demo_clock clock
+        WHERE clock.singleton ORDER BY c.id LIMIT 1 FOR UPDATE OF c FOR SHARE OF clock`);
+      if (!c?.published || c.minute<c.published.opensAt || c.minute>c.published.closesAt || c.confirmed) throw new ApiError(409,'CAMPAIGN_CLOSED','Đợt tuyển đã đóng.');
       const positions = (await client.query('SELECT id FROM positions WHERE campaign_id=$1 AND active',[c.id])).rows;
       const errors = applicationErrors(fields,{positions,slots:c.setup.slots,
         file:file && {name:file.originalname,type:file.mimetype,size:file.size}});
@@ -109,7 +108,7 @@ routes.post('/applications',applicant,upload,async (req,res) => {
       const id = 'A' + String(counter.last_application_no).padStart(2,'0');
       key = await storePdf(file.buffer);
       await client.query(`INSERT INTO applications (id,campaign_id,position_id,applicant_id,profile,status,submitted_at,cv_key)
-        VALUES ($1,$2,$3,$4,$5,'submitted',$6,$7)`,[id,c.id,position,req.user.id,publicProfile(fields,file.originalname),now,key]);
+        VALUES ($1,$2,$3,$4,$5,'submitted',$6,$7)`,[id,c.id,position,req.user.id,publicProfile(fields,file.originalname),c.minute,key]);
       return one(id,req.user,client);
     });
     res.status(201).json({application:app});

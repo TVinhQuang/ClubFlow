@@ -2,11 +2,11 @@ import jwt from 'jsonwebtoken';
 import { scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { pool } from './db.mjs';
+import { jwtSecret as secret } from './config.mjs';
 import { loginErrors } from '../../shared/validation.js';
 import { ApiError, validate } from '../../mock/http.mjs';
 
 const derive = promisify(scrypt);
-const secret = process.env.JWT_SECRET;
 if (!secret?.trim()) throw new Error('JWT_SECRET is required.');
 const roles = ['applicant', 'interviewer', 'executive'];
 export async function login(req, res) {

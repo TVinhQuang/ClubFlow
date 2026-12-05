@@ -18,7 +18,8 @@ interviews.get('/',async (req,res) => {
 });
 interviews.get('/:id',async (req,res) => {
   const {rows:[row]} = await pool.query(select+`,a.profile->>'year' AS year,a.profile->>'major' AS major,
-    a.profile->>'motivation' AS motivation`+from+' AND i.application_id=$2',[req.user.id,req.params.id]);
+    a.profile->>'motivation' AS motivation,
+    (i.assessment IS NULL AND i.ends_at <= (SELECT minute FROM demo_clock WHERE singleton)) AS "canAssess"`+from+' AND i.application_id=$2',[req.user.id,req.params.id]);
   if (!row) throw new ApiError(404,'NOT_FOUND','Không tìm thấy buổi phỏng vấn.');
-  res.json({interview:{...row,canAssess:!row.assessment && (process.env.APP_TODAY ?? '')>=row.endsAt}});
+  res.json({interview:row});
 });
