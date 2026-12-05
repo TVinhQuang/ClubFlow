@@ -2,6 +2,20 @@
 
 Nhóm phát triển ClubFlow trong [src/](src/README.md). Mỗi mốc học phần có một thư mục hồ sơ riêng. AI log và báo cáo tự chấm được cập nhật trực tiếp trong thư mục của mốc đang làm.
 
+## Thành viên và phân công dự kiến cho PA4–PA5
+
+| Thành viên | MSSV | PA4 · Backend Express | PA5 · Kiểm tra và hồ sơ AI |
+| --- | --- | --- | --- |
+| Trần Vinh Quang | 24127523 | Nền tảng Express, database và seed 5 tài khoản, JWT, chiến dịch và cấu hình phỏng vấn (C1–C4). Phụ trách R1 và S1–S3. | Thiết lập GitHub Actions chạy các lệnh của nhóm trên mỗi push. Ghi lịch sử thay đổi quy ước, giữ bằng chứng các lần CI chạy và phối hợp chốt bản demo. |
+| Lê Tấn Thành | 24127540 | Nộp và duyệt hồ sơ, upload và đọc CV, kết quả và thông báo (C5–C7, C11). Phụ trách R2–R4, S4–S5 và phần công bố kết quả của R8. | Thiết lập lệnh kiểm tra định dạng và lint. Đối chiếu AI log tích lũy với bản đã nộp, tổng hợp những thao tác do thành viên trực tiếp quyết định và thực hiện. |
+| Nguyễn Thái Cường | 24127336 | Sinh, sửa và xác nhận lịch, xử lý xung đột, đánh giá phỏng vấn (C8–C10). Phụ trách R5–R7, phần đánh giá của R8 và quyền interviewer trong S4. | Phụ trách lệnh chạy test, tổng hợp các lỗi có bằng chứng và commit sửa. Chạy lại các lệnh trên bản sao sạch của tag `final` để lấy kết quả cho `checks/gates-final.txt`. |
+
+Quang bàn giao tài khoản, khung giờ, phòng và phân công interviewer. Thành bàn giao danh sách hồ sơ Shortlisted theo `applicationId`. Cường trả lịch đã xác nhận và đánh giá theo cùng ID để Thành hiển thị kết quả. Khi xác nhận lịch thành công, cả ba phần cùng áp dụng trạng thái khóa.
+
+Mỗi người tự commit test đỏ trước phần code làm test xanh, ghi AI log khi làm và bổ sung bằng chứng cho các dòng mình phụ trách trong `BACKEND.md` và `HARNESS.md`.
+
+## Hồ sơ theo mốc
+
 | Mốc | Hồ sơ của nhóm |
 | --- | --- |
 | [PA1](pa/PA1/) | Đề xuất ban đầu và wireframe |
