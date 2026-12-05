@@ -1,66 +1,13 @@
-import { after, before, beforeEach, test } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn, execFile } from 'node:child_process';
-import { once } from 'node:events';
-import { promisify } from 'node:util';
-import { randomBytes, randomUUID } from 'node:crypto';
-import { readFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
-import pg from 'pg';
+import { readFile } from 'node:fs/promises';
 import jwt from 'jsonwebtoken';
+import { base, db, get, json, key, login, seed } from './http-fixture.mjs';
 
-const cwd = fileURLToPath(new URL('../', import.meta.url));
 const original = JSON.parse(await readFile(new URL('../../mock/data/applications.json', import.meta.url)));
 const note = 'A01 screening: verify the writing sample at interview.';
 const stats = { total: 9, submitted: 4, shortlisted: 3, rejected: 2, pass: 0, fail: 0, uniqueApplicants: 8 };
-const schema = 'test_' + randomUUID().replaceAll('-', '');
-const key = randomBytes(32).toString('hex');
-let admin, db, env, child, closed, base, uploads;
 
-before(async () => {
-  const url = new URL(process.env.DATABASE_URL);
-  admin = new pg.Client({ connectionString: url.href });
-  await admin.connect();
-  await admin.query('CREATE SCHEMA ' + schema);
-  url.searchParams.set('options', '-c search_path=' + schema);
-  db = new pg.Client({ connectionString: url.href });
-  await db.connect();
-  const scratch = fileURLToPath(new URL('../../.tmp/', import.meta.url));
-  await mkdir(scratch, { recursive: true });
-  uploads = await mkdtemp(join(scratch, 'seed-test-'));
-  env = { ...process.env, DATABASE_URL: url.href, JWT_SECRET: key, APP_TODAY: '2026-11-30T12:00', UPLOAD_DIR: uploads, PORT: '0' };
-  child = spawn(process.execPath, ['src/start.mjs'], { cwd, env, stdio: ['ignore', 'pipe', 'inherit'] });
-  closed = once(child, 'exit');
-  const [line] = await Promise.race([once(child.stdout, 'data'), closed.then(() => { throw Error('Server exited during startup'); })]);
-  base = 'http://127.0.0.1:' + /listening on (\d+)/.exec(String(line))[1];
-});
-
-after(async () => {
-  if (child) { child.kill(); await closed; }
-  await db?.end();
-  if (admin) {
-    try { await admin.query('DROP SCHEMA IF EXISTS ' + schema + ' CASCADE'); } finally { await admin.end(); }
-  }
-  if (uploads) await rm(uploads, { recursive: true });
-});
-
-const seed = () => promisify(execFile)(process.execPath, ['src/seed.mjs'], { cwd, env });
-beforeEach(seed);
-async function login(name) {
-  const response = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: name + '@clubflow.test', password: name + '-demo' }) });
-  assert.equal(response.status, 200, 'demo sign-in for ' + name);
-  return response.json();
-}
-function get(path, token) {
-  return fetch(base + '/api' + path, { headers: token ? { Authorization: 'Bearer ' + token } : {} });
-}
-async function json(path, token) {
-  const response = await get(path, token);
-  assert.equal(response.status, 200, path);
-  return response.json();
-}
 function assertPrivate(body) {
   assert.doesNotMatch(JSON.stringify(body), /"internalNote"\s*:/);
   assert.ok(!JSON.stringify(body).includes(note));
