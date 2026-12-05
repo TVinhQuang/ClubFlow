@@ -196,6 +196,8 @@ Content-Type: application/json
 
 ## Changes
 
+2026-12-05 — A09 starts rejected and never enters the draft schedule from the seed. The Executive's screening note on A01 must be absent, including the internalNote field itself, from every interviewer response before and after confirmation and assessment.
+
 2026-11-30 — Assessment requires the interview to have ended. Detail exposes canAssess and the examples verify refusal before the scheduled end.
 
 2026-11-30 — The example reads the confirmed interview before C11 publishes A01. Assessment submission rechecks the existing assessment after reading the request body.

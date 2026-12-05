@@ -33,6 +33,8 @@ JSON errors use `{"error":{"code":"VALIDATION","message":"…","fields":{"name":
 
 ## Changes
 
+2026-12-05 — PA4 starts with nine applications from eight applicants. Student B owns rejected A09. The first successful submission from this state receives A10. Executive-only screening notes are omitted from every applicant and interviewer response.
+
 2026-11-30 — Added the authenticated PA3 demo clock and binary success examples. The campaign deadline precedes the interview day, C4 and C8 share a duration, and assessments become available after an interview ends.
 
 2026-11-30 — Schedule confirmation now checks the application deadline and pending screening decisions. Interviewer CV access follows the confirmed assignment for the specific application.
