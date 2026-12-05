@@ -34,6 +34,43 @@ test('S1 sign-in and application filters treat punctuation as data and reject un
   assert.deepEqual((await list(normal)).applications.map(a => a.id), ['A01']);
 });
 
+test('S1 literal search values, typed login fields and filter allowlists preserve the seeded list', async () => {
+  const { token } = await login('exec');
+  const before = await json('/applications?sort=oldest', token);
+  assert.equal(before.total, 9);
+  const literal = "O'Connor; spring (2026)";
+  for (const field of ['email', 'password']) {
+    for (const value of [literal, { text: literal }]) {
+      const body = { email: 'exec@clubflow.test', password: 'exec-demo', [field]: value };
+      const response = await fetch(base + '/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      const typed = typeof value === 'string';
+      assert.equal(response.status, typed ? 401 : 400);
+      const result = await response.json();
+      assert.deepEqual(Object.keys(result), ['error']);
+      assert.equal(result.error.code, typed ? 'UNAUTHORIZED' : 'VALIDATION');
+      assert.ok(result.error.message);
+      assert.deepEqual(Object.keys(result.error.fields), typed ? [] : [field]);
+    }
+  }
+  for (const field of ['search', 'positionId', 'status', 'sort', 'page', 'limit']) {
+    const response = await get('/applications?' + new URLSearchParams({ [field]: literal }), token);
+    if (field === 'search' || field === 'positionId') {
+      assert.equal(response.status, 200, field);
+      const result = await response.json();
+      assert.deepEqual(result.applications, []);
+      assert.equal(result.total, 0);
+    } else {
+      assert.equal(response.status, 400, field);
+      const { error } = await response.json();
+      assert.equal(error.code, 'VALIDATION');
+      assert.ok(error.message && error.fields[field], field);
+    }
+  }
+  assert.deepEqual(await json('/applications?sort=oldest', (await login('exec')).token), before);
+});
+
 test('S3 public and authenticated responses expose no cross-origin access to an unapproved site', async () => {
   const { token } = await login('exec');
   const origin = 'http://attacker.example';
