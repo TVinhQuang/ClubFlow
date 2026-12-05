@@ -30,10 +30,10 @@ before(async () => {
   env = { ...process.env, DATABASE_URL: url.href, JWT_SECRET: key, APP_TODAY: '2026-11-30T12:00', UPLOAD_DIR: uploads, PORT: '0' };
 });
 
-export async function restartServer({ reseed = false } = {}) {
+export async function restartServer({ reseed = false, signingKey = key, port = 0 } = {}) {
   await server?.stop();
   if (reseed) await seed();
-  server = await startTestServer(env);
+  server = await startTestServer({ ...env, JWT_SECRET: signingKey }, port);
   base = server.base;
 }
 

@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 
 const cwd = fileURLToPath(new URL('../', import.meta.url));
 
-export async function startTestServer(env) {
+export async function startTestServer(env, port = 0) {
   const child = spawn(process.execPath, ['src/start.mjs'], {
-    cwd, env: { ...env, PORT: '0' }, windowsHide: true, stdio: ['ignore', 'pipe', 'inherit']
+    cwd, env: { ...env, PORT: String(port) }, windowsHide: true, stdio: ['ignore', 'pipe', 'inherit']
   });
   const closed = once(child, 'close');
   const lines = createInterface({ input: child.stdout });

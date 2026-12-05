@@ -46,7 +46,7 @@ jobs:
             exit 1
           fi
 
-      - name: Build the client and install the C2 browser
+      - name: Build the client and install Chromium
         shell: bash
         run: |
           if [ -d src/client ]; then cd src; fi
@@ -75,6 +75,15 @@ jobs:
           curl --fail --silent --show-error --retry 30 --retry-delay 1 --retry-all-errors --retry-max-time 30 --max-time 2 \
             --output /dev/null http://127.0.0.1:4173/api/campaigns/current
           node checks/session-expiry.mjs http://127.0.0.1:4173
+
+      - name: C1–C4 browser flow and sign-in after key rotation
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          if [ -d src/client ]; then cd src; fi
+          export CLUBFLOW_PLAYWRIGHT="$PWD/.tmp/c2-browser/node_modules/playwright/index.mjs"
+          export PLAYWRIGHT_BROWSERS_PATH="$PWD/.tmp/c2-browser/browsers"
+          node --test checks/express-foundation.mjs
 
   contract:
     name: Mock and API contract
