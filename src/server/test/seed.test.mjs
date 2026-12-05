@@ -54,7 +54,7 @@ async function login(name) {
   return response.json();
 }
 function get(path, token) {
-  return fetch(base + '/api' + path, { headers: { Authorization: 'Bearer ' + token } });
+  return fetch(base + '/api' + path, { headers: token ? { Authorization: 'Bearer ' + token } : {} });
 }
 async function json(path, token) {
   const response = await get(path, token);
@@ -157,4 +157,92 @@ test('Seed restores data and the allocator after real submissions and concurrent
   const replay = await submit(b,'studentb@clubflow.test','position-comms');
   assert.equal(replay.status, 201);
   assert.equal((await replay.json()).application.id, 'A10');
+});
+
+const campaignPath = '/campaigns/current';
+const campaignFixture = JSON.parse(await readFile(new URL('../../mock/data/campaign.json', import.meta.url)));
+function writeCampaign(action, campaign, token, id = 'current') {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  return fetch(base + '/api/campaigns/' + id + '/' + action, {
+    method: action === 'draft' ? 'PUT' : 'POST', headers, body: JSON.stringify(campaign)
+  });
+}
+
+test('R1 invalid publication reports field errors and preserves both draft and public campaign', async () => {
+  const token = (await login('exec')).token;
+  const original = campaignFixture.published;
+  const draft = { ...original, name: '', description: 'Draft visible to the Executive' };
+  const invalid = { ...original, name: ' ' };
+  const rejected = await writeCampaign('publish', invalid, token);
+  assert.equal(rejected.status, 400, 'Publishing a blank campaign name');
+  assert.equal((await rejected.json()).error.code, 'VALIDATION');
+  assert.equal((await writeCampaign('draft', draft, token)).status, 200);
+  for (const [field, change] of [
+    ['name', candidate => { candidate.name = ''; }],
+    ['departments.0.positions.0.quota', candidate => { candidate.departments[0].positions[0].quota = 0; }],
+    ['departments.0.positions', candidate => { candidate.departments[0].positions = []; }],
+    ['closesAt', candidate => { candidate.closesAt = candidate.opensAt; }],
+    ['closesAt', candidate => { candidate.closesAt = '2026-12-01T09:00'; }]
+  ]) {
+    const candidate = structuredClone(original);
+    change(candidate);
+    const response = await writeCampaign('publish', candidate, token);
+    assert.equal(response.status, 400, field);
+    const {error} = await response.json();
+    assert.equal(error.code, 'VALIDATION');
+    assert.ok(error.fields[field], field);
+    assert.deepEqual((await json(campaignPath + '/draft', token)).campaign, draft);
+    assert.deepEqual((await json(campaignPath)).campaign, original);
+  }
+});
+
+test('R1 saves an incomplete draft privately and publishes a complete campaign to both views', async () => {
+  const token = (await login('exec')).token;
+  const original = campaignFixture.published;
+  const draft = { ...original, name: '', departments: [] };
+  const saved = await writeCampaign('draft', draft, token, original.id);
+  assert.equal(saved.status, 200);
+  const savedView = { campaign: draft, confirmed: false, interviewStartsAt: '2026-12-01T09:00' };
+  assert.deepEqual(await saved.json(), savedView);
+  assert.deepEqual(await json(campaignPath + '/draft', token), savedView);
+  const publicView = await fetch(base + '/api' + campaignPath);
+  assert.equal(publicView.status, 200);
+  const before = await publicView.json();
+  assert.deepEqual(before.campaign, original);
+  assert.equal(before.slots.length, 2);
+  assert.equal(before.confirmed, false);
+  const {rows: [settings]} = await db.query("SELECT setup->'settings'->'assignments' AS assignments FROM campaigns WHERE id=$1", [original.id]);
+  assert.deepEqual(settings.assignments, []);
+
+  const revised = structuredClone(original);
+  revised.name = 'Recruitment after review';
+  revised.departments[1].positions[0].name = 'Community communications';
+  const published = await writeCampaign('publish', revised, token);
+  assert.equal(published.status, 200);
+  assert.deepEqual(await published.json(), { ...savedView, campaign: revised });
+  assert.deepEqual((await json(campaignPath)).campaign, revised);
+  assert.deepEqual((await json('/campaigns/' + original.id + '/draft', token)).campaign, revised);
+  const {rows: [position]} = await db.query('SELECT name FROM positions WHERE id=$1', ['position-comms']);
+  assert.equal(position.name, 'Community communications');
+});
+
+test('Campaign editor enforces the Executive role, campaign ID and confirmation lock', async () => {
+  const original = campaignFixture.published;
+  const exec = (await login('exec')).token;
+  for (const [token, status] of [[undefined, 401], [(await login('studenta')).token, 403], [(await login('int-content')).token, 403]]) {
+    assert.equal((await get(campaignPath + '/draft', token)).status, status);
+    for (const action of ['draft', 'publish']) {
+      assert.equal((await writeCampaign(action, original, token)).status, status);
+    }
+  }
+  assert.equal((await get('/campaigns/missing/draft', exec)).status, 404);
+  await db.query('UPDATE campaigns SET confirmed=true WHERE id=$1', [original.id]);
+  for (const action of ['draft', 'publish']) {
+    const response = await writeCampaign(action, { ...original, name: 'Locked edit' }, exec);
+    assert.equal(response.status, 409);
+    assert.equal((await response.json()).error.code, 'LOCKED');
+  }
+  assert.deepEqual((await json(campaignPath + '/draft', exec)).campaign, original);
+  assert.deepEqual((await json(campaignPath)).campaign, original);
 });
