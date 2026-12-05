@@ -36,7 +36,12 @@ jobs:
         run: |
           if [ -d src/server ]; then cd src/server; else cd server; fi
           npm ci --ignore-scripts
-          npm test
+          report="$RUNNER_TEMP/clubflow-server-tests.tap"
+          if ! NODE_OPTIONS=--test-reporter=tap npm test 2>&1 | tee "$report"; then
+            # Surface test names and assertion diagnostics in the public Checks view.
+            awk '/^not ok|^[[:space:]]+(error:|expected:|actual:)|Error:|AssertionError|cannot |does not exist|violates | !== / {print "::error::" $0}' "$report"
+            exit 1
+          fi
 
   contract:
     name: Mock and API contract
