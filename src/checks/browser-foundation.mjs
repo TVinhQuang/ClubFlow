@@ -347,11 +347,11 @@ async function teamFlow() {
   };
   page.on('request',countSubmission);
   await button('Nộp hồ sơ ứng tuyển').dblclick();
-  await link('Xem chi tiết hồ sơ A09').waitFor();
+  await link('Xem chi tiết hồ sơ A10').waitFor();
   page.off('request',countSubmission);
   assert.equal(submissions,1);
   await link('Đến Hồ sơ của tôi').click();
-  await row('A09').waitFor();
+  await row('A10').waitFor();
   await row('A01').waitFor();
   await row('A02').waitFor();
   await checkRoutes([
@@ -393,7 +393,7 @@ async function teamFlow() {
   await page.off('request',countSearch);
   assert.equal(applicationReads,1);
   assert.equal(campaignReads,0);
-  for (const [id,decision] of [['A01','Cho qua vòng CV'],['A05','Loại hồ sơ'],['A07','Loại hồ sơ'],['A08','Loại hồ sơ'],['A09','Loại hồ sơ']]) {
+  for (const [id,decision] of [['A01','Cho qua vòng CV'],['A05','Loại hồ sơ'],['A07','Loại hồ sơ'],['A08','Loại hồ sơ'],['A10','Loại hồ sơ']]) {
     await search.fill(id);
     const opener=row(id).getByRole('button',{name:'Xem hồ sơ'});
     await opener.click();

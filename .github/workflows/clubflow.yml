@@ -1,0 +1,65 @@
+name: ClubFlow checks
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  seed:
+    name: Express seed and access (PostgreSQL 17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: clubflow_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 2s
+          --health-timeout 3s --health-retries 15
+    env:
+      DATABASE_URL: postgresql://postgres@127.0.0.1:5432/clubflow_test
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install and run server tests
+        shell: bash
+        run: |
+          if [ -d src/server ]; then cd src/server; else cd server; fi
+          npm ci --ignore-scripts
+          npm run seed
+          npm run seed
+          report="$RUNNER_TEMP/clubflow-server-tests.tap"
+          if ! NODE_OPTIONS=--test-reporter=tap npm test 2>&1 | tee "$report"; then
+            # Surface test names and assertion diagnostics in the public Checks view.
+            awk '/^not ok|^[[:space:]]+(error:|expected:|actual:)|^[[:space:]].*(Error:|AssertionError|does not exist|violates | !== )/ {print "::error::" $0}' "$report"
+            exit 1
+          fi
+
+  contract:
+    name: Mock and API contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Run the project's test command
+        shell: bash
+        run: |
+          # The development branch keeps the app in src/; submission branches use the root.
+          if [ -f src/package.json ]; then cd src; fi
+          npm test

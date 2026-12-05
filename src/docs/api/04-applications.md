@@ -4,6 +4,8 @@ Covers steps C5 (application submission), C6 (applicant application tracking), C
 Each application belongs to one student and one position inside `campaign-media-2026`. Applying to two positions creates two independent application records (`A01`, `A02`). Screening or outcome changes on one never affect the other.
 Dates and times are local Vietnam time (`YYYY-MM-DDTHH:mm`).
 
+Quang's PA4 seed keeps A01–A08. Student B owns A09 for Content, already rejected. There are 9 applications from 8 applicants: 4 submitted, 3 shortlisted, 2 rejected, 0 pass and 0 fail. The first new submission receives A10 automatically; reseeding restores these counts and the allocator.
+
 ## Fields and rules
 
 - **Submission (`POST /api/applications`)**: Applicant role only (`403` for other roles). Accepts `multipart/form-data` with fields:
@@ -21,7 +23,7 @@ Dates and times are local Vietnam time (`YYYY-MM-DDTHH:mm`).
   - Returns `400` (`VALIDATION`) with field-level messages for missing/invalid fields, >300 words, non-PDF or >5 MB CV.
 - **Applicant reads (`GET /api/applications/mine`, `GET /api/applications/:id`)**:
   - Applicants see only their own applications (`403` when reading another applicant's application).
-  - `internalNote` is omitted for Applicants.
+  - Only Executive responses can include `internalNote`. Applicant and Interviewer responses omit both the key and its contents at every depth, even when a note is empty.
   - `interview` is `null` until `confirmed` is `true`, after which confirmed slot/room details appear.
   - `outcome` (`"pass"` | `"fail"` | `null`) is hidden (`null`) from Applicants until `outcomePublished` is `true`.
 - **Executive list & CSV (`GET /api/applications`, `GET /api/applications/export`)**:
@@ -35,6 +37,18 @@ Dates and times are local Vietnam time (`YYYY-MM-DDTHH:mm`).
   - Executive only. Body: `{ status?: "submitted" | "shortlisted" | "rejected", internalNote?: string }`.
   - Updating the screening status or internal note after `confirmed: true` returns `409` (`LOCKED`). `internalNote` max 2000 chars.
 Outcomes are defined in [08-outcomes](08-outcomes.md).
+
+```http
+GET /api/applications/mine
+Authorization: Bearer {{token:studentB}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"applications":[{"id":"A09","applicantId":"u-studentb","positionId":"position-content","status":"rejected", …}],"confirmed":false}
+```
 
 ```http
 GET /api/applications/mine
@@ -116,7 +130,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"applications":[{"id":"A01","campaignId":"campaign-media-2026","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","applicantId":"u-studenta","studentName":"Student A","studentId":"24127001","email":"studenta@clubflow.test","year":"Năm 2","major":"Công nghệ thông tin","motivation":"…","cvFileName":"StudentA_Content_CV.pdf","slotIds":["slot-am1"],"status":"submitted","internalNote":"…","submittedAt":"…","interview":null,"assessment":null,"outcome":null,"outcomePublished":false}, …],"total":…,"page":1,"limit":5,"totalPages":…,"stats":{"total":…,"submitted":…,"shortlisted":…,"rejected":…,"pass":…,"fail":…,"uniqueApplicants":…},"confirmed":false}
+{"applications":[{"id":"A01","campaignId":"campaign-media-2026","positionId":"position-content","positionName":"Sáng tạo nội dung","departmentName":"Ban Nội dung","applicantId":"u-studenta","studentName":"Student A","studentId":"24127001","email":"studenta@clubflow.test","year":"Năm 2","major":"Công nghệ thông tin","motivation":"…","cvFileName":"StudentA_Content_CV.pdf","slotIds":["slot-am1"],"status":"submitted","internalNote":"A01 screening: verify the writing sample at interview.","submittedAt":"…","interview":null,"assessment":null,"outcome":null,"outcomePublished":false}, …],"total":4,"page":1,"limit":5,"totalPages":1,"stats":{"total":9,"submitted":4,"shortlisted":3,"rejected":2,"pass":0,"fail":0,"uniqueApplicants":8},"confirmed":false}
 ```
 
 > `GET /api/applications/export` (Executive) returns `200 OK` with `Content-Type: text/csv; charset=utf-8` and `Content-Disposition: attachment; filename="clubflow-applications.csv"`. Calling as a non-Executive returns `403`:
@@ -248,6 +262,39 @@ Content-Disposition: inline; filename="A01.pdf"; filename*=UTF-8''StudentA_Conte
 
 The response body is the demo PDF.
 
+Student B can apply for a different position. This example runs while intake is open. Review the resulting application before continuing to the scheduling walkthrough.
+
+```sh
+curl -s -X POST \
+  -H "Authorization: Bearer {{token:studentB}}" \
+  -F "positionId=position-comms" -F "studentName=Student B" -F "studentId=24127002" \
+  -F "email=studentb@clubflow.test" -F "year=Year 2" -F "major=Computing" \
+  -F "motivation=I would like to help the club." -F "slotIds=slot-am1" \
+  -F "cv=@{{file:student-b.pdf:1KB}}" /api/applications
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"application":{"id":"A10","applicantId":"u-studentb","positionId":"position-comms","status":"submitted", …}}
+```
+
+```http
+PATCH /api/applications/A10/screening
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status":"rejected"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A10","status":"rejected", …}}
+```
+
 After screening, advance the shared mock clock beyond the published application deadline before confirming the interview schedule.
 
 ```http
@@ -266,6 +313,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+2026-12-05 — Quang approved rejected A09 for Student B and a private note on A01. The examples start from the seed, create A10 through the API and review it so subsequent scheduling examples keep the original shortlist.
 
 2026-11-30 — Added successful CSV and PDF examples while retaining their 403 cases. The demo advances the clock after screening and preserves the C3 dates.
 

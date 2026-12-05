@@ -26,6 +26,7 @@ On PowerShell, set `$env:MOCK_MODE='slow'` before starting the mock to see the l
 |---|---|---|---|
 | exec | executive | exec@clubflow.test | exec-demo |
 | studentA | applicant | studenta@clubflow.test | studenta-demo |
+| studentB | applicant | studentb@clubflow.test | studentb-demo |
 | int-content | interviewer | int-content@clubflow.test | int-content-demo |
 | int-comms | interviewer | int-comms@clubflow.test | int-comms-demo |
 

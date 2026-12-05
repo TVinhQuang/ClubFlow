@@ -1,3 +1,5 @@
 # PA5 · Harness và hồ sơ AI
 
-Thư mục làm việc cho hồ sơ kiểm tra, AI log và bản tự chấm PA5. Cấu hình CI của repo nằm trong `.github/workflows/` khi nhóm thiết lập các lệnh kiểm tra. Xem [quy cách nhánh nộp](../../README.md#nhánh-nộp) cho bản build demo PA6.
+Nhóm lưu bằng chứng CI của seed, R1 và C4 trong [HARNESS.md](HARNESS.md). Mỗi lần push lên nhánh phát triển đều chạy hai job, gồm bộ mock với các ví dụ hợp đồng và bộ test HTTP Express trên PostgreSQL 17. [Workflow GitHub Actions](../../.github/workflows/clubflow.yml)
+
+Xem [quy cách nhánh nộp](../../README.md#nhánh-nộp) cho bản build demo PA6.
