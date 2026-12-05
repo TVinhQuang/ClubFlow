@@ -1,5 +1,29 @@
 # ClubFlow Express backend
 
+## Team
+
+- Trần Vinh Quang, 24127523 — seed, authentication and database foundation.
+- Lê Tấn Thành, 24127540 — applications, CVs and outcomes.
+- Nguyễn Thái Cường, 24127336 — scheduling and interview assessments.
+
+## Run the seed milestone
+
+Use Node 22.12 or later and a PostgreSQL 17 database for ClubFlow. From the application folder, enter `server/`, run `npm ci --ignore-scripts`, copy `.env.example` to `.env` and set the following values:
+
+| Variable | Meaning |
+| --- | --- |
+| DATABASE_URL | Connection URL to the project's PostgreSQL database. The seed transaction restores the ClubFlow tables in the connection's schema. |
+| PORT | HTTP listener port, normally 3001. |
+| JWT_SECRET | A private signing key supplied by the operator. An empty value prevents startup. |
+| APP_TODAY | Demo time in Vietnam, initially `2026-11-30T12:00`. |
+| UPLOAD_DIR | Private storage for submitted CVs, outside the source tree. Seeded records use the bundled sample PDF. |
+
+Run `npm run seed`, then `npm start`. In a second terminal run `npm test` from `server/` with a connection that can create a temporary test schema. Tests start their own HTTP server and isolate their data from the seeded application. Re-running the seed restores the demo records and removes uploaded PDFs previously recorded by those applications.
+
+## Data model for this milestone
+
+The schema lives in `server/src/schema.sql`. All nine applications reference an applicant and a position in the same campaign. The six PA3 fixture applicants behind A03–A08 have applicant records without login passwords. The five demo accounts sign in with the credentials below. A campaign owns the numeric application counter. Submission locks the campaign row and commits the increment and insert together, so duplicate or rolled-back writes do not consume the next number. Only the Executive projection selects the screening note.
+
 ## Seed and role checks
 
 Quang approved A01–A08 from PA3, plus A09 for Student B (Content, rejected). The first successful new submission starts at A10. Student A owns A01 and A02. The initial screening note on A01 is exactly:
