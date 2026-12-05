@@ -85,6 +85,15 @@ jobs:
           export PLAYWRIGHT_BROWSERS_PATH="$PWD/.tmp/c2-browser/browsers"
           node --test checks/express-foundation.mjs
 
+      - name: Built client across the four PA3 mock modes
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          if [ -d src/client ]; then cd src; fi
+          export CLUBFLOW_PLAYWRIGHT="$PWD/.tmp/c2-browser/node_modules/playwright/index.mjs"
+          export PLAYWRIGHT_BROWSERS_PATH="$PWD/.tmp/c2-browser/browsers"
+          node checks/browser-foundation.mjs
+
   contract:
     name: Mock and API contract
     runs-on: ubuntu-latest

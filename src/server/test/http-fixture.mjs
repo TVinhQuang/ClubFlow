@@ -49,6 +49,9 @@ after(async () => {
 export function seed(startingMinute = env.APP_TODAY) {
   return promisify(execFile)(process.execPath, ['src/seed.mjs'], { cwd, env: { ...env, APP_TODAY: startingMinute } });
 }
+export function migrate() {
+  return promisify(execFile)(process.execPath, ['src/migrate.mjs'], { cwd, env });
+}
 beforeEach(() => restartServer({ reseed: true }));
 export async function login(name) {
   const response = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
