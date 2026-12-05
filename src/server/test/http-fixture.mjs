@@ -28,12 +28,11 @@ before(async () => {
   await mkdir(scratch, { recursive: true });
   uploads = await mkdtemp(join(scratch, 'seed-test-'));
   env = { ...process.env, DATABASE_URL: url.href, JWT_SECRET: key, APP_TODAY: '2026-11-30T12:00', UPLOAD_DIR: uploads, PORT: '0' };
-  server = await startTestServer(env);
-  base = server.base;
 });
 
-export async function restartServer() {
-  await server.stop();
+export async function restartServer({ reseed = false } = {}) {
+  await server?.stop();
+  if (reseed) await seed();
   server = await startTestServer(env);
   base = server.base;
 }
@@ -50,7 +49,7 @@ after(async () => {
 export function seed(startingMinute = env.APP_TODAY) {
   return promisify(execFile)(process.execPath, ['src/seed.mjs'], { cwd, env: { ...env, APP_TODAY: startingMinute } });
 }
-beforeEach(() => seed());
+beforeEach(() => restartServer({ reseed: true }));
 export async function login(name) {
   const response = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: name + '@clubflow.test', password: name + '-demo' }) });

@@ -9,7 +9,7 @@ jobs:
   seed:
     name: Express seed and access (PostgreSQL 17)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     services:
       postgres:
         image: postgres:17
@@ -32,6 +32,7 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - name: Install and run server tests
+        timeout-minutes: 5
         shell: bash
         run: |
           if [ -d src/server ]; then cd src/server; else cd server; fi
@@ -44,6 +45,36 @@ jobs:
             awk '/^not ok|^[[:space:]]+(error:|expected:|actual:)|^[[:space:]].*(Error:|AssertionError|does not exist|violates | !== )/ {print "::error::" $0}' "$report"
             exit 1
           fi
+
+      - name: Build the client and install the C2 browser
+        shell: bash
+        run: |
+          if [ -d src/client ]; then cd src; fi
+          npm --prefix client ci
+          npm run build
+          tools_dir="$PWD/.tmp/c2-browser"
+          npm install --prefix "$tools_dir" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          PLAYWRIGHT_BROWSERS_PATH="$tools_dir/browsers" "$tools_dir/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+
+      - name: C2 session expiry on the built client and seeded Express API
+        shell: bash
+        timeout-minutes: 2
+        env:
+          APP_TODAY: '2026-11-30T12:00'
+          PORT: '3001'
+        run: |
+          if [ -d src/client ]; then cd src; fi
+          tools_dir="$PWD/.tmp/c2-browser"
+          export CLUBFLOW_PLAYWRIGHT="$tools_dir/node_modules/playwright/index.mjs"
+          export PLAYWRIGHT_BROWSERS_PATH="$tools_dir/browsers"
+          (cd server && JWT_SECRET="$(openssl rand -hex 32)" exec node src/start.mjs) &
+          api_pid=$!
+          (cd client && exec node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort) &
+          preview_pid=$!
+          trap 'kill "$preview_pid" "$api_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 30 --retry-delay 1 --retry-all-errors --retry-max-time 30 --max-time 2 \
+            --output /dev/null http://127.0.0.1:4173/api/campaigns/current
+          node checks/session-expiry.mjs http://127.0.0.1:4173
 
   contract:
     name: Mock and API contract
