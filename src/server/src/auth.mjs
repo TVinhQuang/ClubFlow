@@ -2,13 +2,14 @@ import jwt from 'jsonwebtoken';
 import { scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { pool } from './db.mjs';
+import { jwtSecret as secret } from './config.mjs';
 import { loginErrors } from '../../shared/validation.js';
 import { ApiError, validate } from '../../mock/http.mjs';
 
 const derive = promisify(scrypt);
-const secret = process.env.JWT_SECRET;
 if (!secret?.trim()) throw new Error('JWT_SECRET is required.');
 const roles = ['applicant', 'interviewer', 'executive'];
+const maxSessionSeconds = 24 * 60 * 60;
 export async function login(req, res) {
   const body = req.body ?? {};
   validate(loginErrors(body));
@@ -27,6 +28,9 @@ export function allow(...allowed) {
       if (!match) throw new Error();
       const token = jwt.verify(match[1],secret,{algorithms:['HS256']});
       if (typeof token.sub !== 'string' || !roles.includes(token.role)) throw new Error();
+      const { iat, exp } = token;
+      if (!Number.isSafeInteger(iat) || !Number.isSafeInteger(exp) ||
+          iat > Math.floor(Date.now() / 1000) || exp <= iat || exp - iat > maxSessionSeconds) throw new Error();
       req.user = {id:token.sub, role:token.role};
     } catch {
       return next(new ApiError(401,'UNAUTHORIZED','Vui lòng đăng nhập.'));

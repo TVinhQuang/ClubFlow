@@ -2,8 +2,9 @@ import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
+import { uploadDir } from './config.mjs';
 
-const root = resolve(process.env.UPLOAD_DIR ?? './uploads');
+const root = resolve(uploadDir);
 export const samplePdf = fileURLToPath(new URL('../../mock/data/sample-cv.pdf', import.meta.url));
 export function uploadPath(key) { return join(root, key + '.pdf'); }
 export async function storePdf(bytes) {

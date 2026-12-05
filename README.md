@@ -1,38 +1,38 @@
 # ClubFlow
 
-Nhóm phát triển ClubFlow trong [src/](src/README.md). Mỗi mốc học phần có một thư mục hồ sơ riêng. AI log và báo cáo tự chấm được cập nhật trực tiếp trong thư mục của mốc đang làm.
+The shared application is in [src/](src/README.md). Each milestone has its own AI log and self-assessment. All three members follow the [team working agreement](AGENTS.md).
 
-## Thành viên và phân công dự kiến cho PA4–PA5
+## PA4 and PA5 responsibilities
 
-| Thành viên | MSSV | PA4 · Backend Express | PA5 · Kiểm tra và hồ sơ AI |
+| Member | Student ID | PA4 implementation and verification | PA5 evidence |
 | --- | --- | --- | --- |
-| Trần Vinh Quang | 24127523 | Nền tảng Express, database và seed 5 tài khoản, JWT, chiến dịch và cấu hình phỏng vấn (C1–C4). Phụ trách R1 và S1–S3. | Thiết lập GitHub Actions chạy các lệnh của nhóm trên mỗi push. Ghi lịch sử thay đổi quy ước, giữ bằng chứng các lần CI chạy và phối hợp chốt bản demo. |
-| Lê Tấn Thành | 24127540 | Nộp và duyệt hồ sơ, upload và đọc CV, kết quả và thông báo (C5–C7, C11). Phụ trách R2–R4, S4–S5 và phần công bố kết quả của R8. | Thiết lập lệnh kiểm tra định dạng và lint. Đối chiếu AI log tích lũy với bản đã nộp, tổng hợp những thao tác do thành viên trực tiếp quyết định và thực hiện. |
-| Nguyễn Thái Cường | 24127336 | Sinh, sửa và xác nhận lịch, xử lý xung đột, đánh giá phỏng vấn (C8–C10). Phụ trách R5–R7, phần đánh giá của R8 và quyền interviewer trong S4. | Phụ trách lệnh chạy test, tổng hợp các lỗi có bằng chứng và commit sửa. Chạy lại các lệnh trên bản sao sạch của tag `final` để lấy kết quả cho `checks/gates-final.txt`. |
+| Trần Vinh Quang | 24127523 | Express, PostgreSQL, five-account seed, JWT, campaigns and interview setup (C1–C4). Owns R1 and S1–S3 on the foundation endpoints. | Maintain GitHub Actions and the rules history, retain CI evidence and coordinate the demo build. |
+| Lê Tấn Thành | 24127540 | Applications, screening, CV upload and download, outcomes and notifications (C5–C7, C11). Owns R2–R4, S4–S5, outcome publication under R8 and S1 verification for CSV export. | Add format and lint checks, reconcile cumulative logs against earlier submissions and document decisions made by members. |
+| Nguyễn Thái Cường | 24127336 | Generate, edit and confirm the schedule, resolve conflicts and assess interviews (C8–C10). Owns R5–R7, the assessment portion of R8 and interviewer access under S4. | Maintain the test command, document incidents and fixes, and capture `checks/gates-final.txt` from a clean checkout of the final tag. |
 
-Quang bàn giao tài khoản, khung giờ, phòng và phân công interviewer. Thành bàn giao danh sách hồ sơ Shortlisted theo `applicationId`. Cường trả lịch đã xác nhận và đánh giá theo cùng ID để Thành hiển thị kết quả. Khi xác nhận lịch thành công, cả ba phần cùng áp dụng trạng thái khóa.
+Quang provides accounts, available times, rooms and interviewer assignments. Thành passes shortlisted applications to Cường by `applicationId`. Cường returns confirmed interviews and assessments under the same IDs for Thành's outcome flow. All three modules enforce the confirmation lock.
 
-Mỗi người tự commit test đỏ trước phần code làm test xanh, ghi AI log khi làm và bổ sung bằng chứng cho các dòng mình phụ trách trong `BACKEND.md` và `HARNESS.md`.
+Each owner records genuine test failures before repairs, records regressions that pass at first run, and adds evidence to the milestone AI log, `BACKEND.md` and `HARNESS.md`. See the [PA4 handoff](pa/PA4/README.md).
 
-## Hồ sơ theo mốc
+## Milestone records
 
-| Mốc | Hồ sơ của nhóm |
+| Milestone | Team records |
 | --- | --- |
-| [PA1](pa/PA1/) | Đề xuất ban đầu và wireframe |
-| [PA2](pa/PA2/) | Prototype, AI log và báo cáo tự chấm |
-| [PA3](pa/PA3/) | Frontend React, brief và hồ sơ bàn giao |
-| [PA4](pa/PA4/) | Backend Express và bằng chứng kiểm thử |
-| [PA5](pa/PA5/) | Quy trình kiểm tra, AI log và báo cáo tự chấm |
+| [PA1](pa/PA1/) | Proposal and wireframes |
+| [PA2](pa/PA2/) | Prototype, AI log and self-assessment |
+| [PA3](pa/PA3/) | React frontend, brief and handoff |
+| [PA4](pa/PA4/) | Express backend and verification evidence |
+| [PA5](pa/PA5/) | Test harness, AI dossier and self-assessment |
 
-## Phát triển
+## Development
 
-Từ gốc repo, chạy `cd src`. Xem [hướng dẫn chạy ứng dụng](src/README.md) và [hợp đồng API](src/docs/api/README.md). Git theo dõi lịch sử của cả mã và tài liệu. Các ZIP đã nộp, cache kiểm thử và bản tải về của giáo trình được giữ trên máy.
+From the repository root, run `cd src`. The [application guide](src/README.md) covers setup, and the [API index](src/docs/api/README.md) lists the resource contracts. Git tracks the code and documentation. Course downloads, test caches and previously submitted ZIPs are kept locally.
 
-## Nhánh nộp
+## Submission branches
 
-| Nhánh | Bố cục khi chốt bài |
+| Branch | Marking checkout |
 | --- | --- |
-| `submit/pa4` | Nội dung ứng dụng ở gốc repo cùng `BACKEND.md`, `brief.md`, quy ước backend, log tích lũy đến PA4 và báo cáo tự chấm 10 tiêu chí. |
-| `submit/pa5` | Cùng bản build dùng cho demo PA6, quy ước dự án, workflow CI, `HARNESS.md`, bằng chứng trong `checks/`, log cả dự án và báo cáo tự chấm 6 tiêu chí. |
+| `submit/pa4` | Application at the repository root, `BACKEND.md`, brief, backend rules, cumulative log through PA4 and ten-criterion self-assessment. |
+| `submit/pa5` | Same build as the PA6 demo, project rules, CI workflow, `HARNESS.md`, evidence in `checks/`, full-project log and six-criterion self-assessment. |
 
-Khi chuẩn bị nộp, lấy cùng commit phát triển đã kiểm tra cho cả hai nhánh. Trên nhánh nộp, `client/`, `server/` và `docs/api/` nằm ngay ở gốc. Giữ các mục AI log đã nộp và nối tiếp theo thứ tự. Build lại `client/dist/` cho bản nộp. Đặt tag `final` trên commit demo PA5 khi nhóm chốt bản build.
+Prepare both branches from the same verified development commit. Place `client/`, `server/` and `docs/api/` at the submission root. Append new entries to the submitted logs in order and rebuild `client/dist/`. Once the team approves the demo build, a member tags the PA5 commit `final`.

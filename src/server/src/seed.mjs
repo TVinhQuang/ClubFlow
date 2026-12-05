@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { scryptSync } from 'node:crypto';
 import { pool, transaction } from './db.mjs';
+import { initialDemoMinute } from './config.mjs';
 import { publicProfile } from './profile.mjs';
 import { removePdf } from './storage.mjs';
 import { applyPa4Seed } from '../../shared/demo-seed.mjs';
@@ -23,7 +24,8 @@ try {
     await client.query(schema);
     await client.query('LOCK TABLE campaigns IN ACCESS EXCLUSIVE MODE');
     const files = await client.query('SELECT cv_key FROM applications WHERE cv_key IS NOT NULL');
-    await client.query('TRUNCATE interviews, applications, positions, campaigns, applicants, users');
+    await client.query('TRUNCATE interviews, applications, positions, campaigns, applicants, users, demo_clock');
+    await client.query('INSERT INTO demo_clock (minute) VALUES ($1)', [initialDemoMinute()]);
     const people = new Map();
     for (const app of applications) people.set(app.applicantId, [app.applicantId, 'applicant', app.studentName, app.email, null]);
     for (const account of accounts) {

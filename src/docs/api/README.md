@@ -1,5 +1,5 @@
 # ClubFlow API
-Base path `/api`. Send `Authorization: Bearer <token>` after sign-in. Public reads also work without credentials. All dates in the campaign are local Vietnam time in YYYY-MM-DDTHH:mm format. Identifiers are opaque strings. One active campaign has a working draft and an independent published snapshot. All mutations act on the same in-memory state.
+Base path `/api`. Send `Authorization: Bearer <token>` after sign-in. Public reads also work without credentials. All dates in the campaign are local Vietnam time in YYYY-MM-DDTHH:mm format. Identifiers are opaque strings. One active campaign has a working draft and an independent published snapshot. The mock shares state in memory. Express persists campaign data and the demo clock in PostgreSQL.
 | Method | Path | Allowed roles | Resource |
 |---|---|---|---|
 | POST | `/api/auth/login` | Public | [01-auth](01-auth.md) |
@@ -32,6 +32,8 @@ Base path `/api`. Send `Authorization: Bearer <token>` after sign-in. Public rea
 JSON errors use `{"error":{"code":"VALIDATION","message":"…","fields":{"name":"…"}}}`. Every error has all three keys. Fields is empty for non-field errors. Indexed field paths use dots, e.g. `departments.0.positions.0.quota`. 200 success, 400 invalid fields or malformed JSON, 401 missing/invalid credentials, 403 wrong role, 404 unknown resource, 409 confirmed/locked, 500 server failure. Successful sign-in is available even in simulated error mode.
 
 ## Changes
+
+2026-12-05 — The Executive clock endpoint also applies to Express. The seed takes its initial value from APP_TODAY; a server restart retains the current value. See [00-demo-clock](00-demo-clock.md) for the examples and lifecycle.
 
 2026-12-05 — PA4 starts with nine applications from eight applicants. Student B owns rejected A09. The first successful submission from this state receives A10. Executive-only screening notes are omitted from every applicant and interviewer response.
 

@@ -4,6 +4,8 @@ Covers steps C8 (generate and adjust a draft schedule) and C9 (approve and confi
 
 ## Storage and computed fields
 
+To replay this file from a fresh default seed, first run the examples in [04-applications](04-applications.md) against the same server. They finish screening and use the Executive account to advance the clock to `2026-11-30T22:01`, one minute after intake closes. Then run this file on that data. On Express the selected time survives a restart. [Demo clock](00-demo-clock.md)
+
 - Only **placed rows** are stored, in `state.schedule.rows`, each as `{applicationId, startsAt, endsAt, roomId, interviewerId}`. `state.schedule` also keeps `settings` (`{date, windowStart, windowEnd, duration}` of the last generation, or `null`), `savedAt` and `confirmedAt`. The mock starts from `{settings: null, rows: [], savedAt: null, confirmedAt: null}`.
 - Every answer lists **one row per Shortlisted application**, in ascending application ID. A Shortlisted application without a stored row is `unassigned`. `state`, `reason`, `conflicts` and `warnings` are **computed on every read** from the stored rows, the applications and the interview setup. They are never stored, so a later change to the applications or the setup shows up on the next read.
 - A **successful confirmation** sets `confirmedAt` and `state.campaign.confirmed = true` in the same operation. From then on, writes to the campaign (C3), the interview setup (C4) and the schedule (generate, save, confirm) return `409` `LOCKED`, and the screening status of an application cannot change. A **refused confirmation changes nothing**.
@@ -243,6 +245,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+2026-12-05 — Use the shared Executive clock for the intake-closed check on both backends. Advancing time satisfies only the time condition; screening and placement still have their own checks.
 
 2026-11-30 — Generation writes the chosen duration to C4 and C8 together. Save and confirm refuse a draft built for an earlier C4 configuration with `409 SCHEDULE_STALE`. The examples advance the shared mock clock without changing the deadline.
 

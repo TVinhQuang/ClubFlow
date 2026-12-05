@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {spawn, spawnSync} from 'node:child_process';
 import {once} from 'node:events';
+import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 const clientRoot = new URL('../client/', import.meta.url);
@@ -422,11 +423,17 @@ async function teamFlow() {
         })()
       ]);
       assert.equal(pdf.headers()['content-type'],'application/pdf');
-      assert.match((await pdf.body()).toString('latin1'),/^%PDF-/);
       const preview=drawer.locator('iframe[title="Xem trước CV A01"]');
       await preview.waitFor();
       const blobUrl=await preview.getAttribute('src');
       assert.match(blobUrl,/^blob:/);
+      const displayedBytes = await page.evaluate(async url => {
+        const response = await fetch(url);
+        return Array.from(new Uint8Array(await response.arrayBuffer()));
+      }, blobUrl);
+      const displayedPdf = Buffer.from(displayedBytes);
+      assert.match(displayedPdf.toString('latin1', 0, 5), /^%PDF-/);
+      assert.deepEqual(displayedPdf, await readFile(new URL('../mock/data/sample-cv.pdf', import.meta.url)));
       assert.equal(await drawer.getByRole('link',{name:'Mở PDF trong tab mới'}).getAttribute('href'),blobUrl);
       await fitOpenState();
       const note=page.getByLabel('Ghi chú nội bộ');

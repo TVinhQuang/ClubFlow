@@ -1,4 +1,4 @@
-import {createContext,useCallback,useContext,useState} from 'react';
+import {createContext,useCallback,useContext,useEffect,useRef,useState} from 'react';
 import {Navigate,useLocation} from 'react-router-dom';
 import {request} from './api.js';
 const Session = createContext(null);
@@ -13,16 +13,38 @@ function readSession() {
 export function SessionProvider({children}) {
   const location = useLocation();
   const [session,setSession] = useState(readSession);
-  const api = useCallback((path, options) => request(path,{...options,token:session?.token}),[session]);
+  const activeSession = useRef(session);
+  const api = useCallback(async (path, options) => {
+    try {
+      return await request(path,{...options,token:session?.token});
+    } catch (error) {
+      // A late response from a previous sign-in must not clear the new session.
+      if (error.status === 401 && session?.token && activeSession.current === session) {
+        activeSession.current = null;
+        sessionStorage.removeItem(key);
+        setSession({expired:true});
+      }
+      throw error;
+    }
+  },[session]);
+  useEffect(() => {
+    if (session?.expired && location.pathname === '/login') setSession(null);
+  },[session,location.pathname]);
   async function signIn(body) {
     const result = await request('/api/auth/login',{method:'POST',body});
     sessionStorage.setItem(key,JSON.stringify(result));
+    activeSession.current = result;
     setSession(result);
     return result.user;
   }
   function signOut() {
+    activeSession.current = null;
     sessionStorage.removeItem(key);
     setSession({signedOutAt:location.key});
+  }
+  if (session?.expired && location.pathname !== '/login') {
+    const from = location.pathname + location.search + location.hash;
+    return <Navigate replace to="/login" state={{from,sessionExpired:true}}/>;
   }
   return <Session.Provider value={{user:session?.user,signedOutAt:session?.signedOutAt,api,signIn,signOut}}>{children}</Session.Provider>;
 }

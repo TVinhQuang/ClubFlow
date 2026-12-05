@@ -7,7 +7,8 @@ export function Login() {
   const {signIn,user}=useSession(), location=useLocation();
   const [values,set]=useState({email:'',password:''});
   const [tried,tryForm]=useState(false),[busy,setBusy]=useState(false);
-  const [message,setMessage]=useState(''),[server,setServer]=useState({});
+  const [message,setMessage]=useState(location.state?.sessionExpired ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' : '');
+  const [server,setServer]=useState({});
   const errors=tried?{...loginErrors(values),...server}:{};
   const from=location.state?.from;
   const destination=typeof from==='string' && /^\/(?!\/)/.test(from) ? from : homes[user?.role];

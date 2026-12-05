@@ -1,3 +1,7 @@
+CREATE TABLE IF NOT EXISTS demo_clock (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+  minute text COLLATE "C" NOT NULL
+);
 CREATE TABLE IF NOT EXISTS users (
   id text PRIMARY KEY,
   role text NOT NULL CHECK (role IN ('executive','applicant','interviewer')),

@@ -62,10 +62,108 @@ By hand: Quang approved the seed contents, permissions and ID behavior. Codex wr
 
 ### 2026-12-05 — Capture the R1 red and implementation runs
 
-Quang selected the team branch for the R1 evidence. Codex pushed test `fb3f840` first and read the public PostgreSQL annotations. The first invalid publication returned HTTP 404 where the campaign contract required 400. Codex then pushed implementation `228c427` with the same tests and contract. The local mock suite passed 22/22, and nine Express permission requests returned their expected 401 or 403. GitHub supplies PostgreSQL 17 for the database-backed checks.
-
-The [red run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516171890) failed only in Express/PostgreSQL. The [green run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516258856) passed both jobs. These runs cover the PA4 milestone.
+Tool: OpenAI Codex.
+Asked for: Capture R1 test-first evidence on the team branch during PA4.
+Kept: The contract and test from `fb3f840`. The existing CI workflow recorded 404 for the first invalid publication where the contract required 400.
+Changed: Codex pushed `228c427` separately and linked the two hosted runs. The mock stayed green on both. Locally 22/22 mock tests and nine Express permission requests passed.
+Rejected: No separate rejection was recorded for this task.
+By hand: Quang selected the team branch and authorized the push. Codex performed the pushes and read the PostgreSQL annotations. [Red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516171890) · [Green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516258856)
 
 ### 2026-12-05 — Team dossier publication and the C4 test-first evidence
 
-Quang authorized pushing the PA4 and PA5 working dossiers to `pa4/backend`. Codex scoped `1ec7f41` to the two PA folders. For C4, Codex used the existing two-job workflow. Commit `ceae6be` exposed the missing Express route with 404 instead of 400 for a 25-minute interview. Both jobs passed on implementation `4029621`. The generated schedule in the C4 test is a database fixture for Cường's handoff. The team has yet to demonstrate the C4-to-C8 flow through both real APIs. [Red CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517510274) · [Green CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517781959)
+Tool: OpenAI Codex.
+Asked for: Publish the PA4/PA5 working dossiers on `pa4/backend` and preserve C4 test-first evidence.
+Kept: The two-job workflow. Test commit `ceae6be` exposed the missing Express route when a 25-minute duration returned 404 instead of 400.
+Changed: Codex scoped dossier commit `1ec7f41` to the PA folders and recorded both jobs passing at `4029621`.
+Rejected: No separate rejection was recorded. The generated schedule in the C4 test was a fixture. Real integration with C8 remained for the team.
+By hand: Quang authorized publication. Codex pushed the files and checked CI. [Red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517510274) · [Green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517781959)
+
+### 2026-12-05 — Put the human test review into the team rules
+
+Tool: OpenAI Codex.
+Asked for: Combine the two sets of rules and prepare the remaining PA4 and PA5 handoff.
+Kept: Quang's rule that a member inspects and commits the failing test before requesting its fix. Codex also retained the original one-FK-at-a-time rule and mapped the new checks in BACKEND.
+Changed: The local startup probe now uses the contracted POST route. The optional browser check records its observed URL after a 401.
+Rejected: Reporting an inferred PostgreSQL or CI result for new working-tree tests. Historical CI evidence belongs to the earlier commits.
+By hand: Quang provided the new rules. The member review, commit and push for this handoff are pending.
+
+### 2026-12-05 — Verify the same C2 check before and after the fix
+
+Tool: OpenAI Codex.
+Asked for: Record the C2 red-to-green result after the team member's test review.
+Kept: The original browser test and its assertions for the login URL, visible expiry notice and signed-out UI.
+Changed: Codex recorded the observed exit codes, test blob and verified production bundle in HARNESS.
+Rejected: Counting the first redirect as a pass. The test still failed because the login notice was missing.
+By hand: Trần Vinh Quang reviewed and committed just the test as `15a228a`. Codex replayed it before the repair and after rebuilding. The green result is local; a team member still owns the implementation commit and push. [C2 session expiry](HARNESS.md#c2-session-expiry)
+
+### 2026-12-05 — Prepare the C2 check for the PostgreSQL CI job
+
+Tool: OpenAI Codex.
+Asked for: Verify Quang's C2 commit and continue the harness work.
+Kept: The existing browser assertions and five-minute server test step.
+Changed: Codex added client build, browser setup and the C2 command to the working copy of the PostgreSQL job. YAML and Bash syntax checks passed. The previous workflow ran the two existing jobs successfully on `5a351ff`; the added browser step awaits a push.
+Rejected: Using a previous green job as evidence that the new browser step ran.
+By hand: Quang approved the fix and committed it separately after the test. [Run on the fix](https://github.com/TVinhQuang/ClubFlow/actions/runs/47524155752) · [C2 evidence](HARNESS.md#c2-session-expiry)
+
+### 2026-12-05 — Replay the contract after the clock decision
+
+Tool: OpenAI Codex.
+Asked for: Record the team's shared-clock decision while preparing the PA4 handoff.
+Kept: The checker and the reviewed application, schedule and assessment responses.
+Changed: Codex added clock examples and documented the API calls that prepare a fresh seed for the schedule and interview examples. The mock passed all 58 examples in the normal checker and the clock file passed 3/3 with strict values.
+Rejected: Counting the mock replay as evidence for Express restart persistence. The optional strict check also flags two file downloads because their response blocks show headers and omit the binary or CSV body.
+By hand: Trần Vinh Quang selected Executive-only updates, reset on seed and persistence on restart. The Express tests and the member's commits are pending. [Replay results](HARNESS.md#demo-clock-contract-replay)
+
+### 2026-12-05 — Capture the first Express clock failures
+
+Tool: OpenAI Codex.
+Asked for: Verify the contract commit and retain evidence as PA4 work continues.
+Kept: The existing PostgreSQL 17 CI job and its server test command. It discovers the new clock files automatically.
+Changed: The test fixture now supports a seed with a specified start time. The access test uses the same Express process launcher and can run locally before database setup.
+Rejected: Recording a hosted result before the test commit is pushed, or attributing the database setup error to Express clock behavior.
+By hand: Quang approved and committed the contract as `114e8a3`. Codex ran the access check on that backend. The member's test review, commit and push are pending. [Local results](HARNESS.md#express-clock-before-implementation)
+
+### 2026-12-05 — Verify the clock test commit and replay the repair
+
+Tool: OpenAI Codex.
+Asked for: Continue PA4 and preserve the PA5 evidence after the test push.
+Kept: Both clock test files from `703909b` and the existing CI commands.
+Changed: Recorded the hosted PostgreSQL failure and the local replay. Both access cases returned 401 after the repair. All 22 mock tests passed, including 58 contract examples.
+Rejected: Using the mock result or a local access check as evidence that PostgreSQL persisted the selected minute.
+By hand: Quang reviewed, committed and pushed the tests before implementation. Codex verified the GitHub SHA and job conclusions. [Test run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47536011339)
+
+### 2026-12-05 — Close the clock Red to Green record
+
+Tool: OpenAI Codex.
+Asked for: Check the reviewed implementation on GitHub and continue the harness handoff.
+Kept: The red and green job links and the order of the contract, test and implementation commits.
+Changed: Linked the passing PostgreSQL job to the clock checks in HARNESS and the two working self-assessments. Checked the pending workflow syntax and replayed all four foundation files independently on fresh mocks, with 13 successful examples in total.
+Rejected: Crediting the proposed C2 browser step or the new isolated contract replays to an earlier workflow.
+By hand: Trần Vinh Quang reviewed, committed and pushed the implementation as `cde3f69`. The next tests and workflow await member review. [Express Red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47536011339/job/145723481574) · [Express Green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238/job/145729220224)
+
+### 2026-12-05 — Record the hosted browser flow and session lifetime regression
+
+Tool: OpenAI Codex.
+Asked for: Finish Quang's CI and rules history alongside his PA4 handoff to Thành and Cường.
+Kept: The original C2 test and its local red/green evidence. On `2162659` the hosted browser also passed it through the preview proxy after signing in on Express.
+Changed: Step 8 now covers the built C1–C4 screens and real key rotation. Linked `2162659` in the rules timeline and recorded the failing and passing JWT jobs. The history scan's one JWT candidate was a CI command that generates its signing key at runtime.
+Rejected: Giving the foundation run credit for integrated C5–C11, final scores, an earlier-milestone hosted run or review that a member has yet to perform.
+By hand: Quang chose the scope and a single review for the batch. Codex ran the commands, inspected the CI results and made the intermediate commits under that authorization. Thành retains format/lint and cumulative-log reconciliation. Cường retains the final clean-checkout transcript. [Harness and handoff](HARNESS.md)
+
+### 2026-12-05 — Audit the rules timeline, human decisions and browser gate
+
+Tool: OpenAI Codex.
+Asked for: Apply Quang's revised commit delegation, reconcile the rules with Git, check CI links and complete the six-field log entries for his work.
+Kept: The submitted PA2/PA3 logs, the existing R1/C4 red and green history, and human ownership of irreversible actions. The PA4/PA5 R1 and C4 narratives were organized under the six template fields using their original evidence.
+Changed: Codex committed the rules alone in `92f27df`. The timeline now covers all 17 commits touching the rules paths, including packaging and restoration. The hosted mock browser failed when its response accessor returned empty bytes for the PDF. Codex changed the check in `a7838d6` to compare the displayed blob with the complete seeded file. The same browser suite then passed.
+Rejected: Assigning a red run to security regressions that passed immediately, attributing delegated Git commands to a member, or recording a separate ChatGPT review without confirmation.
+By hand: Quang set the branch, scope and human decision gates. Codex created and pushed the authorized commits, verified the linked runs and recorded its actions. The final submission and team marks remain with the members. [Rules timeline](HARNESS.md#4-rules-file-timeline) · [Browser incident and runs](HARNESS.md#browser-pdf-preview)
+
+### 2026-12-06 — Shared team rules and first-run S1 evidence
+
+Tool: OpenAI Codex.
+Asked for: Make the root rules apply to all three members, write the documentation in English, give Thành the CSV check and retain the observed S1 result for PA5.
+Kept: Prior submission logs, the Vietnamese UI and the existing CI commands. The PostgreSQL job already discovers the security test file on every push.
+Changed: Rules commit `49a4552` names the owners and defines how they approve shared changes. Test commit `2dc7898` passed on its first hosted run. HARNESS links that run and the updated ownership decision.
+Rejected: Counting this passing regression as a defect or a red-to-green incident.
+By hand: Quang set the language boundary, named the CSV owner and authorized the branch push. Codex translated the handoff, pushed the scoped commits and checked the public CI result. [Rules timeline](HARNESS.md#4-rules-file-timeline) · [PostgreSQL run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47546426451/job/145755954473)
