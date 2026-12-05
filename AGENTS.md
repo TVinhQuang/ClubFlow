@@ -4,7 +4,6 @@ Khi làm PA nào, tạo và cập nhật `AI-LOG.md` và `SELF_ASSESSMENT_REPORT
 
 ## Làm PA5 trong từng thay đổi PA4
 
-- Khi cách API trả lời cần thay đổi, cập nhật ví dụ và mục `## Changes`, rồi commit hợp đồng trước code. Với mỗi quy tắc, chạy test HTTP mới, kiểm tra nó thất bại đúng lý do và commit test đó trước phần sửa. Sau mỗi lần giao việc cho AI, đọc diff của test và hợp đồng để phát hiện thay đổi ngoài yêu cầu.
 - Trong lúc làm, ghi yêu cầu và quyết định giữ, sửa hoặc loại bỏ đề xuất của AI vào log của PA đang làm. Khi một phép kiểm tra bắt được lỗi, ghi vào `pa/PA5/HARNESS.md` tên phép kiểm tra, commit lỗi hoặc link CI nếu có, commit sửa và quy ước nhóm rút ra. Ghi ai thực hiện các quyết định cần con người xác nhận.
 - Từ `src/`, chạy `npm test` cho bộ mock và hợp đồng PA3. CI chạy cùng lệnh trên mỗi push. Khi thêm lệnh kiểm tra định dạng, lint hay test Express, cập nhật workflow và bảng lệnh trong `HARNESS.md` cùng đợt.
 - Từ `src/server/`, chạy `npm test` với `DATABASE_URL` trỏ tới PostgreSQL thử nghiệm. Khi kiểm một khóa ngoại, chỉ đổi một cột của một hồ sơ mỗi lần và xác nhận mã PostgreSQL `23503`. Đổi hàng loạt có thể đồng thời vi phạm ràng buộc duy nhất của cặp ứng viên–vị trí.
@@ -24,12 +23,12 @@ Khi làm PA nào, tạo và cập nhật `AI-LOG.md` và `SELF_ASSESSMENT_REPORT
 - Chỉ Executive được thấy ghi chú sàng lọc. CV phải là PDF tối đa 5 MB có chữ ký `%PDF-`; server sinh tên lưu trong `UPLOAD_DIR` ngoài `server/src/`, dọn tệp bị từ chối và kiểm quyền trước khi tải. Dùng dữ liệu giả cho test và prompt; không đưa bí mật, dữ liệu cá nhân hoặc CV thật vào prompt hay seed.
 - Xử lý theo từng application ID. Kiểm lịch rảnh, xung đột và khóa sau xác nhận trong giao dịch; duy trì luồng đánh giá và công bố kết quả đúng vai trò. Giao diện hiển thị lý do từ server và đưa người dùng về đăng nhập kèm thông báo khi phiên hết hạn (401).
 
-## Test và các bước do thành viên thực hiện
+## Test, quyền tự commit và các quyết định của nhóm
 
-1. Trước thay đổi liên module, thống nhất với người phụ trách. Nếu API đổi, sửa ví dụ, bảng tài khoản demo liên quan và `## Changes` rồi commit hợp đồng trước.
-2. Viết test HTTP thật trong `server/test/`. Tên tiếng Anh, bắt đầu bằng ID R/S khi kiểm quy tắc đó. Trong cùng test có yêu cầu thành công và bị từ chối nếu việc endpoint chưa tồn tại cũng có thể cho kết quả mong đợi. Test tự tạo trạng thái cần thiết trên DB thử nghiệm trống. Chạy và xác nhận nguyên nhân đỏ. Đưa diff và kết quả cho thành viên xem và commit test trước khi giao AI sửa code.
-3. Sau mỗi yêu cầu, thành viên xem diff test, contract, seed, kể cả file mới. Từ gốc nhánh phát triển dùng `git status --short`, `git diff HEAD -- src/server/test src/docs/api src/server/src/seed.mjs src/mock/data src/shared/demo-seed.mjs` và mở từng file chưa được Git theo dõi. Nếu kết quả lệch hợp đồng, giải thích và xử lý theo nguồn yêu cầu. Giữ nguyên tiêu chí kiểm tra, không dùng `.skip`, `.only`, `todo` hay sửa seed chỉ để test xanh.
-4. Để thành viên duyệt diff và thực hiện các commit riêng trước yêu cầu kế tiếp. Thành viên phụ trách duyệt và thực hiện push, tag, reset/migrate DB dùng chung, tải CV thật, xác nhận lịch hoặc công bố kết quả thật. Test tự động dùng DB dùng một lần và dữ liệu giả. Ghi rõ ai đã làm việc nào.
+1. Dừng và hỏi Quang trước quyết định nghiệp vụ quan trọng, thay đổi API contract hoặc schema, mở rộng phạm vi hay thay đổi ảnh hưởng tới thành viên khác. Thống nhất thay đổi liên module với người phụ trách. Khi API đã được duyệt sửa, cập nhật ví dụ, bảng tài khoản demo liên quan và `## Changes`, rồi commit hợp đồng trước.
+2. Viết test HTTP thật trong `server/test/`. Tên tiếng Anh bắt đầu bằng ID R/S khi kiểm quy tắc đó. Dùng DB thử nghiệm riêng và dữ liệu giả. Ghép ca thành công với ca từ chối khi endpoint chưa tồn tại cũng có thể cho kết quả mong đợi. Nếu có lỗi, chạy test, xác nhận lý do đỏ và commit test riêng trước khi sửa code. Nếu code đã đúng, ghi nhận regression test xanh ngay từ đầu.
+3. Sau mỗi yêu cầu, agent kiểm diff test, contract, seed và file mới, rồi để thành viên đối chiếu khi duyệt. Từ gốc nhánh phát triển dùng `git status --short`, `git diff HEAD -- src/server/test src/docs/api src/server/src/seed.mjs src/mock/data src/shared/demo-seed.mjs` và mở từng file chưa được Git theo dõi có liên quan. Nếu lệch hợp đồng, đối chiếu nguồn yêu cầu. Giữ nguyên tiêu chí kiểm tra, không dùng `.skip`, `.only`, `todo` hay sửa seed chỉ để test xanh.
+4. Agent được tự thực hiện việc thường lệ và tạo commit nhỏ, đúng phạm vi trên nhánh được giao. Khi được ủy quyền push, chỉ push nhánh đó. Thành viên trực tiếp kiểm soát push lên `main`, tag nộp, reset/migrate DB dùng chung, tải CV thật, xác nhận lịch, công bố kết quả thật và các hành động khó hoàn tác. AI log ghi rõ ai quyết định, ai thực hiện và phạm vi ủy quyền.
 
 ## Lệnh nghiệm thu và hồ sơ bàn giao
 
