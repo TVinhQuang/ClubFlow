@@ -24,6 +24,8 @@ test('C2 protected Express routes require a signed, current session and return t
     ['expired session', sign({ iat: now - 60, exp: now - 1 })],
     ['different test key', sign(current, randomBytes(32))],
     ['signature lost', header + '.' + payload + '.'],
+    // Fixed anonymous format sample: an unsecured header and an empty claims object.
+    ['anonymous unsecured JWT', 'eyJhbGciOiJub25lIn0.e30.'],
     ['changed payload bytes, identical JSON claims', [header, withWhitespace, signature].join('.')],
     ['missing expiry', sign({ iat: now })],
     ['missing issue time', sign({ exp: now + 60 }, key, { noTimestamp: true })],
