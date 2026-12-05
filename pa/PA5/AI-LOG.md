@@ -65,3 +65,7 @@ By hand: Quang approved the seed contents, permissions and ID behavior. Codex wr
 Quang selected the team branch for the R1 evidence. Codex pushed test `fb3f840` first and read the public PostgreSQL annotations. The first invalid publication returned HTTP 404 where the campaign contract required 400. Codex then pushed implementation `228c427` with the same tests and contract. The local mock suite passed 22/22, and nine Express permission requests returned their expected 401 or 403. GitHub supplies PostgreSQL 17 for the database-backed checks.
 
 The [red run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516171890) failed only in Express/PostgreSQL. The [green run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516258856) passed both jobs. These runs cover the PA4 milestone.
+
+### 2026-12-05 — Team dossier publication and the C4 test-first evidence
+
+Quang authorized pushing the PA4 and PA5 working dossiers to `pa4/backend`. Codex scoped `1ec7f41` to the two PA folders. For C4, Codex used the existing two-job workflow. Commit `ceae6be` exposed the missing Express route with 404 instead of 400 for a 25-minute interview. Both jobs passed on implementation `4029621`. The generated schedule in the C4 test is a database fixture for Cường's handoff. The team has yet to demonstrate the C4-to-C8 flow through both real APIs. [Red CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517510274) · [Green CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517781959)

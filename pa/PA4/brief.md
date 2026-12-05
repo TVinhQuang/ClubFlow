@@ -21,3 +21,7 @@ English translation of Quang's instruction to Codex:
 ## 2026-12-05 — Next step after the seed
 
 Quang asked, “oke giờ tui cần làm gì tiếp đây” (“Okay, what should I do next?”). Codex proposed the campaign publication rule R1 from the C1–C4 assignment and used the existing campaign API contract for the acceptance tests. When asked whether to keep the commits locally or push them to the team branch for CI evidence, Quang selected “Đẩy lên pa4/backend”.
+
+## 2026-12-05 — Share the dossiers and continue to C4
+
+Quang wrote, “oke push luôn của pa4 5 đi cho đầy đủ rồi ta làm tiếp” (“Okay, push the PA4 and PA5 files as well so the team has everything, then continue”). This followed the proposed C4 test: an Executive submits a duration of 25 minutes, receives HTTP 400, and reads the previous setting of 20 minutes. The existing interview-setup contract supplies the allowed durations, catalogs, role checks and confirmation lock.

@@ -15,7 +15,7 @@ Working draft, 4 December 2026. The team will enter marks after checking the fin
 | 3. Self-review | 25 | — | Check the PA2 review at `b297635` and PA3 fixes at `a21022e` and `89454e6`. For each selected incident, identify the check and resulting rule or reason for keeping existing rules. |
 | 4. Whole-project AI log | 20 | — | PA3's submission includes PA2's log. Compare the cumulative final log with the earlier submissions and match dated entries to commits. |
 | 5. Human gates | 10 | — | Document who performed each human-controlled action and link one deliberate choice to keep work with a teammate to its log entry. |
-| 6. Harness commit history | 5 | — | Inspect the individual rules, gate and log commits and their dates and authors. |
+| 6. Harness commit history | 5 | — | The shared dossier is in `1ec7f41`. For C4, test commit `ceae6be` precedes implementation `4029621`; both passed through the same workflow. [Red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517510274) and [green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517781959). |
 
 **Total:** Pending out of 100.
 

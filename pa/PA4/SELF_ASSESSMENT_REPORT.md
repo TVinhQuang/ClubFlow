@@ -10,7 +10,7 @@ Working copy. Enter a score and its evidence after verifying each criterion on t
 
 | Criterion | Maximum | Claimed | Evidence |
 | --- | ---: | ---: | --- |
-| 1. Contract served | 15 | — | — |
+| 1. Contract served | 15 | — | The C4 HTTP tests exercise both interview-setup routes on Express, including the catalog response and persisted replacement settings. Full contract replay across all modules is pending. [PostgreSQL run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517781959/job/145667074929). |
 | 2. Rules R1–R8 | 15 | — | R1 Express tests verify draft isolation, field errors, atomic publication and the confirmation lock on PostgreSQL 17. Evidence for the remaining rules is pending. [R1 run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516258856/job/145662368390). |
 | 3. Whole flow on the real API | 10 | — | — |
 | 4. Structure, database and seed | 5 | — | PostgreSQL 17 seed restores nine records, eighteen valid applicant/position relationships and the allocator after submissions. See [CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47513730617/job/145654542767). |

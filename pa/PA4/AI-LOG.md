@@ -71,3 +71,11 @@ Codex wrote three HTTP tests for rejected publication, draft/public reads and wr
 Implementation commit `228c427` uses the PA3 field validator and a PostgreSQL transaction. The migration copies the existing public campaign into the initial draft. Publication also updates position names while retaining the foreign-key targets of existing applications. These implementation choices were made by Codex. Quang's recorded decision concerns the push.
 
 The [implementation run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516258856) passed the Express/PostgreSQL 17 and mock/contract jobs. The R1 diff contained no changes to the HTTP tests after the red commit. A full local server test run could not connect to PostgreSQL on port 5432. The nine local role checks and all 22 local mock tests passed.
+
+### 2026-12-05 — Publish the dossiers and implement C4
+
+Quang authorized publishing the PA4/PA5 working files on the team branch and continuing with C4. Codex pushed the ten dossier and contract-check files in `1ec7f41`.
+
+Codex used the existing HTTP contract to write four tests in `ceae6be`. Before implementation, an Executive submitting a duration of 25 minutes received 404 locally and on PostgreSQL CI. The required response was 400 with a field error on `duration`. The test also reads back the previously saved settings after rejection. The other tests cover draft-only positions, replacing or clearing assignments, the role and confirmation boundaries, and preserving an existing schedule draft until it can be regenerated.
+
+Codex chose to reuse the PA3 validator and campaign row lock. Code in `4029621` stores the settings and flags changed drafts in one transaction. The tests install a generated draft directly in the test database because C8 belongs to Cường. The implementation diff changes neither the tests nor the API contract. The local mock suite passed 22/22. [Red CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517510274) · [Green Express/PostgreSQL CI](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517781959/job/145667074929)

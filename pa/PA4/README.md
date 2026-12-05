@@ -4,6 +4,8 @@ Mã ứng dụng dùng chung nằm trong [src/](../../src/README.md). Nhóm lưu
 
 ## Mốc bàn giao đầu tiên của Quang
 
+Thành và Cường có thể lấy seed, API chiến dịch R1 và cấu hình phỏng vấn C4 từ nhánh `pa4/backend`. Khi nâng cấp cơ sở dữ liệu đã có, chạy `npm run migrate` từ `src/server/`. Cường dùng `GET /api/campaigns/current/interview-setup` với tài khoản Executive để lấy đúng phòng, khung giờ và vị trí từ bản nháp. [Hướng dẫn backend](../../src/BACKEND.md)
+
 Mục tiêu là để Thành và Cường có thể đăng nhập vào Express bằng tài khoản đúng vai trò và chạy test trên cùng dữ liệu ban đầu. Nhóm lưu các prompt thực tế theo thứ tự trong [brief.md](brief.md).
 
 | Dữ liệu | Đã có trong PA3 | Dự kiến cho lần seed PA4 đầu tiên |
