@@ -4,6 +4,8 @@ Covers step C10. Interviewer only: every endpoint returns `401` without a valid 
 
 Each application has at most one interview and one assessment. The assessment is stored on the application as `application.assessment`, so the Executive reads it through `GET /api/applications` (C11). Applicants never see it.
 
+To replay this file from a fresh default seed, run [04-applications](04-applications.md) and then [06-schedule](06-schedule.md) against the same server. This prepares A01 with a confirmed interview ending at 10:00 on 1 December. Keep that state for the early-assessment example below.
+
 ## Fields
 
 - **Interview (list item)**: `applicationId`, `studentName`, `positionId`, `positionName`, `departmentName`, `startsAt`, `endsAt`, `roomId`, `roomName`, `cvFileName` (strings) and `assessment` (object or `null`).
@@ -116,7 +118,7 @@ Content-Type: application/json
 {"error":{"code":"INTERVIEW_IN_PROGRESS","message":"…","fields":{}}}
 ```
 
-Advance the mock to the scheduled end of A01 before validating and submitting its assessment.
+Advance the shared demo clock to the scheduled end of A01 before validating and submitting its assessment. Use the same Executive request on Express and the mock.
 
 ```http
 PATCH /api/demo/clock
@@ -195,6 +197,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+2026-12-05 — The 10:00 clock example also applies on Express. Interviewers read assessment eligibility at the Executive-selected time, including after an Express restart.
 
 2026-12-05 — A09 starts rejected and never enters the draft schedule from the seed. The Executive's screening note on A01 must be absent, including the internalNote field itself, from every interviewer response before and after confirmation and assessment.
 

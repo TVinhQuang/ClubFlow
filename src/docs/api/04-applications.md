@@ -295,7 +295,7 @@ Content-Type: application/json
 {"application":{"id":"A10","status":"rejected", …}}
 ```
 
-After screening, advance the shared mock clock beyond the published application deadline before confirming the interview schedule.
+After screening, the Executive advances the shared demo clock beyond the published application deadline before confirming the interview schedule. Use the same PATCH on Express and the mock.
 
 ```http
 PATCH /api/demo/clock
@@ -313,6 +313,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+2026-12-05 — The 22:01 clock step applies on Express. Run this file from the default seed so that its application-submission examples start during intake.
 
 2026-12-05 — Quang approved rejected A09 for Student B and a private note on A01. The examples start from the seed, create A10 through the API and review it so subsequent scheduling examples keep the original shortlist.
 
