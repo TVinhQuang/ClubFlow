@@ -6,7 +6,7 @@
 - 24127523 — Trần Vinh Quang
 - 24127540 — Lê Tấn Thành
 
-Working draft, 5 December 2026. The team will enter marks after checking the final build and its evidence.
+Working draft, 6 December 2026. The team will enter marks after checking the final build and its evidence.
 
 | Criterion | Maximum | Claimed | Evidence to verify |
 | --- | ---: | ---: | --- |
@@ -24,3 +24,5 @@ The foundation audit reconciled dated changes to the root rules with Git, includ
 Quang reviewed and pushed the clock tests in `703909b` after the contract commit `114e8a3`. The PostgreSQL job failed on missing-route assertions. He then approved and pushed the backend repair in `cde3f69`. The same tests passed on PostgreSQL 17. Both runs belong to PA4 development. [Red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47536011339/job/145723481574) · [Green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238/job/145729220224)
 
 **What we did not manage:** Pending final review. Hosted CI now includes a red-to-green seed check during PA4. The final gate transcript and the PA6 demo build remain pending.
+
+The 6 December rules revision applies to all three members. Each affected owner participates in shared decisions. The first hosted run of the new S1 regressions passed. HARNESS records it as a regression run and assigns CSV verification to Thành. [Rules and evidence](HARNESS.md#4-rules-file-timeline) · [PostgreSQL run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47546426451/job/145755954473)

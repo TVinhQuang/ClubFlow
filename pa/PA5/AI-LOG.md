@@ -158,3 +158,12 @@ Kept: The submitted PA2/PA3 logs, the existing R1/C4 red and green history, and 
 Changed: Codex committed the rules alone in `92f27df`. The timeline now covers all 17 commits touching the rules paths, including packaging and restoration. The hosted mock browser failed when its response accessor returned empty bytes for the PDF. Codex changed the check in `a7838d6` to compare the displayed blob with the complete seeded file. The same browser suite then passed.
 Rejected: Assigning a red run to security regressions that passed immediately, attributing delegated Git commands to a member, or recording a separate ChatGPT review without confirmation.
 By hand: Quang set the branch, scope and human decision gates. Codex created and pushed the authorized commits, verified the linked runs and recorded its actions. The final submission and team marks remain with the members. [Rules timeline](HARNESS.md#4-rules-file-timeline) · [Browser incident and runs](HARNESS.md#browser-pdf-preview)
+
+### 2026-12-06 — Shared team rules and first-run S1 evidence
+
+Tool: OpenAI Codex.
+Asked for: Make the root rules apply to all three members, write the documentation in English, give Thành the CSV check and retain the observed S1 result for PA5.
+Kept: Prior submission logs, the Vietnamese UI and the existing CI commands. The PostgreSQL job already discovers the security test file on every push.
+Changed: Rules commit `49a4552` names the owners and defines how they approve shared changes. Test commit `2dc7898` passed on its first hosted run. HARNESS links that run and the updated ownership decision.
+Rejected: Counting this passing regression as a defect or a red-to-green incident.
+By hand: Quang set the language boundary, named the CSV owner and authorized the branch push. Codex translated the handoff, pushed the scoped commits and checked the public CI result. [Rules timeline](HARNESS.md#4-rules-file-timeline) · [PostgreSQL run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47546426451/job/145755954473)

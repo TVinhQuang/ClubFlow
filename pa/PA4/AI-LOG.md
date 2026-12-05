@@ -164,3 +164,12 @@ Kept: Production code, schema and API contracts. In `4310f42` PostgreSQL passed 
 Changed: Codex tested nine invalid credential conditions per protected route, including the anonymous unsecured format sample in `27e13ce`. In `3aa4aba` the altered payload stays valid JSON and retains the original role. The S1 regression checks both login fields, six list fields and a successful sign-in afterwards. The migration rehearsal in `0b7d62f` compares stored data after each of two runs.
 Rejected: Reporting literal-input checks as exact rubric SQL-payload coverage, or treating an anonymous unsecured sample as a test with authenticated user claims. The coverage limits are recorded in BACKEND.
 By hand: Quang requested the audit and authorized the branch commits and pushes. Codex ran the checks and inspected CI. An independent ChatGPT assessment was conditional in the request. No attributable report or confirmed review was present in the evidence examined. [HTTP regression](https://github.com/TVinhQuang/ClubFlow/actions/runs/47543452683/job/145746680350) · [Coverage and commands](../../src/BACKEND.md#reproduce-s1s3)
+
+### 2026-12-06 — S1 sign-in and application search
+
+Tool: OpenAI Codex.
+Asked for: Quang requested S1 regressions against implemented endpoints, CSV export verification by Thành, English documentation and a push to the team branch.
+Kept: The Vietnamese UI, API response examples, seed and production handlers. The existing mock suite passed all 22 tests and all 58 contract examples locally.
+Changed: Test commit `2dc7898` adds a real sign-in for a fictional quoted address with a near-match refusal, and a literal search across three similar profiles. The first CI run passed on PostgreSQL 17. The backend guide records the test names, replay command and precise scope.
+Rejected: Recording a Red or marking the rubric's exact attack-string checks or Express CSV verification as passed.
+By hand: Quang clarified the language scope, assigned CSV to Thành and authorized the push. Codex wrote the tests and documentation, reviewed the parameterized email lookup and fixed list query, and verified CI. [First PostgreSQL run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47546426451/job/145755954473)

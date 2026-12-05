@@ -20,11 +20,11 @@ English translation of Quang's instruction to Codex:
 
 ## 2026-12-05 — Next step after the seed
 
-Quang asked, “oke giờ tui cần làm gì tiếp đây” (“Okay, what should I do next?”). Codex proposed the campaign publication rule R1 from the C1–C4 assignment and used the existing campaign API contract for the acceptance tests. When asked whether to keep the commits locally or push them to the team branch for CI evidence, Quang selected “Đẩy lên pa4/backend”.
+Quang asked, “Okay, what should I do next?” (English translation). Codex proposed campaign publication rule R1 from the C1–C4 assignment and used the existing campaign API contract for the acceptance tests. Quang chose “Push to pa4/backend” so the team could collect CI evidence.
 
 ## 2026-12-05 — Share the dossiers and continue to C4
 
-Quang wrote, “oke push luôn của pa4 5 đi cho đầy đủ rồi ta làm tiếp” (“Okay, push the PA4 and PA5 files as well so the team has everything, then continue”). This followed the proposed C4 test: an Executive submits a duration of 25 minutes, receives HTTP 400, and reads the previous setting of 20 minutes. The existing interview-setup contract supplies the allowed durations, catalogs, role checks and confirmation lock.
+Quang wrote, “Okay, push the PA4 and PA5 files as well so the team has everything, then continue” (English translation). This followed the proposed C4 test in which an Executive submits a duration of 25 minutes, receives HTTP 400 and reads the previous setting of 20 minutes. The existing interview-setup contract supplies the allowed durations, catalogs, role checks and confirmation lock. [Original wording of the two push decisions](https://github.com/TVinhQuang/ClubFlow/blob/418cf2a/pa/PA4/brief.md)
 
 ## 2026-12-05 — Merge team rules and prepare the next handoff
 
@@ -57,3 +57,7 @@ Quang confirmed the push and asked Codex to finish the remaining work in one bat
 ## 2026-12-05 — Final foundation audit
 
 Quang requested a rules-only commit delegating small commits on the assigned branch, a real HTTP review of S1 and JWT, reruns on PostgreSQL 17 and a reconciliation of the PA4/PA5 evidence with Git and CI. He explicitly authorized pushes to `pa4/backend`. He reserved business decisions, API contract and schema changes, cross-owner changes and irreversible actions for human review. He asked for green-first regressions to be recorded as such and for the submitted PA2/PA3 logs to be preserved. He made attribution of any independent ChatGPT review conditional on corroborating evidence.
+
+## 2026-12-06 — Team rules, documentation language and S1
+
+Quang asked for the root working agreement to apply to all three members, for regression coverage of the PA4 S1 inputs on implemented endpoints and for Thành to own CSV export verification. He requested a review and a push to the team branch, with the first observed test result recorded honestly. He clarified the translation scope in a follow-up: “English for the documentation only. There is no need to translate the interface” (English translation). [Team rules](../../AGENTS.md) · [S1 coverage and remaining checks](../../src/BACKEND.md#reproduce-s1s3)

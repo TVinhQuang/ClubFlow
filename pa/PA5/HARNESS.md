@@ -7,7 +7,7 @@ Working record for PA5. The first CI runs below belong to PA4 development.
 | Member | Student ID | Responsibility during PA4 and PA5 |
 | --- | --- | --- |
 | Trần Vinh Quang | 24127523 | Express foundation, campaigns, CI and the rules timeline |
-| Lê Tấn Thành | 24127540 | Applications and outcomes, formatting, lint and AI log reconciliation |
+| Lê Tấn Thành | 24127540 | Applications and outcomes, S1 verification of CSV export, formatting, lint and AI log reconciliation |
 | Nguyễn Thái Cường | 24127336 | Scheduling and assessments, test commands and incident review |
 
 ## 2. The gates
@@ -25,6 +25,8 @@ Working record for PA5. The first CI runs below belong to PA4 development.
 | Built client on the PA3 mock | `node checks/browser-foundation.mjs` from the application root after the client build and Chromium installation | CI starts its own mock and Vite preview. It checks three widths and normal, slow, empty and error responses, then walks the mock recruitment flow. | Browser script introduced in `3a5288b` and added to hosted CI in `0b7d62f`. | [Mock PDF red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47543545081/job/145746970820) · [Green at `a7838d6`](https://github.com/TVinhQuang/ClubFlow/actions/runs/47543954390/job/145748237950) |
 
 The first two hosted runs on `pa4/backend` both passed. [Workflow introduction, 933efb4](https://github.com/TVinhQuang/ClubFlow/actions/runs/47510596609) · [Team rules update, b17d7fb](https://github.com/TVinhQuang/ClubFlow/actions/runs/47510653388). Both are PA4 runs. Thành owns the upcoming formatter and lint checks.
+
+The first hosted run of `2dc7898` passed the two new S1 checks for exact sign-in and literal list search on PostgreSQL 17. They run through the existing server gate. There was no failed assertion or repair commit for either check. The exact rubric inputs are still unverified, and Thành owns the Express CSV export check. [First hosted result](https://github.com/TVinhQuang/ClubFlow/actions/runs/47546426451/job/145755954473) · [Cases and replay](../../src/BACKEND.md#reproduce-s1s3)
 
 ## 3. How to run the current checks
 
@@ -88,6 +90,7 @@ Commit `fa4648f` also invokes the documented `npm run seed` twice on the service
 | 5 Dec 2026 | `1f96ab4` | Run the server gate against PostgreSQL and isolate one foreign key per failing write. The bulk-write incident in section 5 triggered this rule. |
 | 5 Dec 2026 | `2162659` | The acceptance instructions require restarting Express without reseeding to check persistence. The clock decision in the PA4 brief explains why seed and restart must have different effects. The HTTP review rule also calls for a successful request alongside a refusal when a missing route could pass a negative assertion. The clock's earlier 404 exposed that ambiguity. [Clock decision](../PA4/brief.md) · [Clock failure](#express-clock-before-implementation) |
 | 5 Dec 2026 | `92f27df` | Quang authorized small scoped commits on the assigned branch and explicitly authorized pushes to `pa4/backend`. Keep separate test and implementation commits for a defect. Record a new passing regression as observed. Escalate business, contract, schema, cross-owner and irreversible decisions to Quang. The repeated contract-first instruction was consolidated in the review section. [PA4 decision](../PA4/brief.md#2026-12-05--final-foundation-audit) |
+| 6 Dec 2026 | `49a4552` | Quang requested a working agreement for all three members. Each feature owner reviews decisions within their module, affected owners coordinate shared changes and Thành verifies CSV export. Documentation is in English and the UI remains in Vietnamese. [Team decision](../PA4/brief.md#2026-12-06--team-rules-documentation-language-and-s1) |
 
 The history check used `git log --all --date=short --name-status -- AGENTS.md pa/PA3/AGENTS.md`. Rows include the two packaging transitions so a reader can follow the file between development and marking checkouts.
 
@@ -135,7 +138,7 @@ Quang personally approved placing Student B's A09 in the rejected state and decl
 
 In PA3 Quang supplied the final review and the team retained the scoring decision. Cường explicitly rejected an extra schedule-export endpoint and kept the existing browser CSV export. These decisions are recorded in the [PA3 AI log](../PA3/AI-LOG.md), in the final review and the interview scheduling entries respectively.
 
-Quang's final audit request delegates routine commits and pushes on `pa4/backend`. Quang retains decisions about business rules, contract or schema changes, work that affects another owner and scope changes. A member controls pushes to `main`, shared database resets or migrations, the submission tag and actions on real CVs, schedules and outcomes. The tests use disposable data. The record attributes human execution only when a member reported it. [Decision and delegation](../PA4/brief.md#2026-12-05--final-foundation-audit)
+For the 5 December foundation audit, Quang authorized routine commits and pushes on `pa4/backend` and reserved shared decisions for human review. On 6 December he extended the root agreement to all members. The responsible member reviews feature decisions, and affected owners agree on cross-module work. Members control pushes to `main`, shared database resets or migrations, the submission tag and actions on real CVs, schedules and outcomes. The tests use disposable data. [Audit delegation](../PA4/brief.md#2026-12-05--final-foundation-audit) · [Current team decision](../PA4/brief.md#2026-12-06--team-rules-documentation-language-and-s1)
 
 ## 7. What we would change
 

@@ -19,7 +19,7 @@ npm run dev
 
 Open the local URL printed by Vite. To check the production build, stop the dev server and run `npm run build`, then `npx vite preview` in `client/`. Both servers forward relative `/api` requests to port 3001. The client bundles its font and styles for offline use. The web entry is `client/index.html`, served by Vite.
 
-On PowerShell, set `$env:MOCK_MODE='slow'` before starting the mock to see the loading state. Use `error` or `empty` the same way. To test Retry, restart the mock in `normal` mode and click **Thử lại** in the same browser tab. Restarting resets demo data; the same token still identifies the signed-in account.
+On PowerShell, set `$env:MOCK_MODE='slow'` before starting the mock to see the loading state. Use `error` or `empty` the same way. To test retry, restart the mock in `normal` mode and click the retry button (labelled **Thử lại**) in the same browser tab. Restarting resets demo data. The same token still identifies the signed-in account.
 
 ## Demo accounts
 | Name in examples | Role | E-mail | Password |
@@ -48,7 +48,7 @@ On PowerShell, set `$env:MOCK_MODE='slow'` before starting the mock to see the l
 | `/executive/results` | Executive | C11 | GET `/api/applications`, PATCH `/api/applications/:id/outcome`, POST `/api/applications/outcomes/publish` |
 | `/executive/schedule` | Executive | C8, C9 | GET and PUT `/api/campaigns/current/schedule`, POST `/api/campaigns/current/schedule/generate`, POST `/api/campaigns/current/schedule/confirm`. The table is exported to CSV in the browser, with no request. |
 | `/interviewer/interviews` | Interviewer | C10 | GET `/api/interviews` |
-| `/interviewer/interviews/A01` | Interviewer (`int-content`) | C10 | GET `/api/interviews/:applicationId`, POST `/api/interviews/:applicationId/assessment`, GET `/api/applications/:id/cv`. Exists only after C9. Opened before that, it shows the API's message ("Hồ sơ này chưa có buổi phỏng vấn đã xác nhận.") with a link back to `/interviewer/interviews`. |
+| `/interviewer/interviews/A01` | Interviewer (`int-content`) | C10 | GET `/api/interviews/:applicationId`, POST `/api/interviews/:applicationId/assessment`, GET `/api/applications/:id/cv`. Available after C9. Before confirmation, the page explains that the application has no confirmed interview and links back to `/interviewer/interviews`. |
 | `/interviewer/interviews/A02` | Interviewer (`int-comms`) | C10 | Same C10 endpoints for A02. Before C9, the page explains why the interview is unavailable and offers a link back. |
 
 A signed-out visitor opening a protected URL returns to that URL after authorized sign-in. A visitor with the wrong role returns to their own home. The session survives a reload in the same tab and clears on sign-out.

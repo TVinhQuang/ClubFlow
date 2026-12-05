@@ -1,30 +1,30 @@
-# PA4 · Backend Express
+# PA4 · Express backend
 
-Mã ứng dụng dùng chung nằm trong [src/](../../src/README.md). Nhóm lưu AI log và bản tự chấm PA4 ở thư mục này trong quá trình phát triển. Xem [quy cách nhánh nộp](../../README.md#nhánh-nộp) khi chuẩn bị bản chấm.
+The shared application lives in [src/](../../src/README.md). This directory contains the PA4 brief, AI log and self-assessment. See the [submission branch layout](../../README.md#submission-branches) when preparing the marking checkout.
 
-## Bàn giao phần Quang cho Thành và Cường
+## Foundation handoff to Thành and Cường
 
-Lấy nhánh `origin/pa4/backend` làm nền. Nếu đã có nhánh làm việc riêng, chạy `git fetch origin` rồi tích hợp `origin/pa4/backend` trên nhánh đó. Từ `src/`, chạy `npm test` để kiểm mock. Bộ test Express dùng PostgreSQL 17 riêng cho kiểm thử, tự tạo schema và seed. Xem lệnh cài, biến môi trường, tài khoản demo và cách chạy từng test trong [BACKEND.md](../../src/BACKEND.md).
+Use `origin/pa4/backend` as the starting point. If you already have a working branch, run `git fetch origin` and integrate that branch there. From `src/`, run `npm test` for the mock. Express tests use a dedicated PostgreSQL 17 database and create their own schema and seed. The [backend guide](../../src/BACKEND.md) lists installation commands, environment variables, accounts and focused tests.
 
-| Người nhận | Việc đầu tiên trên nhánh của mình | Điều kiện bàn giao tiếp |
+| Owner | First task | Handoff and acceptance |
 | --- | --- | --- |
-| **Thành** | Từ seed 9 hồ sơ, đăng nhập Student A và Student B. Dùng A01/A02 để kiểm hai vị trí độc lập, A09 để kiểm quyền sở hữu, A10 để kiểm cấp ID. Viết test HTTP cho phần còn lại của C5–C7 và C11 theo [hợp đồng hồ sơ](../../src/docs/api/04-applications.md), [kết quả](../../src/docs/api/08-outcomes.md) và [thông báo](../../src/docs/api/09-notifications.md). | Chuyển danh sách đã lọt vòng CV cho Cường theo `applicationId`. Kiểm quyền ghi chú/CV, CSV và thông báo. Khi format và lint chạy được từ checkout sạch, cập nhật workflow và bảng lệnh [HARNESS](../PA5/HARNESS.md) trong cùng commit. |
-| **Cường** | Đọc `settings` từ C4. Dùng danh sách Shortlisted của Thành để viết test sinh, sửa, xác nhận lịch và ghi đánh giá theo [hợp đồng lịch](../../src/docs/api/06-schedule.md) và [phỏng vấn](../../src/docs/api/07-interviews.md). | Ghi lịch và cờ `confirmed` trong cùng transaction. Kiểm C3/C4 trả `409 LOCKED` sau khi C9 xác nhận thật, rồi trả kết quả đánh giá theo `applicationId` cho Thành nối C11. Ghi lỗi và commit sửa vào HARNESS. |
+| **Lê Tấn Thành** | Sign in as Student A and Student B. Use A01/A02 for independent positions, A09 for ownership and A10 for ID allocation. Add HTTP tests for the remaining C5–C7 and C11 work against the [applications](../../src/docs/api/04-applications.md), [outcomes](../../src/docs/api/08-outcomes.md) and [notifications](../../src/docs/api/09-notifications.md) contracts. | Pass shortlisted application IDs to Cường. Verify note and CV access, notifications and S1 for CSV export. Add format/lint commands to CI and [HARNESS](../PA5/HARNESS.md) together once they run on a clean checkout. |
+| **Nguyễn Thái Cường** | Read C4 settings. Use Thành's shortlist to test schedule generation, edits, confirmation and assessments against the [schedule](../../src/docs/api/06-schedule.md) and [interview](../../src/docs/api/07-interviews.md) contracts. | Commit the schedule and the confirmed flag in one transaction. Check that C3/C4 return `409 LOCKED` after actual C9 confirmation, then return assessments by `applicationId` for C11. Record evidenced failures and fixes in HARNESS. |
 
-Hai bạn có thể bắt đầu song song từ seed. Ba bên cùng chạy C1–C11 trên Express sau khi ghép phần lịch và kết quả. Tag `final`, ảnh CI, transcript từ checkout sạch và điểm tự chấm thuộc bước chốt của cả nhóm.
+**CSV export acceptance (Thành).** When the Express handler is ready, verify `GET /api/applications/export` as Executive. Compare exported application IDs and order with the filtered list across all pages. Check the CSV content type, filename, header-only empty results and refusal for a non-Executive. Record the S1 coverage and the first observed result in [BACKEND.md](../../src/BACKEND.md#reproduce-s1s3). The existing mock download check has its own evidence.
 
-Quang có thể kiểm một lượt ở bước 8 của CI. Chromium đã kiểm bản nháp chỉ Executive thấy, công bố ra trang công khai, lưu cấu hình 30 phút và đăng nhập lại sau khi Express đổi khóa. Bản công bố và thời lượng đã lưu đều còn nguyên sau restart. [CI bàn giao C1–C4](https://github.com/TVinhQuang/ClubFlow/actions/runs/47540522034/job/145737526201)
+Both owners can start from the seed. After integration the three owners run C1–C11 against Express together. The team controls the final tag, CI screenshot, clean-checkout transcript and self-assessment scores.
 
-Thành và Cường có thể lấy seed, API chiến dịch R1 và cấu hình phỏng vấn C4 từ nhánh `pa4/backend`. Khi nâng cấp cơ sở dữ liệu đã có, chạy `npm run migrate` từ `src/server/`. Cường dùng `GET /api/campaigns/current/interview-setup` với tài khoản Executive để lấy đúng phòng, khung giờ và vị trí từ bản nháp. [Hướng dẫn backend](../../src/BACKEND.md)
+## Seed and integration details
 
-Nhóm lưu các yêu cầu thực tế và quyết định về seed, đồng hồ và phạm vi bàn giao theo thứ tự trong [brief.md](brief.md).
-
-Mốc `cde3f69` trên `pa4/backend` đã xanh cả Express/PostgreSQL 17 và mock. Thành có thể kiểm tra nộp hồ sơ lúc 22:00 ngày 30/11 và từ chối lúc 22:01. Cường có thể dùng cùng đồng hồ cho xác nhận lịch và đánh giá. Ca đã xanh của C10 kiểm tra `canAssess` trên một lịch xác nhận dựng sẵn. Bước ghi đánh giá thực tế vẫn thuộc phần tích hợp của Cường. [Hợp đồng đồng hồ](../../src/docs/api/00-demo-clock.md) · [CI của mốc bàn giao](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238)
-
-| Dữ liệu | Đã có trong PA3 | Seed và hợp đồng PA4 đã bàn giao |
+| Data | PA3 baseline | PA4 handoff |
 | --- | --- | --- |
-| Tài khoản và hồ sơ | Bốn tài khoản demo. Student A có A01 (Content) và A02 (Communications). Seed PA3 kết thúc ở A08. | Quang đã chốt A09 cho `studentB` ở Content, trạng thái `rejected`. A01 có ghi chú chỉ Executive được đọc. Hồ sơ mới đầu tiên nhận A10 tự động. Xem [hướng dẫn seed và ghi chú chính xác](../../src/BACKEND.md). |
-| Dữ liệu xếp lịch | Campaign `campaign-media-2026`, interviewer `iv-content` và `iv-comms`, phòng `room-i23` và `room-i24`, khung giờ `slot-am1` và `slot-am2`. | Giữ ID trong [hợp đồng cấu hình phỏng vấn](../../src/docs/api/03-interview-setup.md) để Cường dùng ngay trong test lịch. |
-| Thời gian demo | Ngày mở đầu của kịch bản là trưa 30/11/2026 theo giờ Việt Nam. | Giá trị khởi đầu trong `.env.example` phải tái hiện được cả lúc nhận hồ sơ và bước chuyển qua hạn chót theo [hợp đồng đồng hồ](../../src/docs/api/00-demo-clock.md). |
+| Accounts and applications | Four demo accounts. Student A owns A01 (Content) and A02 (Communications). The seed ends at A08. | Student B owns the rejected Content application A09. Only the Executive can see the A01 screening note. The next successful submission receives A10 automatically. See the [exact note and seed instructions](../../src/BACKEND.md). |
+| Scheduling | Campaign `campaign-media-2026`, interviewers `iv-content` and `iv-comms`, rooms `room-i23` and `room-i24`, slots `slot-am1` and `slot-am2`. | These IDs carry through to the [setup contract](../../src/docs/api/03-interview-setup.md). As Executive, Cường can read the draft rooms, slots and positions from `GET /api/campaigns/current/interview-setup`. |
+| Demo time | The scenario starts at noon on 30 November 2026, Vietnam time. | The starting value in `.env.example` supports intake at 22:00 and refusal at 22:01. Use the same [clock](../../src/docs/api/00-demo-clock.md) for confirmation and assessment. |
 
-Seed đã chạy hai lần trên PostgreSQL 17. Cả năm tài khoản đăng nhập được qua `POST /api/auth/login` và mật khẩu sai trả `401`. Khi thêm quy tắc mới, cập nhật ví dụ và `Changes` nếu API đổi, commit test đỏ trước code, rồi ghi lần chạy và quyết định của người phụ trách vào hồ sơ PA4/PA5. [Bằng chứng seed và quy trình](../PA5/HARNESS.md)
+The seed ran twice on PostgreSQL 17. All five accounts signed in through `POST /api/auth/login`, and an incorrect password returned 401. Use `npm run migrate` from `src/server/` when upgrading an existing database. Consult the [brief](brief.md) for the seed, clock and handoff decisions and [HARNESS](../PA5/HARNESS.md) for their test history.
+
+At `cde3f69`, Express/PostgreSQL 17 and the mock passed. The C10 test checked `canAssess` on a preconfigured confirmed interview. Cường owns the assessment write during integration. [Clock integration run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238)
+
+The hosted C1–C4 browser check covered an Executive-only draft, publication to the public page, saving a 30-minute interview duration and signing in again after Express changed its key. The published campaign and saved duration persisted across restart. [Browser handoff run, step 8](https://github.com/TVinhQuang/ClubFlow/actions/runs/47540522034/job/145737526201)
