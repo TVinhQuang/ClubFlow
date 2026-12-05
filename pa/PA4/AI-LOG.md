@@ -146,3 +146,12 @@ Kept: The approved clock tests. Git showed that only backend implementation file
 Changed: The next independent contract replays include the new clock file alongside sign-in, campaigns and interview setup. The fixture stops Express, seeds, then starts it for each case. Persistence checks restart the server on the existing data.
 Rejected: Treating the interview eligibility fixture as proof of a complete schedule confirmation or assessment submission.
 By hand: Quang reviewed and pushed `cde3f69`. Codex verified its branch SHA and both successful jobs. The next foundation checks await member review and their own CI run. [Green run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238)
+
+### 2026-12-05 — Finish Quang's foundation and hand it to the two module owners
+
+Tool: OpenAI Codex.
+Asked for: Verify the reviewed push, finish Quang's responsibilities and prepare one review for the team.
+Kept: The approved seed, clock behavior, C2 test and public error shape. The new Chromium check uses separate Executive and visitor sessions. It reads the saved duration and public campaign after restarting Express on the same PostgreSQL schema.
+Changed: Added the browser acceptance in `ab50925`. Documented the JWT lifetime in `341c277`. Test `d8dd33d` exposed a missing upper bound after signature verification. Fix `86064ef` enforces the time bounds and keeps the issued lifetime at 12 hours.
+Rejected: Counting a controlled 401 as proof that changing the real signing key invalidates an open browser session, or counting fixture-only schedule checks as C9/C10 completion.
+By hand: Trần Vinh Quang confirmed his push, set the handoff scope and authorized small Codex commits for a single later review. Codex made and pushed this batch. [Browser replay](https://github.com/TVinhQuang/ClubFlow/actions/runs/47540522034/job/145737526201) · [JWT test and fix](../PA5/HARNESS.md#session-lifetime)

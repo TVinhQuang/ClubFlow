@@ -77,7 +77,7 @@ For S4, sign in as `exec` and request `GET /api/applications/A01` to read that n
 
 ## Rules and checks
 
-Paths below are relative to the application root. Run `npm test` from `server/` with a disposable PostgreSQL 17 database. The next foundation test commit replays files 00–03 independently with strict values. Each case starts Express after seeding its private schema. A separate persistence test saves a 30-minute interview duration and restarts Express on the same data. Run these cases with `node --env-file-if-exists=.env --test test/foundation-contract.test.mjs` from `server/`.
+Paths below are relative to the application root. Run `npm test` from `server/` with a disposable PostgreSQL 17 database. For contracts 00–03, run `node --env-file-if-exists=.env --test test/foundation-contract.test.mjs` there. The strict checker verified 3 clock, 2 sign-in, 6 campaign and 2 setup examples. Each file started from its own fresh seed. The C4 persistence case also saved a 30-minute duration and read it after restarting Express on the same data. S1, S2 and S3 passed in the same server job. [PostgreSQL 17 run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47539701310/job/145734957097)
 
 | ID | Server implementation | Evidence or integration handoff |
 | --- | --- | --- |
@@ -108,9 +108,11 @@ git log --all --full-history --root -m --format=%h --name-only -G 'postgres(ql)?
 git log --all --full-history --root -m --format=%h --name-only -G "JWT_SECRET[[:space:]]*[:=][[:space:]]*[\"'][^\"']+[\"']|^[[:space:]]*(export[[:space:]]+)?JWT_SECRET=[a-zA-Z0-9_+/=-]+[[:space:]]*$|JWT_SECRET[[:space:]]*(\\|\\||\\?\\?)[[:space:]]*[\"'][^\"']+[\"']|jwt\\.sign\\([^,]*,[[:space:]]*[\"'][^\"']+[\"']"
 ```
 
-On 5 December the fetched refs covered nine remote branches and 75 reachable commits. These filename and content patterns returned no candidates. Repeat on the final refs.
+On 5 December the initial scan of 75 reachable commits returned no candidates. At the foundation handoff the review covered nine remote branches and 86 reachable commits through `86064ef`. The environment-file and connection-string/private-key searches returned no candidates. The JWT expression matched the workflow added in `c7e96fe`. That line calls `openssl rand -hex 32` at runtime to generate a fresh key for the CI process. Repeat on the final refs.
 
 ## Uploads and sign-in
+
+Express signs a 12-hour HS256 session and verifies its signature and expiration on protected routes. The middleware requires integer issue and expiry times, an issue time at or before the current wall clock and a positive lifetime of at most 24 hours. From the application root run `node --test server/test/session-lifetime.test.mjs` for the lifetime boundary. The seeded HTTP and browser suites cover normal issued sessions and signing in after a real key rotation. [Red and green evidence](../pa/PA5/HARNESS.md#session-lifetime)
 
 Applicants send a PDF of at most 5 MiB. The server checks the PDF signature before writing and uses a generated UUID under `UPLOAD_DIR`. Download access is checked for the owner, Executive or confirmed assigned interviewer. Seeded CVs use the bundled sample PDF. The client stores the signed session in `sessionStorage` so it survives reloads in the same tab. Signing out clears it. A 401 on an authenticated request also clears the current session, returns the user to sign-in with an expiry notice, and preserves the requested URL for re-login. [Local browser evidence](../pa/PA5/HARNESS.md#c2-session-expiry)
 
@@ -120,7 +122,7 @@ Trần Vinh Quang approved the seed data and the shared demo clock as team decis
 
 ## Open handoff items
 
-- **Quang:** replay C1–C4 against Express during integration. To run the committed C2 test locally, start the seeded Express server on 3001, run `npm run build` and `npm run preview` in the application root, then run `node checks/session-expiry.mjs http://127.0.0.1:4173` using the PA3 Playwright setup. The new workflow step automates this sequence. Record its first hosted result after the workflow and remaining foundation tests are reviewed and pushed.
+- **Foundation replay.** From the application root, run `npm --prefix server ci --ignore-scripts`, `npm --prefix client ci` and `npm run build`. Set `DATABASE_URL` to a disposable PostgreSQL 17 database. With Playwright and Chromium installed as in the workflow, run `node --test checks/express-foundation.mjs`. This test owns its schema, Express process and preview. It changes a draft, publishes it, saves the interview duration, rotates the signing key and signs in again on the original page. For the earlier C2 regression, use `node checks/session-expiry.mjs http://127.0.0.1:4173` with a running preview and seeded Express on port 3001. [Workflow and browser dependencies](../.github/workflows/clubflow.yml) · [C2 hosted replay](https://github.com/TVinhQuang/ClubFlow/actions/runs/47539701310/job/145734957097)
 - **Thành:** integrate CSV, outcome and notification routes with the application module and complete its R/S tests. Supply format/lint commands for CI and HARNESS.
 - **Cường:** integrate real generation, editing, confirmation and assessment with the persisted C4 settings. Replace fixture-only handoff evidence with the C4-to-C8/C9 flow through HTTP. Coordinate the published application deadline and demo clock with Thành.
 - **Clock handoff.** Quang reviewed and pushed `cde3f69`. PostgreSQL 17 passed the six clock integration cases, including restart, reseed and the intake and assessment time boundaries. Thành can use the clock for C5–C7. Cường can use it in the C9 confirmation and C10 assessment-write transactions and test those writes when the routes are ready. [PostgreSQL evidence](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238/job/145729220224)

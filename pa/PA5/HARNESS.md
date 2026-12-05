@@ -18,14 +18,16 @@ Working record for PA5. The first CI runs below belong to PA4 development.
 | Approved seed, repeatable reset, applicant/position FKs, allocation under concurrent submissions and note visibility across roles | `npm ci --ignore-scripts`, then `npm test` in `server/` with PostgreSQL 17 | GitHub Actions and any development checkout with a test database | Gate and HTTP tests added in `602d194`, before implementation in `0e7eb60`. | [First red run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47512661074). |
 | R1 draft isolation, atomic publication and Executive-only editing | Same Express/PostgreSQL test command | GitHub Actions on `pa4/backend` | Test `fb3f840`, implementation `228c427`. | [Express red, mock green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516171890) and [both jobs green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516258856). |
 | C4 validation, settings persistence, role checks, confirmation lock and stale draft flag | `npm test` from `src/server/` with PostgreSQL 17 | Same two-job workflow | Four HTTP tests in `ceae6be`, implementation in `4029621`. Run the focused file with `node --env-file-if-exists=.env --test test/interview-setup.test.mjs` from the same directory. | [Express red, duration 25 returned 404](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517510274/job/145666232573) and [Express green with the same tests](https://github.com/TVinhQuang/ClubFlow/actions/runs/47517781959/job/145667074929). |
-| C2 session expiry in the production frontend | `node checks/session-expiry.mjs http://127.0.0.1:4173` from the application root | Local Chrome replay verified; the proposed workflow runs headless Chromium via Vite's proxy against seeded Express/PostgreSQL. | Quang committed the test in `15a228a` and the fix in `5a351ff`. | [Local red and green outcomes](#c2-session-expiry). The new browser step awaits its first push. |
+| C2 session expiry in the production frontend | `node checks/session-expiry.mjs http://127.0.0.1:4173` from the application root | Local Chrome and hosted Chromium via the Vite proxy to seeded Express | Quang committed the test in `15a228a` and the fix in `5a351ff`. | [Local red and green outcomes](#c2-session-expiry) · [Hosted green, step 7](https://github.com/TVinhQuang/ClubFlow/actions/runs/47539701310/job/145734957097) |
 | Executive clock, restart, reseed and recruitment deadlines | `npm test` from `server/` | Express on PostgreSQL 17 in GitHub Actions | Contract `114e8a3`, tests `703909b`, implementation `cde3f69`. | [Red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47536011339/job/145723481574) · [Green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238/job/145729220224) |
+| C1–C4 on the built frontend, including sign-in after key rotation | `node --test checks/express-foundation.mjs` from the application root after building the client | CI Chromium, a private PG17 schema, Express and Vite preview | Added in `ab50925`. The visitor reads the published campaign while the Executive saves a draft. After publication and a setup change, Express restarts with a new key on the same data. | [Passing browser run, step 8](https://github.com/TVinhQuang/ClubFlow/actions/runs/47540522034/job/145737526201) |
+| Upper bound on a verified session's lifetime | `node --test server/test/session-lifetime.test.mjs` from the application root | Locally and in the server job on every push | Contract `341c277`, test `d8dd33d`, fix `86064ef`. | [Boundary failure and repair](#session-lifetime) |
 
 The first two hosted runs on `pa4/backend` both passed. [Workflow introduction, 933efb4](https://github.com/TVinhQuang/ClubFlow/actions/runs/47510596609) · [Team rules update, b17d7fb](https://github.com/TVinhQuang/ClubFlow/actions/runs/47510653388). Both are PA4 runs. Thành owns the upcoming formatter and lint checks.
 
 ## 3. How to run the current checks
 
-The next test commit uses the existing server test command for S1/S3, isolated replays of contracts 00–03 and C4 persistence. Before each case the fixture stops its previous Express process, seeds its private schema and starts Express. The restart inside the C4 persistence case keeps the saved data. From `server/`, run `node --test test/startup-security.test.mjs` for S2. The new tests and the C2 browser step await their first hosted run. [S1–S3 commands](../../src/BACKEND.md#reproduce-s1s3)
+At `2162659`, step 5 passed S1/S3, S2 startup, the four independent contract replays and C4 persistence. Before each case the fixture stops Express, seeds its private schema and starts the server. The restart inside the persistence case keeps the saved data. Run `node --test test/startup-security.test.mjs` from `server/` for S2 alone. [Hosted server job](https://github.com/TVinhQuang/ClubFlow/actions/runs/47539701310/job/145734957097) · [S1–S3 commands and history scan](../../src/BACKEND.md#reproduce-s1s3)
 
 Use Node 22.12 or later in the 22.x line. From a fresh checkout of the development branch:
 
@@ -56,7 +58,7 @@ Quang reviewed and pushed the four test and fixture files in `703909b`. The host
 
 Quang reviewed and pushed the backend repair in `cde3f69`. GitHub Actions seeded the PostgreSQL 17 service twice and passed the server suite with the same clock tests as the red commit. An Express restart retained 10:00, and each of two seeds restored the configured 14:35 start. The intake test accepted an application at 22:00 and refused it at 22:01. The interview-detail test used a confirmed fixture and observed eligibility change at 10:00. Both the Express and mock jobs passed. [Green Express job](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238/job/145729220224) · [Green mock job](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238/job/145729219958)
 
-For the next handoff, the strict checker replayed four files locally, each on its own fresh mock. The clock passed 3/3 examples, sign-in 2/2, campaigns 6/6 and interview setup 2/2. The proposed Express job will replay those files separately against PostgreSQL. Its browser step will exercise session expiry after signing into Express.
+The strict checker replayed four files independently on a fresh mock and then in CI on freshly seeded Express/PostgreSQL 17. Clock passed 3/3 examples, sign-in 2/2, campaigns 6/6 and interview setup 2/2. [Express replay](https://github.com/TVinhQuang/ClubFlow/actions/runs/47539701310/job/145734957097)
 
 ### Earlier PostgreSQL runs
 
@@ -73,8 +75,13 @@ Commit `fa4648f` also invokes the documented `npm run seed` twice on the service
 | 30 Nov 2026 | `baf696c` | Put project scratch files inside ClubFlow so members can identify and clean their own work. |
 | 5 Dec 2026 | `b17d7fb` | Quang asked to collect PA5 evidence during PA4. The active rules file now pairs contract changes, red tests and code commits with log entries and CI evidence. |
 | 5 Dec 2026 | `1f96ab4` | Run the server gate against PostgreSQL and isolate one foreign key per failing write. The bulk-write incident in section 5 triggered this rule. |
+| 5 Dec 2026 | `2162659` | The acceptance instructions require restarting Express without reseeding to check persistence. The clock decision in the PA4 brief explains why seed and restart must have different effects. The HTTP review rule also calls for a successful request alongside a refusal when a missing route could pass a negative assertion. The clock's earlier 404 exposed that ambiguity. [Clock decision](../PA4/brief.md) · [Clock failure](#express-clock-before-implementation) |
 
 ## 5. Self-review
+
+### Session lifetime
+
+The login route issued 12-hour sessions. A middleware test checked the verified claims at the 24-hour boundary and one second beyond it. At `d8dd33d`, the latter continued to the protected handler when the test expected 401. The CI server job failed on that assertion and the mock job passed. The unit test supplies claim values directly after verification. Step 8 separately exercises real signatures by rotating the Express key and observing the browser receive 401. Fix `86064ef` validates both timestamps and their interval. From the app root run `node --test server/test/session-lifetime.test.mjs`. The rule to pair success and refusal checks applies at time boundaries too. [Hosted red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47540941730/job/145738827594) · [Hosted green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47541068376/job/145739222982)
 
 ### C2 session expiry
 
@@ -90,7 +97,7 @@ Git blob `9a5ae4c720ce88c6f40197a6df1f080679f3cca2` identifies the identical tes
 
 GitHub recorded both existing jobs as successful for [the fix](https://github.com/TVinhQuang/ClubFlow/commit/5a351ff63f9c122188edcd8e13818162e9bb404b). That workflow ran the [mock/contract job](https://github.com/TVinhQuang/ClubFlow/actions/runs/47524155752/job/145686789241) and the [Express/PostgreSQL job](https://github.com/TVinhQuang/ClubFlow/actions/runs/47524155752/job/145686789477). Browser evidence for this commit comes from the local replay.
 
-The workflow change prepared after `5a351ff` builds the client, installs Playwright 1.62.1 for the runner and uses the same seeded PostgreSQL service for Express. The readiness request goes through the preview proxy to `/api/campaigns/current`. The unchanged browser test then signs in through Express, loads the Executive setup and supplies the controlled 401 on reload. Record the browser step's own result after the team pushes the workflow.
+At `2162659`, the build and Chromium install passed. The readiness request went through the preview proxy to `/api/campaigns/current`. The unchanged browser test signed in through Express, loaded the Executive setup and supplied a controlled 401 on reload. Step 7 passed. [Hosted C2 regression](https://github.com/TVinhQuang/ClubFlow/actions/runs/47539701310/job/145734957097)
 
 **PA4 R1 test-first evidence.** The test `R1 invalid publication reports field errors and preserves both draft and public campaign` observed 404 for publishing a blank name on the pre-implementation Express server. It expected 400 with a field error. A valid draft write also returned 404 where 200 was required. The red commit was `fb3f840` and the implementation was `228c427`. This is planned test-first evidence. The earlier PA4 foreign-key incident below records an unexpected defect. For atomic writes, the test separately re-reads the draft and public campaign after each rejected request.
 
@@ -98,11 +105,13 @@ The workflow change prepared after `5a351ff` builds the client, installs Playwri
 
 **PA3 campaign deadline.** The mock accepted a campaign deadline after the first interview. A regression test submitted the invalid deadline and observed that the old implementation accepted it. The PA3 log records this among three failed checks. Commit `89454e6` corrected the validation and replay timeline. The automated test in `checks/foundation.test.mjs` now expects HTTP 400 with a field error on `closesAt`. The team already had an API-example testing rule; the regression test captured the specific date constraint. [PA3 log, final review](../PA3/AI-LOG.md)
 
-For PA4, the owner of each incident records the change, the check that caught it, the failing run or commit, the fix commit, and the resulting rule or reason to keep the current rules. The final review needs at least three verified incidents across two milestones.
+The PA3 deadline regression, the PA4 foreign-key test and the PA4 C2 redirect above give Cường three documented incidents across two milestones. The planned R1 and demo-clock red runs also show the test-first gates in action.
 
 ## 6. Human gates
 
 On 5 December Quang supplied the review rule in the root AGENTS.md, reviewed the failing C2 test, and committed it separately in `15a228a` before requesting the repair. [C2 session expiry](#c2-session-expiry) records the local results.
+
+For the foundation handoff Quang authorized Codex to make small commits and requested one grouped review. Codex pushed the browser and lifetime checks, the narrowly scoped auth fix and the handoff documentation. The test browser published only into its disposable schema. [Scope decision](../PA4/brief.md#2026-12-05--foundation-handoff-for-one-member-review)
 
 Quang personally approved placing Student B's A09 in the rejected state and declined Codex's earlier submitted-state proposal. This keeps the shortlist and outstanding screening work consistent with the PA3 walkthrough. See the dated PA4 brief and AI log entry, and the contract in `1d2833d`.
 

@@ -132,3 +132,12 @@ Kept: The red and green job links and the order of the contract, test and implem
 Changed: Linked the passing PostgreSQL job to the clock checks in HARNESS and the two working self-assessments. Checked the pending workflow syntax and replayed all four foundation files independently on fresh mocks, with 13 successful examples in total.
 Rejected: Crediting the proposed C2 browser step or the new isolated contract replays to an earlier workflow.
 By hand: Trần Vinh Quang reviewed, committed and pushed the implementation as `cde3f69`. The next tests and workflow await member review. [Express Red](https://github.com/TVinhQuang/ClubFlow/actions/runs/47536011339/job/145723481574) · [Express Green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47537856238/job/145729220224)
+
+### 2026-12-05 — Record the hosted browser flow and session lifetime regression
+
+Tool: OpenAI Codex.
+Asked for: Finish Quang's CI and rules history alongside his PA4 handoff to Thành and Cường.
+Kept: The original C2 test and its local red/green evidence. On `2162659` the hosted browser also passed it through the preview proxy after signing in on Express.
+Changed: Step 8 now covers the built C1–C4 screens and real key rotation. Linked `2162659` in the rules timeline and recorded the failing and passing JWT jobs. The history scan's one JWT candidate was a CI command that generates its signing key at runtime.
+Rejected: Giving the foundation run credit for integrated C5–C11, final scores, an earlier-milestone hosted run or review that a member has yet to perform.
+By hand: Quang chose the scope and a single review for the batch. Codex ran the commands, inspected the CI results and made the intermediate commits under that authorization. Thành retains format/lint and cumulative-log reconciliation. Cường retains the final clean-checkout transcript. [Harness and handoff](HARNESS.md)
