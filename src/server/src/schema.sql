@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS positions (
 );
 -- Upgrade databases created at the seed milestone without resetting demo or user data.
 ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS draft jsonb;
+ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS schedule_draft jsonb CHECK (jsonb_typeof(schedule_draft) = 'object');
 UPDATE campaigns SET draft = published WHERE draft IS NULL;
 ALTER TABLE campaigns ALTER COLUMN draft SET NOT NULL, ALTER COLUMN published DROP NOT NULL;
 ALTER TABLE positions ADD COLUMN IF NOT EXISTS active boolean NOT NULL DEFAULT true;
