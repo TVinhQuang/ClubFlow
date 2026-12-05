@@ -94,8 +94,10 @@ test('Seed preserves PA3 records, all five sign-ins, and the nine-record statist
   assert.equal(list.applications[8].applicantId, 'u-studentb');
   const linked = await db.query('SELECT count(*)::int AS n FROM applications a JOIN applicants u ON u.id=a.applicant_id JOIN positions p ON p.id=a.position_id');
   assert.equal(linked.rows[0].n, 9);
-  for (const column of ['applicant_id', 'position_id']) {
-    await assert.rejects(db.query('UPDATE applications SET ' + column + '=$1', ['missing-target']), { code: '23503' });
+  // Isolate each relationship. A bulk reassignment also violates the valid one-application-per-position constraint.
+  for (const {id} of list.applications) {
+    await assert.rejects(db.query('UPDATE applications SET applicant_id=$1 WHERE id=$2', ['missing-applicant',id]), { code: '23503' });
+    await assert.rejects(db.query('UPDATE applications SET position_id=$1 WHERE id=$2', ['missing-position',id]), { code: '23503' });
   }
 });
 
