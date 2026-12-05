@@ -16,6 +16,11 @@ CREATE TABLE IF NOT EXISTS positions (
   id text PRIMARY KEY, campaign_id text NOT NULL REFERENCES campaigns(id),
   name text NOT NULL, department_name text NOT NULL, UNIQUE (id, campaign_id)
 );
+-- Upgrade databases created at the seed milestone without resetting demo or user data.
+ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS draft jsonb;
+UPDATE campaigns SET draft = published WHERE draft IS NULL;
+ALTER TABLE campaigns ALTER COLUMN draft SET NOT NULL, ALTER COLUMN published DROP NOT NULL;
+ALTER TABLE positions ADD COLUMN IF NOT EXISTS active boolean NOT NULL DEFAULT true;
 CREATE TABLE IF NOT EXISTS applications (
   id text PRIMARY KEY, campaign_id text NOT NULL REFERENCES campaigns(id),
   applicant_id text NOT NULL REFERENCES applicants(id), position_id text NOT NULL,

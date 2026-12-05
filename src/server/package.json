@@ -7,6 +7,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "migrate": "node --env-file-if-exists=.env src/migrate.mjs",
     "seed": "node --env-file-if-exists=.env src/seed.mjs",
     "start": "node --env-file-if-exists=.env src/start.mjs",
     "test": "node --env-file-if-exists=.env --test --test-concurrency=1 test/*.test.mjs"

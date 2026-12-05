@@ -24,6 +24,12 @@ Run `npm run seed`, then `npm start`. In a second terminal run `npm test` from `
 
 The schema lives in `server/src/schema.sql`. All nine applications reference an applicant and a position in the same campaign. The six PA3 fixture applicants behind A03–A08 have applicant records without login passwords. The five demo accounts sign in with the credentials below. A campaign owns the numeric application counter. Submission locks the campaign row and commits the increment and insert together, so duplicate or rolled-back writes do not consume the next number. Only the Executive projection selects the screening note.
 
+## Campaign publication (R1)
+
+For an existing database, run `npm run migrate` from `src/server/` before starting the updated server. This copies the previous public campaign to its initial draft and preserves applications and CVs. A new demo database gets both snapshots through the usual `npm run seed`.
+
+Sign in as `exec`, read `GET /api/campaigns/current/draft`, and use its `campaign` object for both writes. Save an empty campaign name with `PUT /api/campaigns/current/draft` and read the public campaign at `GET /api/campaigns/current`. Only the editor should show the empty name. Publishing that draft with `POST /api/campaigns/current/publish` should return HTTP 400 with an error under `error.fields.name`. Restore a complete name and publish again. The public and editor reads should then show the same campaign. See the [campaign contract and complete examples](docs/api/02-campaigns.md).
+
 ## Seed and role checks
 
 Quang approved A01–A08 from PA3, plus A09 for Student B (Content, rejected). The first successful new submission starts at A10. Student A owns A01 and A02. The initial screening note on A01 is exactly:

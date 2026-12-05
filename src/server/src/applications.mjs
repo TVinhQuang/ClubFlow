@@ -96,8 +96,8 @@ routes.post('/applications',applicant,upload,async (req,res) => {
       const {rows:[c]} = await client.query('SELECT * FROM campaigns LIMIT 1 FOR UPDATE');
       const now = process.env.APP_TODAY || new Date().toLocaleString('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).slice(0,16).replace(' ','T');
       if (!validDate(now)) throw new Error('APP_TODAY must be a local date and time.');
-      if (!c || now<c.published.opensAt || now>c.published.closesAt || c.confirmed) throw new ApiError(409,'CAMPAIGN_CLOSED','Đợt tuyển đã đóng.');
-      const positions = (await client.query('SELECT id FROM positions WHERE campaign_id=$1',[c.id])).rows;
+      if (!c?.published || now<c.published.opensAt || now>c.published.closesAt || c.confirmed) throw new ApiError(409,'CAMPAIGN_CLOSED','Đợt tuyển đã đóng.');
+      const positions = (await client.query('SELECT id FROM positions WHERE campaign_id=$1 AND active',[c.id])).rows;
       const errors = applicationErrors(fields,{positions,slots:c.setup.slots,
         file:file && {name:file.originalname,type:file.mimetype,size:file.size}});
       if (!file?.buffer.subarray(0,5).equals(Buffer.from('%PDF-'))) errors.cv='CV must be a PDF.';

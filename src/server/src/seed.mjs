@@ -37,7 +37,7 @@ try {
     }
     const c = campaign.published;
     const lastNumber = Math.max(...applications.map(app => Number(app.id.slice(1))));
-    await client.query('INSERT INTO campaigns (id,published,setup,last_application_no) VALUES ($1,$2,$3,$4)', [c.id,c,setup,lastNumber]);
+    await client.query('INSERT INTO campaigns (id,published,setup,last_application_no,draft) VALUES ($1,$2,$3,$4,$5)', [c.id,c,setup,lastNumber,campaign.draft]);
     for (const dept of c.departments) for (const pos of dept.positions) {
       await client.query('INSERT INTO positions (id,campaign_id,name,department_name) VALUES ($1,$2,$3,$4)', [pos.id,c.id,pos.name,dept.name]);
     }
