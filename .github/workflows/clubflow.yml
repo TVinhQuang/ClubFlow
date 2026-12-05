@@ -36,6 +36,8 @@ jobs:
         run: |
           if [ -d src/server ]; then cd src/server; else cd server; fi
           npm ci --ignore-scripts
+          npm run seed
+          npm run seed
           report="$RUNNER_TEMP/clubflow-server-tests.tap"
           if ! NODE_OPTIONS=--test-reporter=tap npm test 2>&1 | tee "$report"; then
             # Surface test names and assertion diagnostics in the public Checks view.
