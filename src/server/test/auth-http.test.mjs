@@ -14,13 +14,17 @@ test('C2 protected Express routes require a signed, current session and return t
     { sub: user.id, role: user.role, ...times }, signingKey, { algorithm: 'HS256', ...options }
   );
   const [header, payload, signature] = token.split('.');
+  // Trailing JSON whitespace keeps the same user and claims but changes the signed bytes.
+  const originalJson = Buffer.from(payload, 'base64url').toString('utf8');
+  const withWhitespace = Buffer.from(originalJson + '\n').toString('base64url');
+  assert.deepEqual(JSON.parse(Buffer.from(withWhitespace, 'base64url')), JSON.parse(originalJson));
   const current = { iat: now, exp: now + day };
   const invalid = [
     ['missing token', null],
     ['expired session', sign({ iat: now - 60, exp: now - 1 })],
     ['different test key', sign(current, randomBytes(32))],
     ['signature lost', header + '.' + payload + '.'],
-    ['damaged payload', header + '.invalid-json.' + signature],
+    ['changed payload bytes, identical JSON claims', [header, withWhitespace, signature].join('.')],
     ['missing expiry', sign({ iat: now })],
     ['missing issue time', sign({ exp: now + 60 }, key, { noTimestamp: true })],
     ['over 24 hours', sign({ iat: now, exp: now + day + 1 })]
