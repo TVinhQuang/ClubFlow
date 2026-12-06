@@ -7,7 +7,9 @@ import { Router } from 'express';
 import { pool, transaction } from './db.mjs';
 import { allow } from './auth.mjs';
 import { ApiError, validate } from '../../mock/http.mjs';
-import { evaluateRows, generateRows, pickSettings, placeRows, rowsErrors, settingsErrors } from '../../shared/schedule.js';
+import {
+  blockingApplications, evaluateRows, generateRows, pickSettings, placeRows, rowsErrors, settingsErrors
+} from '../../shared/schedule.js';
 
 export const schedule = Router();
 const executive = allow('executive');
@@ -115,6 +117,22 @@ async function scheduleView(client, campaign) {
   };
 }
 
+/** Replace the confirmed interviews of the campaign with one row per placed schedule row. */
+async function storeInterviews(client, campaignId, rows) {
+  await client.query(
+    'DELETE FROM interviews WHERE application_id IN (SELECT id FROM applications WHERE campaign_id = $1)', [campaignId]);
+  for (const row of rows) {
+    await client.query(
+      `INSERT INTO interviews (application_id, interviewer_id, room_id, starts_at, ends_at, assessment)
+       VALUES ($1, $2, $3, $4, $5, NULL)`,
+      [row.applicationId, row.interviewerId, row.roomId, row.startsAt, row.endsAt]);
+  }
+}
+
+async function markConfirmed(client, campaignId, draft) {
+  await client.query('UPDATE campaigns SET schedule_draft = $2, confirmed = true WHERE id = $1', [campaignId, draft]);
+}
+
 function requireObject(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new ApiError(400, 'BAD_JSON', 'Cần một đối tượng JSON hợp lệ.');
   return body;
@@ -158,6 +176,40 @@ schedule.put('/:id/schedule', executive, async (req, res) => {
     const draft = { settings, rows: placeRows(body.rows, settings), savedAt: await demoMinute(client), needsRegeneration: false };
     await saveDraft(client, campaign.id, draft);
     return scheduleView(client, { ...campaign, schedule_draft: draft });
+  });
+  res.json(view);
+});
+
+// Order of checks as in the PA3 mock: LOCKED → SCHEDULE_STALE → NO_SHORTLISTED → SCHEDULE_NOT_READY
+// → APPLICATIONS_OPEN → REVIEW_INCOMPLETE. A refusal rolls the transaction back, so nothing changes.
+schedule.post('/:id/schedule/confirm', executive, async (req, res) => {
+  requireObject(req.body);
+  const view = await transaction(async client => {
+    const campaign = await loadCampaign(client, req.params.id, true);
+    if (needsRegeneration(campaign)) throw new ApiError(409, 'SCHEDULE_STALE', 'Cấu hình phỏng vấn đã đổi. Hãy tạo lại lịch nháp.');
+    const applications = await loadApplications(client, campaign.id);
+    const stored = campaign.schedule_draft;
+    const entries = scheduleEntries(applications, stored);
+    if (!entries.length) throw new ApiError(409, 'NO_SHORTLISTED', 'Chưa có hồ sơ nào qua vòng CV để xếp lịch.');
+    const rows = evaluateRows({ entries, ...setupContext(campaign.setup), settings: stored?.settings ?? null });
+    const blocking = blockingApplications(rows);
+    if (Object.keys(blocking).length) {
+      throw new ApiError(409, 'SCHEDULE_NOT_READY', 'Còn hồ sơ có lịch phỏng vấn chưa hợp lệ.', blocking);
+    }
+    const minute = await demoMinute(client);
+    const progress = review(campaign, applications, minute);
+    if (!progress.applicationsClosed) {
+      throw new ApiError(409, 'APPLICATIONS_OPEN', 'Chỉ xác nhận lịch sau khi đợt tuyển đóng nhận hồ sơ.');
+    }
+    if (progress.awaitingReview.length) {
+      throw new ApiError(409, 'REVIEW_INCOMPLETE', 'Còn hồ sơ chưa duyệt: ' + progress.awaitingReview.join(', ') + '.');
+    }
+    // Keep only rows of applications that are still Shortlisted, as the mock does.
+    const shortlisted = new Set(entries.map(entry => entry.applicationId));
+    const draft = { ...stored, rows: stored.rows.filter(row => shortlisted.has(row.applicationId)), confirmedAt: minute };
+    await storeInterviews(client, campaign.id, draft.rows);
+    await markConfirmed(client, campaign.id, draft);
+    return scheduleView(client, { ...campaign, confirmed: true, schedule_draft: draft });
   });
   res.json(view);
 });
