@@ -171,7 +171,7 @@ By hand: Quang set the language boundary, named the CSV owner and authorized the
 ### 2026-12-06 — Format and lint gates (Thành)
 
 Tool: Claude (Claude Opus 5.5).
-Asked for: Thành: “giúp tôi làm PA4, PA5 theo phân công trong README”. His PA5 part: format and lint checks, log reconciliation and decisions made by members.
+Asked for: The same request, for Thành's PA5 share in the README: add format and lint checks that run in CI and can fail, reconcile the cumulative AI logs against earlier submissions, and document the decisions made by members. His message: “giúp tôi làm PA4, PA5 theo phân công trong README” (“help me do PA4 and PA5 according to the assignment in the README”).
 Kept: The existing workflow jobs and their commands. ESLint's recommended rules with no rule switched off and no `eslint-disable` comment.
 Changed: `4516ea9` adds `npm run lint` (ESLint 9 on the server, shared rules, mock and checks) and `npm run format:check` (Prettier on Thành's four files) to `src/package.json`, the CI contract job and the HARNESS gate table in one commit, red at that commit (7 lint errors, 4 unformatted files). `ac3fd41` fixes the findings, including three invisible U+FEFF characters Claude had written into a test regex in `a220383`; `438c70f` formats the four files. `5a57f51` adds the matching rule to AGENTS.md.
 Rejected: Reformatting the 46 files that fail Prettier today: it touches every owner's code and would conflict with Cường's open work, so the scope is a team decision. Moving the lint config into `server/` (ESLint 9 cannot lint files outside the config's directory, so it lives in `src/`).
@@ -180,7 +180,7 @@ By hand: Thành decides when to push and when to propose widening the format gat
 ### 2026-12-06 — Log reconciliation and human gates (Thành)
 
 Tool: Claude (Claude Opus 5.5).
-Asked for: Reconcile the cumulative AI logs with the earlier hand-ins and record decisions made by members.
+Asked for: The second part of the same PA5 share: compare the cumulative AI logs in the repository with what was handed in for PA2 and PA3, keep every earlier entry unchanged, and record in HARNESS which decisions each member made and which edits await another owner's review.
 Kept: Every earlier entry as handed in.
 Changed: HARNESS section 6 records the comparison: `pa/PA3/AI-LOG.md` matches the PA3 ZIP apart from two Windows line endings, and `pa/PA2/AI-LOG.md` matches the PA2 submission commit `b297635` byte for byte (the PA2 ZIP was not available). It also lists Thành's decisions and the edits waiting for Quang's review.
 Rejected: Normalizing the line endings of the submitted copy or editing an earlier entry.
@@ -189,7 +189,7 @@ By hand: Thành supplied the PA3 ZIP earlier in the conversation and chose to se
 ### 2026-12-06 — Rerun Thành's gates twice from a clean clone (Thành)
 
 Tool: Claude (Claude Opus 5.5).
-Asked for: Thành: “chạy test thêm 2 lần nữa và cho biết các rủi ro có thể xảy ra” (“run the tests two more times and list the risks”), together with a progress review and a PA1–PA5 overview for the team.
+Asked for: Thành asked Claude to rerun his gates twice more from a clean checkout (server tests on an empty PostgreSQL database, the seed twice, lint, the format check, the PA3 mock suite and each contract file on a fresh seed), list the risks before the 7 December deadline, assess the team's progress and summarize PA1–PA5 by member. His message: “chạy test thêm 2 lần nữa và cho biết các rủi ro có thể xảy ra” (“run the tests two more times and list the risks”).
 Kept: Every test, contract and seed as committed at `bb28d80`.
 Changed: No repository file apart from this entry. Two full rounds on a clean clone of `pa4/thanh` with an empty PostgreSQL 16 database gave the same result: server tests 47/47, `npm run seed` twice, lint and `format:check` clean, PA3 `npm test` 22/22, and contract files 00–04 on a fresh Express seed for each file, 31/31. With one seed per file, Express answers 35 of the 58 examples. The failures are in 06 and 07 (Cường's C8–C10, not yet on GitHub) and in 08 and 09, which need an assessed interview from 07.
 Rejected: The first attempt reported 48 failing server tests and `ECONNREFUSED 127.0.0.1:5432` because the local PostgreSQL server had stopped. Claude restarted the database and repeated both rounds; the environment failure is not counted as a test result.
