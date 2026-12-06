@@ -3,18 +3,30 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { base, db, restartServer } from './http-fixture.mjs';
 
-const PASSWORDS = { exec: 'exec-demo', studentA: 'studenta-demo', studentB: 'studentb-demo', 'int-content': 'int-content-demo' };
+const PASSWORDS = {
+  exec: 'exec-demo',
+  studentA: 'studenta-demo',
+  studentB: 'studentb-demo',
+  'int-content': 'int-content-demo'
+};
 const NOTE_A01 = 'A01 screening: verify the writing sample at interview.';
 async function login(name) {
-  const response = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: name.toLowerCase() + '@clubflow.test', password: PASSWORDS[name] }) });
+  const response = await fetch(base + '/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: name.toLowerCase() + '@clubflow.test', password: PASSWORDS[name] })
+  });
   assert.equal(response.status, 200, 'demo sign-in for ' + name);
   return (await response.json()).token;
 }
 async function send(method, path, token, body) {
   const headers = token ? { Authorization: 'Bearer ' + token } : {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  const response = await fetch(base + '/api' + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const response = await fetch(base + '/api' + path, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
   const text = await response.text();
   return { status: response.status, text, body: text ? JSON.parse(text) : null };
 }
@@ -24,11 +36,20 @@ async function send(method, path, token, body) {
 async function confirmedWithAssessment() {
   const exec = await login('exec');
   assert.equal((await send('PATCH', '/applications/A01/screening', exec, { status: 'shortlisted' })).status, 200);
-  const assessment = { interviewerId: 'iv-content', interviewerName: 'Võ Khánh Linh', rating: 4, recommendation: 'pass',
-    summary: 'Trình bày mạch lạc.', submittedAt: '2026-12-01T10:05' };
-  await db.query(`INSERT INTO interviews (application_id,interviewer_id,room_id,starts_at,ends_at,assessment) VALUES
+  const assessment = {
+    interviewerId: 'iv-content',
+    interviewerName: 'Võ Khánh Linh',
+    rating: 4,
+    recommendation: 'pass',
+    summary: 'Trình bày mạch lạc.',
+    submittedAt: '2026-12-01T10:05'
+  };
+  await db.query(
+    `INSERT INTO interviews (application_id,interviewer_id,room_id,starts_at,ends_at,assessment) VALUES
     ('A01','iv-content','room-i23','2026-12-01T09:40','2026-12-01T10:00',$1),
-    ('A02','iv-comms','room-i23','2026-12-01T10:00','2026-12-01T10:20',NULL)`, [assessment]);
+    ('A02','iv-comms','room-i23','2026-12-01T10:00','2026-12-01T10:20',NULL)`,
+    [assessment]
+  );
   await db.query("UPDATE campaigns SET confirmed = true WHERE id = 'campaign-media-2026'");
   return exec;
 }
@@ -47,8 +68,14 @@ test('R8 an outcome needs a Shortlisted application with an assessment and a pas
     assert.ok(bad.body.error.fields.outcome);
   }
   assert.equal((await send('PATCH', '/applications/A99/outcome', exec, { outcome: 'pass' })).status, 404);
-  assert.equal((await send('PATCH', '/applications/A01/outcome', await login('studentA'), { outcome: 'pass' })).status, 403);
-  assert.equal((await send('PATCH', '/applications/A01/outcome', await login('int-content'), { outcome: 'pass' })).status, 403);
+  assert.equal(
+    (await send('PATCH', '/applications/A01/outcome', await login('studentA'), { outcome: 'pass' })).status,
+    403
+  );
+  assert.equal(
+    (await send('PATCH', '/applications/A01/outcome', await login('int-content'), { outcome: 'pass' })).status,
+    403
+  );
   assert.equal((await send('PATCH', '/applications/A01/outcome', undefined, { outcome: 'pass' })).status, 401);
   const saved = await send('PATCH', '/applications/A01/outcome', exec, { outcome: 'pass' });
   assert.equal(saved.status, 200);
@@ -61,11 +88,18 @@ test('R8 publishing shows the result to the applicant with one notification; rep
   const exec = await confirmedWithAssessment();
   const studentA = await login('studentA');
   assert.equal((await send('PATCH', '/applications/A01/outcome', exec, { outcome: 'pass' })).status, 200);
-  assert.equal((await send('GET', '/applications/A01', studentA)).body.application.outcome, null, 'hidden until published');
+  assert.equal(
+    (await send('GET', '/applications/A01', studentA)).body.application.outcome,
+    null,
+    'hidden until published'
+  );
   const published = await send('POST', '/applications/outcomes/publish', exec, { applicationIds: ['A01'] });
   assert.equal(published.status, 200);
   assert.equal(published.body.publishedCount, 1);
-  assert.deepEqual(published.body.applications.map(a => [a.id, a.outcome, a.outcomePublished]), [['A01', 'pass', true]]);
+  assert.deepEqual(
+    published.body.applications.map(a => [a.id, a.outcome, a.outcomePublished]),
+    [['A01', 'pass', true]]
+  );
   const a01 = (await send('GET', '/applications/A01', studentA)).body.application;
   assert.equal(a01.outcome, 'pass');
   assert.equal(a01.outcomePublished, true);
@@ -74,11 +108,21 @@ test('R8 publishing shows the result to the applicant with one notification; rep
   assert.equal(a02.outcomePublished, false);
   const notes = (await send('GET', '/notifications', studentA)).body;
   assert.equal(notes.unreadCount, 1);
-  assert.deepEqual(notes.notifications.map(n => [n.id, n.userId, n.applicationId, n.outcome, n.read]), [['notif-1', 'u-studenta', 'A01', 'pass', false]]);
-  assert.deepEqual((await send('GET', '/notifications', await login('studentB'))).body, { notifications: [], unreadCount: 0 });
+  assert.deepEqual(
+    notes.notifications.map(n => [n.id, n.userId, n.applicationId, n.outcome, n.read]),
+    [['notif-1', 'u-studenta', 'A01', 'pass', false]]
+  );
+  assert.deepEqual((await send('GET', '/notifications', await login('studentB'))).body, {
+    notifications: [],
+    unreadCount: 0
+  });
   const again = await send('POST', '/applications/outcomes/publish', exec, {});
   assert.equal(again.body.publishedCount, 0);
-  assert.equal((await send('GET', '/notifications', studentA)).body.notifications.length, 1, 'publishing again adds nothing');
+  assert.equal(
+    (await send('GET', '/notifications', studentA)).body.notifications.length,
+    1,
+    'publishing again adds nothing'
+  );
   const change = await send('PATCH', '/applications/A01/outcome', exec, { outcome: 'fail' });
   assert.equal(change.status, 409);
   assert.equal(change.body.error.code, 'OUTCOME_PUBLISHED');
@@ -91,12 +135,19 @@ test('R8 publication checks its body and role, and without applicationIds publis
     assert.equal(bad.status, 400);
     assert.ok(bad.body.error.fields.applicationIds);
   }
-  const broken = await fetch(base + '/api/applications/outcomes/publish', { method: 'POST',
-    headers: { Authorization: 'Bearer ' + exec, 'Content-Type': 'application/json' }, body: '{"applicationIds":' });
+  const broken = await fetch(base + '/api/applications/outcomes/publish', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + exec, 'Content-Type': 'application/json' },
+    body: '{"applicationIds":'
+  });
   assert.equal(broken.status, 400);
   assert.equal((await send('POST', '/applications/outcomes/publish', await login('studentA'), {})).status, 403);
   assert.equal((await send('POST', '/applications/outcomes/publish', undefined, {})).status, 401);
-  assert.equal((await send('POST', '/applications/outcomes/publish', exec, {})).body.publishedCount, 0, 'nothing saved yet');
+  assert.equal(
+    (await send('POST', '/applications/outcomes/publish', exec, {})).body.publishedCount,
+    0,
+    'nothing saved yet'
+  );
   await send('PATCH', '/applications/A01/outcome', exec, { outcome: 'fail' });
   const all = await send('POST', '/applications/outcomes/publish', exec, {});
   assert.equal(all.body.publishedCount, 1);
@@ -129,6 +180,7 @@ test('S4 after publication the A01 note and the assessment appear in no answer t
   for (const path of ['/notifications', '/applications/mine', '/applications/A01']) {
     const response = await send('GET', path, studentA);
     assert.equal(response.status, 200, path);
-    for (const secret of ['internalNote', NOTE_A01, 'assessment', 'Trình bày mạch lạc.']) assert.ok(!response.text.includes(secret), `${path}: ${secret}`);
+    for (const secret of ['internalNote', NOTE_A01, 'assessment', 'Trình bày mạch lạc.'])
+      assert.ok(!response.text.includes(secret), `${path}: ${secret}`);
   }
 });

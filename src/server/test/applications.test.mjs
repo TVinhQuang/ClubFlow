@@ -4,10 +4,19 @@ import assert from 'node:assert/strict';
 import { base, db, get, json } from './http-fixture.mjs';
 
 // The fixture's login(name) derives the password from the name, which fits exec and the interviewers only.
-const PASSWORDS = { exec: 'exec-demo', studentA: 'studenta-demo', studentB: 'studentb-demo', 'int-content': 'int-content-demo', 'int-comms': 'int-comms-demo' };
+const PASSWORDS = {
+  exec: 'exec-demo',
+  studentA: 'studenta-demo',
+  studentB: 'studentb-demo',
+  'int-content': 'int-content-demo',
+  'int-comms': 'int-comms-demo'
+};
 async function login(name) {
-  const response = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: name.toLowerCase() + '@clubflow.test', password: PASSWORDS[name] }) });
+  const response = await fetch(base + '/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: name.toLowerCase() + '@clubflow.test', password: PASSWORDS[name] })
+  });
   assert.equal(response.status, 200, 'demo sign-in for ' + name);
   return response.json();
 }
@@ -22,8 +31,14 @@ function pdf(size = 2048) {
 }
 function form(overrides = {}, file = { bytes: pdf(), name: 'cv.pdf', type: 'application/pdf' }) {
   const fields = {
-    positionId: 'position-comms', studentName: 'Student B', studentId: '24127002', email: 'studentb@clubflow.test',
-    year: 'Năm 2', major: 'Công nghệ thông tin', motivation: 'Mình muốn làm truyền thông cho CLB.', slotIds: '["slot-am1"]',
+    positionId: 'position-comms',
+    studentName: 'Student B',
+    studentId: '24127002',
+    email: 'studentb@clubflow.test',
+    year: 'Năm 2',
+    major: 'Công nghệ thông tin',
+    motivation: 'Mình muốn làm truyền thông cho CLB.',
+    slotIds: '["slot-am1"]',
     ...overrides
   };
   const body = new FormData();
@@ -32,18 +47,33 @@ function form(overrides = {}, file = { bytes: pdf(), name: 'cv.pdf', type: 'appl
   return body;
 }
 async function apply(token, body) {
-  const response = await fetch(base + '/api/applications', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body });
+  const response = await fetch(base + '/api/applications', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token },
+    body
+  });
   return { status: response.status, body: await response.json() };
 }
 async function send(method, path, token, body) {
   const headers = token ? { Authorization: 'Bearer ' + token } : {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  const response = await fetch(base + '/api' + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const response = await fetch(base + '/api' + path, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
   const text = await response.text();
-  return { status: response.status, headers: response.headers, text, body: text.startsWith('{') ? JSON.parse(text) : null };
+  return {
+    status: response.status,
+    headers: response.headers,
+    text,
+    body: text.startsWith('{') ? JSON.parse(text) : null
+  };
 }
 async function stored() {
-  const { rows: [row] } = await db.query('SELECT count(*)::int AS rows, count(cv_key)::int AS files FROM applications');
+  const {
+    rows: [row]
+  } = await db.query('SELECT count(*)::int AS rows, count(cv_key)::int AS files FROM applications');
   return row;
 }
 
@@ -96,7 +126,10 @@ test('R3 second application for the same position returns 409 with the id of A01
 test('R4 a decision on A01 leaves A02 as it was and the note stays on A01', async () => {
   const { token } = await login('exec');
   const a02 = (await json('/applications/A02', token)).application;
-  const decided = await send('PATCH', '/applications/A01/screening', token, { status: 'rejected', internalNote: 'Chỉ cho A01.' });
+  const decided = await send('PATCH', '/applications/A01/screening', token, {
+    status: 'rejected',
+    internalNote: 'Chỉ cho A01.'
+  });
   assert.equal(decided.status, 200);
   assert.equal(decided.body.application.status, 'rejected');
   assert.equal(decided.body.application.internalNote, 'Chỉ cho A01.');
@@ -110,13 +143,21 @@ test('S4 studentB cannot read A01, open its CV, list or export applications, or 
   const exec = (await login('exec')).token;
   const studentB = (await login('studentB')).token;
   const a01 = (await json('/applications/A01', exec)).application;
-  for (const [method, path, body] of [['GET', '/applications/A01'], ['GET', '/applications/A01/cv'], ['GET', '/applications'],
-    ['GET', '/applications/export'], ['PATCH', '/applications/A01/screening', { status: 'rejected' }]]) {
+  for (const [method, path, body] of [
+    ['GET', '/applications/A01'],
+    ['GET', '/applications/A01/cv'],
+    ['GET', '/applications'],
+    ['GET', '/applications/export'],
+    ['PATCH', '/applications/A01/screening', { status: 'rejected' }]
+  ]) {
     const response = await send(method, path, studentB, body);
     assert.ok([403, 404].includes(response.status), `${method} ${path} → ${response.status}`);
   }
   assert.deepEqual((await json('/applications/A01', exec)).application, a01);
-  assert.deepEqual((await json('/applications/mine', studentB)).applications.map(a => a.id), ['A09']);
+  assert.deepEqual(
+    (await json('/applications/mine', studentB)).applications.map(a => a.id),
+    ['A09']
+  );
   assert.equal((await get('/applications/A09/cv', studentB)).status, 200);
 });
 
@@ -146,7 +187,9 @@ test('S5 an HTML file named cv.pdf is refused; a real PDF named ../../index.js i
   const real = await apply(token, form({}, { bytes: pdf(), name: '../../index.js', type: 'text/javascript' }));
   assert.equal(real.status, 201);
   const id = real.body.application.id;
-  const { rows: [row] } = await db.query('SELECT cv_key::text AS key FROM applications WHERE id=$1', [id]);
+  const {
+    rows: [row]
+  } = await db.query('SELECT cv_key::text AS key FROM applications WHERE id=$1', [id]);
   assert.match(row.key, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
   assert.ok(!real.body.application.cvFileName.includes('/'), 'only the base name is kept for display');
 
@@ -154,7 +197,12 @@ test('S5 an HTML file named cv.pdf is refused; a real PDF named ../../index.js i
   assert.equal(cv.status, 200);
   assert.equal(cv.headers.get('content-type'), 'application/pdf');
   assert.equal(cv.headers.get('x-content-type-options'), 'nosniff');
-  assert.equal(Buffer.from(await cv.arrayBuffer()).subarray(0, 5).toString('latin1'), '%PDF-');
+  assert.equal(
+    Buffer.from(await cv.arrayBuffer())
+      .subarray(0, 5)
+      .toString('latin1'),
+    '%PDF-'
+  );
 });
 
 test('S1 CSV export keeps the filtered list order across pages, refuses unsupported values and treats input as data', async () => {
@@ -162,7 +210,10 @@ test('S1 CSV export keeps the filtered list order across pages, refuses unsuppor
   const query = { status: 'all', sort: 'name' };
   const ids = [];
   for (let page = 1; ; page += 1) {
-    const result = await json('/applications?' + new URLSearchParams({ ...query, limit: '2', page: String(page) }), token);
+    const result = await json(
+      '/applications?' + new URLSearchParams({ ...query, limit: '2', page: String(page) }),
+      token
+    );
     ids.push(...result.applications.map(a => a.id));
     if (page >= result.totalPages) break;
   }
@@ -172,14 +223,22 @@ test('S1 CSV export keeps the filtered list order across pages, refuses unsuppor
   assert.equal(csv.headers.get('content-type'), 'text/csv; charset=utf-8');
   assert.equal(csv.headers.get('content-disposition'), 'attachment; filename="clubflow-applications.csv"');
   const lines = csv.text.replace(/^\uFEFF/, '').split('\r\n');
-  assert.deepEqual(lines.slice(1).map(line => JSON.parse(line.split(',')[0])), ids);
+  assert.deepEqual(
+    lines.slice(1).map(line => JSON.parse(line.split(',')[0])),
+    ids
+  );
 
   for (const search of ["' OR '1'='1", "A01'; DROP TABLE applications; --"]) {
     const none = await send('GET', '/applications/export?' + new URLSearchParams({ search }), token);
     assert.equal(none.status, 200, search);
     assert.equal(none.text.replace(/^\uFEFF/, '').split('\r\n').length, 1, 'header row only');
   }
-  for (const [field, value] of [['sort', 'name; DROP TABLE applications'], ['status', "' OR 1=1--"], ['page', 'one'], ['limit', '51']]) {
+  for (const [field, value] of [
+    ['sort', 'name; DROP TABLE applications'],
+    ['status', "' OR 1=1--"],
+    ['page', 'one'],
+    ['limit', '51']
+  ]) {
     const refused = await send('GET', '/applications/export?' + new URLSearchParams({ [field]: value }), token);
     assert.equal(refused.status, 400, field);
     assert.ok(refused.body.error.fields[field], field);
@@ -193,7 +252,10 @@ test('S1 CSV export keeps the filtered list order across pages, refuses unsuppor
 
 test('S1 CSV export neutralizes cells that a spreadsheet would run as formulas', async () => {
   const studentB = (await login('studentB')).token;
-  const created = await apply(studentB, form({ studentName: '=HYPERLINK("http://attacker.example","Bấm")', major: '+SUM(1,2)' }));
+  const created = await apply(
+    studentB,
+    form({ studentName: '=HYPERLINK("http://attacker.example","Bấm")', major: '+SUM(1,2)' })
+  );
   assert.equal(created.status, 201);
   const { token } = await login('exec');
   const csv = await send('GET', '/applications/export?search=A10', token);
