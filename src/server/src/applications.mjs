@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
+import { basename } from 'node:path/posix';
 import { pool, transaction } from './db.mjs';
 import { allow } from './auth.mjs';
 import { publicProfile } from './profile.mjs';
@@ -43,9 +44,12 @@ function stats(rows) {
   for (const row of rows) { result[row.status]++; if (row.outcome) result[row.outcome]++; }
   return result;
 }
+// Only the base name of an upload is kept, for display.
+const displayName = name => basename(String(name ?? '').replaceAll('\\','/')).replace(/[\u0000-\u001f\u007f"]/g,'').trim().slice(0,200) || 'cv.pdf';
 const normalize = value => value.normalize('NFD').replace(/\p{M}/gu,'').replace(/[đĐ]/g,'d').toLowerCase();
-routes.get('/applications',exec,async (req,res) => {
-  const {search='',status='all',positionId='all',sort='newest',page='1',limit='10'} = req.query;
+// The list and the CSV export share these checks; only values from the fixed lists reach the filters.
+function listQuery(query) {
+  const {search='',status='all',positionId='all',sort='newest',page='1',limit='10'} = query;
   const errors = {};
   if (!['all','submitted','shortlisted','rejected'].includes(status)) errors.status='Invalid status.';
   if (!['newest','oldest','name'].includes(sort)) errors.sort='Invalid sort.';
@@ -55,15 +59,35 @@ routes.get('/applications',exec,async (req,res) => {
     if (typeof value!=='string' || !/^\d+$/.test(value) || +value<1 || +value>max) errors[key]='Invalid pagination.';
   }
   validate(errors);
+  return {search,status,positionId,sort,page:+page,limit:+limit};
+}
+async function filteredRows({search,status,positionId,sort}) {
   const {rows} = await pool.query(queryFor('executive'));
   const filtered = rows.filter(r => (status==='all' || status===r.status) && (positionId==='all' || positionId===r.position_id)
     && normalize([r.profile.studentName,r.profile.studentId,r.id,r.position_name,r.profile.major].join(' ')).includes(normalize(search.trim())));
   filtered.sort((a,b) => sort === 'name' ? a.profile.studentName.localeCompare(b.profile.studentName,'vi')
     : (sort === 'oldest' ? 1 : -1) * a.submitted_at.localeCompare(b.submitted_at));
-  const totalPages = Math.max(1,Math.ceil(filtered.length/+limit));
-  const current = Math.min(+page,totalPages);
-  res.json({applications:filtered.slice((current-1)*limit,current*limit).map(r=>view(r,'executive')),
-    total:filtered.length,page:current,limit:+limit,totalPages,stats:stats(rows),confirmed:rows[0]?.confirmed ?? false});
+  return {rows,filtered};
+}
+routes.get('/applications',exec,async (req,res) => {
+  const query = listQuery(req.query);
+  const {rows,filtered} = await filteredRows(query);
+  const totalPages = Math.max(1,Math.ceil(filtered.length/query.limit));
+  const current = Math.min(query.page,totalPages);
+  res.json({applications:filtered.slice((current-1)*query.limit,current*query.limit).map(r=>view(r,'executive')),
+    total:filtered.length,page:current,limit:query.limit,totalPages,stats:stats(rows),confirmed:rows[0]?.confirmed ?? false});
+});
+const statusText = {submitted:'Chờ duyệt',shortlisted:'Qua vòng CV',rejected:'Đã loại'};
+const outcomeText = {pass:'Đạt',fail:'Không đạt'};
+// A cell starting with = + - @ is prefixed with ' so a spreadsheet shows it as text instead of running it.
+const csvCell = value => '"' + String(value ?? '').replace(/^([=+\-@])/,"'$1").replaceAll('"','""') + '"';
+routes.get('/applications/export',exec,async (req,res) => {
+  const {filtered} = await filteredRows(listQuery(req.query));
+  const lines = [['Mã hồ sơ','Họ và tên','MSSV','Email','Ngành học','Vị trí','Ban','Trạng thái CV','Kết quả','Ngày nộp'],
+    ...filtered.map(r => [r.id,r.profile.studentName,r.profile.studentId,r.profile.email,r.profile.major,r.position_name,
+      r.department_name,statusText[r.status],r.outcome ? outcomeText[r.outcome] : 'Chưa có',r.submitted_at])];
+  res.set({'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="clubflow-applications.csv"'});
+  res.send('\uFEFF' + lines.map(line => line.map(csvCell).join(',')).join('\r\n'));
 });
 routes.get('/applications/mine',applicant,async (req,res) => {
   const {rows} = await pool.query(queryFor('applicant')+' WHERE a.applicant_id=$1 ORDER BY a.submitted_at,a.id',[req.user.id]);
@@ -79,7 +103,8 @@ routes.get('/applications/:id/cv',allow('executive','applicant','interviewer'),a
   if (req.user.role === 'applicant' && row.applicant_id !== req.user.id) throw denied();
   if (req.user.role === 'interviewer' && (!row.confirmed || row.interviewer_id !== req.user.id)) throw denied();
   const encoded = encodeURIComponent(row.filename).replace(/['()*]/g, ch=>'%'+ch.charCodeAt(0).toString(16));
-  res.type('application/pdf').set('Content-Disposition',`inline; filename="${req.params.id}.pdf"; filename*=UTF-8''${encoded}`);
+  res.type('application/pdf').set({'Content-Disposition':`inline; filename="${req.params.id}.pdf"; filename*=UTF-8''${encoded}`,
+    'X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'});
   res.sendFile(row.cv_key ? uploadPath(row.cv_key) : samplePdf, {dotfiles:'allow'}, err=>{if(err) next(err);});
 });
 routes.post('/applications',applicant,upload,async (req,res) => {
@@ -97,9 +122,10 @@ routes.post('/applications',applicant,upload,async (req,res) => {
         WHERE clock.singleton ORDER BY c.id LIMIT 1 FOR UPDATE OF c FOR SHARE OF clock`);
       if (!c?.published || c.minute<c.published.opensAt || c.minute>c.published.closesAt || c.confirmed) throw new ApiError(409,'CAMPAIGN_CLOSED','Đợt tuyển đã đóng.');
       const positions = (await client.query('SELECT id FROM positions WHERE campaign_id=$1 AND active',[c.id])).rows;
+      // The shared rules check name and type for the browser. The server decides on the first bytes instead (S5).
       const errors = applicationErrors(fields,{positions,slots:c.setup.slots,
-        file:file && {name:file.originalname,type:file.mimetype,size:file.size}});
-      if (!file?.buffer.subarray(0,5).equals(Buffer.from('%PDF-'))) errors.cv='CV must be a PDF.';
+        file:file && {name:'cv.pdf',type:'application/pdf',size:file.size}});
+      if (!errors.cv && !file.buffer.subarray(0,5).equals(Buffer.from('%PDF-'))) errors.cv='CV must be a PDF.';
       validate(errors);
       const position = fields.positionId.trim();
       const {rows:[duplicate]} = await client.query('SELECT id FROM applications WHERE campaign_id=$1 AND applicant_id=$2 AND position_id=$3',[c.id,req.user.id,position]);
@@ -108,7 +134,7 @@ routes.post('/applications',applicant,upload,async (req,res) => {
       const id = 'A' + String(counter.last_application_no).padStart(2,'0');
       key = await storePdf(file.buffer);
       await client.query(`INSERT INTO applications (id,campaign_id,position_id,applicant_id,profile,status,submitted_at,cv_key)
-        VALUES ($1,$2,$3,$4,$5,'submitted',$6,$7)`,[id,c.id,position,req.user.id,publicProfile(fields,file.originalname),c.minute,key]);
+        VALUES ($1,$2,$3,$4,$5,'submitted',$6,$7)`,[id,c.id,position,req.user.id,publicProfile(fields,displayName(file.originalname)),c.minute,key]);
       return one(id,req.user,client);
     });
     res.status(201).json({application:app});
