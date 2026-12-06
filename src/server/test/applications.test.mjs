@@ -171,13 +171,13 @@ test('S1 CSV export keeps the filtered list order across pages, refuses unsuppor
   assert.equal(csv.status, 200);
   assert.equal(csv.headers.get('content-type'), 'text/csv; charset=utf-8');
   assert.equal(csv.headers.get('content-disposition'), 'attachment; filename="clubflow-applications.csv"');
-  const lines = csv.text.replace(/^﻿/, '').split('\r\n');
+  const lines = csv.text.replace(/^\uFEFF/, '').split('\r\n');
   assert.deepEqual(lines.slice(1).map(line => JSON.parse(line.split(',')[0])), ids);
 
   for (const search of ["' OR '1'='1", "A01'; DROP TABLE applications; --"]) {
     const none = await send('GET', '/applications/export?' + new URLSearchParams({ search }), token);
     assert.equal(none.status, 200, search);
-    assert.equal(none.text.replace(/^﻿/, '').split('\r\n').length, 1, 'header row only');
+    assert.equal(none.text.replace(/^\uFEFF/, '').split('\r\n').length, 1, 'header row only');
   }
   for (const [field, value] of [['sort', 'name; DROP TABLE applications'], ['status', "' OR 1=1--"], ['page', 'one'], ['limit', '51']]) {
     const refused = await send('GET', '/applications/export?' + new URLSearchParams({ [field]: value }), token);
@@ -197,7 +197,7 @@ test('S1 CSV export neutralizes cells that a spreadsheet would run as formulas',
   assert.equal(created.status, 201);
   const { token } = await login('exec');
   const csv = await send('GET', '/applications/export?search=A10', token);
-  const row = csv.text.replace(/^﻿/, '').split('\r\n')[1];
+  const row = csv.text.replace(/^\uFEFF/, '').split('\r\n')[1];
   assert.ok(row.startsWith('"A10","\'=HYPERLINK('), row);
   assert.ok(row.includes('"\'+SUM(1,2)"'), row);
 });

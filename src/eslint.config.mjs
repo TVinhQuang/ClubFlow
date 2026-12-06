@@ -7,7 +7,7 @@ const node = Object.fromEntries(['process', 'console', 'Buffer', 'URL', 'URLSear
   'fetch', 'FormData', 'Blob', 'Response', 'Request', 'Headers', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval',
   'structuredClone', 'TextEncoder', 'TextDecoder', 'performance', 'queueMicrotask'].map(name => [name, 'readonly']));
 const browser = Object.fromEntries(['window', 'document', 'location', 'sessionStorage', 'localStorage', 'navigator',
-  'HTMLElement', 'getComputedStyle'].map(name => [name, 'readonly']));
+  'HTMLElement', 'getComputedStyle', 'innerWidth'].map(name => [name, 'readonly']));
 
 export default [
   { ignores: ['client/**', '**/node_modules/**', '**/dist/**', '.tmp/**', 'server/uploads/**'] },
@@ -15,7 +15,8 @@ export default [
   {
     files: ['**/*.{js,mjs}'],
     languageOptions: { ecmaVersion: 2024, sourceType: 'module', globals: node },
-    rules: { 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }] }
+    // `const {internalNote, ...rest} = app` drops private fields on purpose, so rest siblings count as used.
+    rules: { 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none', ignoreRestSiblings: true }] }
   },
   // Playwright callbacks in the browser checks run inside the page.
   { files: ['checks/**/*.{js,mjs}'], languageOptions: { globals: { ...node, ...browser } } }

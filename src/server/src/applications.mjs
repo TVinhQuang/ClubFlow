@@ -45,7 +45,8 @@ function stats(rows) {
   return result;
 }
 // Only the base name of an upload is kept, for display.
-const displayName = name => basename(String(name ?? '').replaceAll('\\','/')).replace(/[\u0000-\u001f\u007f"]/g,'').trim().slice(0,200) || 'cv.pdf';
+const printable = ch => ch.charCodeAt(0) > 31 && ch !== '\u007f' && ch !== '"';
+const displayName = name => [...basename(String(name ?? '').replaceAll('\\','/'))].filter(printable).join('').trim().slice(0,200) || 'cv.pdf';
 const normalize = value => value.normalize('NFD').replace(/\p{M}/gu,'').replace(/[đĐ]/g,'d').toLowerCase();
 // The list and the CSV export share these checks; only values from the fixed lists reach the filters.
 function listQuery(query) {
