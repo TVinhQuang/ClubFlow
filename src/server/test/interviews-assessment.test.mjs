@@ -223,3 +223,18 @@ test('S4 the A01 screening note never reaches an applicant or an interviewer', a
   await assertAssessed(await assess('A01', validAssessment, tokens['int-content']));
   await assertNoNote('after the A01 assessment');
 });
+
+test("S4 opening another interviewer's confirmed interview returns 403 FORBIDDEN", async () => {
+  const exec = await savedSchedule();
+  const content = await tokenOf('int-content');
+  const comms = await tokenOf('int-comms');
+  await refused(await get('/interviews/A01', content), 404, 'NOT_FOUND', 'int-content A01 before confirmation');
+  await confirmSchedule(exec);
+  await refused(await get('/interviews/A02', content), 403, 'FORBIDDEN', 'int-content opens A02 of int-comms');
+  await refused(await get('/interviews/A01', comms), 403, 'FORBIDDEN', 'int-comms opens A01 of int-content');
+  await refused(await get('/interviews/A99', content), 404, 'NOT_FOUND', 'unknown application A99');
+  await refused(await get('/interviews/A05', content), 404, 'NOT_FOUND', 'A05 has no interview');
+  const own = await interviewOf('A01', content);
+  assert.equal(own.applicationId, 'A01');
+  assert.equal(own.startsAt, '2026-12-01T09:40');
+});
