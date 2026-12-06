@@ -3,7 +3,7 @@
 // prepares its data through the API only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { base, get, json, login, restartServer } from './http-fixture.mjs';
+import { base, json, login, restartServer } from './http-fixture.mjs';
 
 const campaignId = 'campaign-media-2026';
 const schedulePath = '/campaigns/' + campaignId + '/schedule';
