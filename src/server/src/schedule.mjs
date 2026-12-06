@@ -13,6 +13,12 @@ import {
 
 export const schedule = Router();
 const executive = allow('executive');
+// Same identifier rule as outcomes.mjs. Anything else (a NUL byte, quotes, a very long id) is an
+// unknown campaign: 404 before any SQL. "current" matches the rule.
+const ID = /^[A-Za-z0-9_-]{1,80}$/;
+schedule.param('id', (_req, _res, next, id) => {
+  next(ID.test(id) ? undefined : new ApiError(404, 'NOT_FOUND', 'Không tìm thấy đợt tuyển.'));
+});
 
 // ---- Data access -----------------------------------------------------------------------------
 
@@ -117,7 +123,13 @@ async function scheduleView(client, campaign) {
   };
 }
 
-/** Replace the confirmed interviews of the campaign with one row per placed schedule row. */
+/**
+ * Replace the confirmed interviews of the campaign with one row per placed schedule row.
+ * The DELETE cannot lose an assessment only because confirmation happens once: a confirmed
+ * campaign answers 409 LOCKED before this runs (loadCampaign), so no interview exists yet.
+ * interviewer_id references users(id): the interviewer IDs of C4 must be the IDs of the
+ * interviewer accounts (true for the seed: iv-content, iv-comms), or the INSERT fails.
+ */
 async function storeInterviews(client, campaignId, rows) {
   await client.query(
     'DELETE FROM interviews WHERE application_id IN (SELECT id FROM applications WHERE campaign_id = $1)', [campaignId]);
@@ -146,9 +158,9 @@ schedule.get('/:id/schedule', executive, async (req, res) => {
 });
 
 schedule.post('/:id/schedule/generate', executive, async (req, res) => {
+  const body = requireObject(req.body);
   const view = await transaction(async client => {
     const campaign = await loadCampaign(client, req.params.id, true);
-    const body = requireObject(req.body);
     const context = setupContext(campaign.setup);
     validate(settingsErrors(body, context.slots));
     const entries = scheduleEntries(await loadApplications(client, campaign.id), null);
@@ -165,13 +177,17 @@ schedule.post('/:id/schedule/generate', executive, async (req, res) => {
 });
 
 schedule.put('/:id/schedule', executive, async (req, res) => {
+  const body = requireObject(req.body);
   const view = await transaction(async client => {
     const campaign = await loadCampaign(client, req.params.id, true);
-    const body = requireObject(req.body);
     const settings = campaign.schedule_draft?.settings;
     if (!settings) throw new ApiError(409, 'NO_DRAFT', 'Hãy tạo lịch nháp trước khi lưu thay đổi.');
     if (needsRegeneration(campaign)) throw new ApiError(409, 'SCHEDULE_STALE', 'Cấu hình phỏng vấn đã đổi. Hãy tạo lại lịch nháp.');
     const entries = scheduleEntries(await loadApplications(client, campaign.id), null);
+    // Each Shortlisted application has at most one row: a longer list gets one error, not one per row.
+    if (Array.isArray(body.rows) && body.rows.length > entries.length) {
+      validate({ rows: 'Số dòng lịch nhiều hơn số hồ sơ đã qua vòng CV.' });
+    }
     validate(rowsErrors(body, { entries, ...setupContext(campaign.setup), settings }));
     const draft = { settings, rows: placeRows(body.rows, settings), savedAt: await demoMinute(client), needsRegeneration: false };
     await saveDraft(client, campaign.id, draft);

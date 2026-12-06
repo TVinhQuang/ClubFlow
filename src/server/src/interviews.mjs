@@ -5,6 +5,11 @@ import { ApiError, validate } from '../../mock/http.mjs';
 import { assessmentErrors } from '../../shared/schedule.js';
 export const interviews = Router();
 interviews.use(allow('interviewer'));
+// Same identifier rule as outcomes.mjs: anything else (a NUL byte, a very long id) is 404 before any SQL.
+const ID = /^[A-Za-z0-9_-]{1,80}$/;
+interviews.param('id', (_req, _res, next, id) => {
+  next(ID.test(id) ? undefined : new ApiError(404, 'NOT_FOUND', 'Không tìm thấy buổi phỏng vấn.'));
+});
 const select = `SELECT i.application_id AS "applicationId",a.profile->>'studentName' AS "studentName",
   p.id AS "positionId",p.name AS "positionName",p.department_name AS "departmentName",
   i.starts_at AS "startsAt",i.ends_at AS "endsAt",i.room_id AS "roomId",
@@ -21,7 +26,7 @@ async function detail(client, userId, applicationId) {
 }
 interviews.get('/',async (req,res) => {
   const {rows} = await pool.query(select+from+' ORDER BY i.starts_at,i.application_id',[req.user.id]);
-  const {rows:[c]} = await pool.query('SELECT confirmed FROM campaigns LIMIT 1');
+  const {rows:[c]} = await pool.query('SELECT confirmed FROM campaigns ORDER BY id LIMIT 1');
   res.json({interviews:rows,confirmed:c?.confirmed ?? false});
 });
 // 404: unknown application, schedule not confirmed, or no confirmed interview.
