@@ -185,3 +185,12 @@ Kept: Every earlier entry as handed in.
 Changed: HARNESS section 6 records the comparison: `pa/PA3/AI-LOG.md` matches the PA3 ZIP apart from two Windows line endings, and `pa/PA2/AI-LOG.md` matches the PA2 submission commit `b297635` byte for byte (the PA2 ZIP was not available). It also lists Thành's decisions and the edits waiting for Quang's review.
 Rejected: Normalizing the line endings of the submitted copy or editing an earlier entry.
 By hand: Thành supplied the PA3 ZIP earlier in the conversation and chose to set aside the 5 December draft.
+
+### 2026-12-06 — Rerun Thành's gates twice from a clean clone (Thành)
+
+Tool: Claude (Claude Opus 5.5).
+Asked for: Thành: “chạy test thêm 2 lần nữa và cho biết các rủi ro có thể xảy ra” (“run the tests two more times and list the risks”), together with a progress review and a PA1–PA5 overview for the team.
+Kept: Every test, contract and seed as committed at `bb28d80`.
+Changed: No repository file apart from this entry. Two full rounds on a clean clone of `pa4/thanh` with an empty PostgreSQL 16 database gave the same result: server tests 47/47, `npm run seed` twice, lint and `format:check` clean, PA3 `npm test` 22/22, and contract files 00–04 on a fresh Express seed for each file, 31/31. With one seed per file, Express answers 35 of the 58 examples. The failures are in 06 and 07 (Cường's C8–C10, not yet on GitHub) and in 08 and 09, which need an assessed interview from 07.
+Rejected: The first attempt reported 48 failing server tests and `ECONNREFUSED 127.0.0.1:5432` because the local PostgreSQL server had stopped. Claude restarted the database and repeated both rounds; the environment failure is not counted as a test result.
+By hand: Thành asked for the reruns. The team overview PDF stays outside the repository. Pushing `pa4/thanh` remains his decision.
