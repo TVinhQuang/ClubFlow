@@ -2,6 +2,7 @@ import express from 'express';
 import multer from 'multer';
 import { login } from './auth.mjs';
 import { routes } from './applications.mjs';
+import { outcomes } from './outcomes.mjs';
 import { interviews } from './interviews.mjs';
 import { campaigns } from './campaigns.mjs';
 import { demoClock } from './demo-clock.mjs';
@@ -14,6 +15,7 @@ app.use(express.json({limit:'1mb'}));
 app.post('/api/auth/login',login);
 app.use('/api/demo', demoClock);
 app.use('/api/campaigns',campaigns);
+app.use('/api',outcomes);
 app.use('/api',routes);
 app.use('/api/interviews',interviews);
 app.use((error, _req, res, next) => {

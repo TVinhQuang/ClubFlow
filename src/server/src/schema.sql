@@ -40,3 +40,10 @@ CREATE TABLE IF NOT EXISTS interviews (
   application_id text PRIMARY KEY REFERENCES applications(id), interviewer_id text NOT NULL REFERENCES users(id),
   room_id text NOT NULL, starts_at text NOT NULL, ends_at text NOT NULL, assessment jsonb
 );
+-- C11 in-app notifications, one per published outcome. IDs follow creation order: notif-1, notif-2, …
+CREATE TABLE IF NOT EXISTS notifications (
+  seq integer PRIMARY KEY CHECK (seq > 0), id text NOT NULL UNIQUE,
+  user_id text NOT NULL REFERENCES users(id), application_id text NOT NULL REFERENCES applications(id),
+  title text NOT NULL, message text NOT NULL, outcome text NOT NULL CHECK (outcome IN ('pass','fail')),
+  read boolean NOT NULL DEFAULT false, created_at text NOT NULL
+);

@@ -33,7 +33,7 @@ function view(row, role) {
   if (role === 'executive') Object.assign(app,{internalNote:row.internal_note,assessment:row.assessment});
   return app;
 }
-async function one(id, user, client=pool) {
+export async function one(id, user, client=pool) {
   const {rows:[row]} = await client.query(queryFor(user.role) + ' WHERE a.id=$1', [id]);
   if (!row) throw missing();
   if (user.role === 'applicant' && row.applicant_id !== user.id) throw denied();
