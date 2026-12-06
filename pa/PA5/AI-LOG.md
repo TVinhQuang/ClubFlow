@@ -167,3 +167,21 @@ Kept: Prior submission logs, the Vietnamese UI and the existing CI commands. The
 Changed: Rules commit `49a4552` names the owners and defines how they approve shared changes. Test commit `2dc7898` passed on its first hosted run. HARNESS links that run and the updated ownership decision.
 Rejected: Counting this passing regression as a defect or a red-to-green incident.
 By hand: Quang set the language boundary, named the CSV owner and authorized the branch push. Codex translated the handoff, pushed the scoped commits and checked the public CI result. [Rules timeline](HARNESS.md#4-rules-file-timeline) · [PostgreSQL run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47546426451/job/145755954473)
+
+### 2026-12-06 — Format and lint gates (Thành)
+
+Tool: Claude (Claude Opus 5.5).
+Asked for: Thành: “giúp tôi làm PA4, PA5 theo phân công trong README”. His PA5 part: format and lint checks, log reconciliation and decisions made by members.
+Kept: The existing workflow jobs and their commands. ESLint's recommended rules with no rule switched off and no `eslint-disable` comment.
+Changed: `4516ea9` adds `npm run lint` (ESLint 9 on the server, shared rules, mock and checks) and `npm run format:check` (Prettier on Thành's four files) to `src/package.json`, the CI contract job and the HARNESS gate table in one commit, red at that commit (7 lint errors, 4 unformatted files). `ac3fd41` fixes the findings, including three invisible U+FEFF characters Claude had written into a test regex in `a220383`; `438c70f` formats the four files. `5a57f51` adds the matching rule to AGENTS.md.
+Rejected: Reformatting the 46 files that fail Prettier today: it touches every owner's code and would conflict with Cường's open work, so the scope is a team decision. Moving the lint config into `server/` (ESLint 9 cannot lint files outside the config's directory, so it lives in `src/`).
+By hand: Thành decides when to push and when to propose widening the format gate.
+
+### 2026-12-06 — Log reconciliation and human gates (Thành)
+
+Tool: Claude (Claude Opus 5.5).
+Asked for: Reconcile the cumulative AI logs with the earlier hand-ins and record decisions made by members.
+Kept: Every earlier entry as handed in.
+Changed: HARNESS section 6 records the comparison: `pa/PA3/AI-LOG.md` matches the PA3 ZIP apart from two Windows line endings, and `pa/PA2/AI-LOG.md` matches the PA2 submission commit `b297635` byte for byte (the PA2 ZIP was not available). It also lists Thành's decisions and the edits waiting for Quang's review.
+Rejected: Normalizing the line endings of the submitted copy or editing an earlier entry.
+By hand: Thành supplied the PA3 ZIP earlier in the conversation and chose to set aside the 5 December draft.

@@ -173,3 +173,30 @@ Kept: The Vietnamese UI, API response examples, seed and production handlers. Th
 Changed: Test commit `2dc7898` adds a real sign-in for a fictional quoted address with a near-match refusal, and a literal search across three similar profiles. The first CI run passed on PostgreSQL 17. The backend guide records the test names, replay command and precise scope.
 Rejected: Recording a Red or marking the rubric's exact attack-string checks or Express CSV verification as passed.
 By hand: Quang clarified the language scope, assigned CSV to Thành and authorized the push. Codex wrote the tests and documentation, reviewed the parameterized email lookup and fixed list query, and verified CI. [First PostgreSQL run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47546426451/job/145755954473)
+
+### 2026-12-05 — Thành's full-server draft, set aside (recorded 6 December)
+
+Tool: Claude (Claude Opus 5.5, Claude app with the repository folder connected).
+Asked for: Thành: “tiếp tục làm pa4 cho tôi” (“continue PA4 for me”), with the PA4 rubric attached.
+Kept: Nothing from this draft is in the repository. Claude built a complete Express server on a local branch `pa4/server` (20 commits under Thành's name) and handed it over as a Git bundle.
+Changed: No pushed file. The draft used its own layout (bcryptjs, `APP_NOW`, Student B as A04), which no longer matched Quang's foundation pushed that evening.
+Rejected: Thành set the draft aside after reading the README roster, so that Quang, Thành and Cường each build their own module; pushing it would have put the other owners' parts under his name.
+By hand: Thành chose the commit name, decided not to push the bundle and asked Claude to follow the roster instead.
+
+### 2026-12-06 — Applications, CVs and CSV export (C5–C7)
+
+Tool: Claude (Claude Opus 5.5).
+Asked for: Thành: “giúp tôi làm PA4, PA5 theo phân công trong README” (“help me do PA4 and PA5 according to the assignment in the README”), after pulling Quang's foundation at `7c1e2db`.
+Kept: Quang's `applications.mjs` routes, seed (A09, A10) and test fixture. Six new HTTP tests (R2 ×2, R3, R4, S4 ×2) passed on their first run against those routes and are recorded as green-from-the-start regressions.
+Changed: Contract first (`7eab16e`): CV judged by content, CSV export checks and order, duplicate names the existing ID. Tests (`a220383`): red for S5 (a real PDF named `../../index.js` answered 400) and both S1 CSV tests (404). Code (`828d466`): content check, `nosniff`, display base name, `GET /api/applications/export` sharing the list's checks and order with formula cells neutralized. `node checks/contract-check.mjs --only 04-applications.md` on a fresh Express seed: 18/18.
+Rejected: Claude's first test run failed with 401 on every student sign-in: the fixture's `login(name)` derives the password from the name (`studentA-demo`), which only fits `exec` and the interviewers. The test file signs in with the listed passwords instead of changing Quang's fixture. Claude also withdrew, before committing, starting-state requests added to 08 and 09: the PA3 `npm test` replay went red (409 `LOCKED`).
+By hand: Thành asked for the work and owns the push and pull request. The replay mode for 07–09 and Quang's review of the cross-owner edits are left to the team.
+
+### 2026-12-06 — Outcomes, publication and notifications (C11)
+
+Tool: Claude (Claude Opus 5.5).
+Asked for: Same request: outcome publication under R8 and in-app notifications.
+Kept: Assessments stay in `interviews.assessment`, owned by Cường; outcomes read them by application ID.
+Changed: Tests (`67ef93c`, five, all red on 404): outcome rules and roles, one notification per publication, publish body and role checks, owner-only notifications that survive a restart, and the A01 note absent after publication. Code (`fec909d`): `server/src/outcomes.mjs`, a `notifications` table, the seed's `TRUNCATE`, `one()` exported. Server tests 47/47; PA3 `npm test` 22/22.
+Rejected: Writing the confirmed schedule through Cường's endpoints, which are not merged; the tests write the confirmed state and the A01 assessment into the test schema, as Quang's C10 clock test does.
+By hand: Thành reviews the result before pushing. Quang reviews `schema.sql`, `seed.mjs` and the `one()` export.
