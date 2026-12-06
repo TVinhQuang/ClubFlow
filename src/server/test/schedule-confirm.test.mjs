@@ -60,6 +60,7 @@ async function refused(response, status, code, label) {
   const body = await response.json();
   assert.equal(typeof body.error?.message, 'string', label + ': error.message');
   assert.equal(typeof body.error?.fields, 'object', label + ': error.fields');
+  assert.ok(body.error.fields !== null && !Array.isArray(body.error.fields), label + ': error.fields is a non-null, non-array object');
   assert.equal(body.error.code, code, label);
   return body.error;
 }
