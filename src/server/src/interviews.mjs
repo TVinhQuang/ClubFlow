@@ -24,10 +24,17 @@ interviews.get('/',async (req,res) => {
   const {rows:[c]} = await pool.query('SELECT confirmed FROM campaigns LIMIT 1');
   res.json({interviews:rows,confirmed:c?.confirmed ?? false});
 });
+// 404: unknown application, schedule not confirmed, or no confirmed interview.
+// 403: a confirmed interview assigned to another interviewer (07-interviews.md). Only the
+// interviewer ID is read for that decision; no data of the other interview is returned.
 interviews.get('/:id',async (req,res) => {
   const row = await detail(pool,req.user.id,req.params.id);
-  if (!row) throw new ApiError(404,'NOT_FOUND','Không tìm thấy buổi phỏng vấn.');
-  res.json({interview:row});
+  if (row) return res.json({interview:row});
+  const {rows:[other]} = await pool.query(`SELECT i.interviewer_id FROM interviews i
+    JOIN applications a ON a.id=i.application_id JOIN campaigns c ON c.id=a.campaign_id
+    WHERE c.confirmed AND i.application_id=$1`,[req.params.id]);
+  if (other && other.interviewer_id !== req.user.id) throw new ApiError(403,'FORBIDDEN','Buổi phỏng vấn này được giao cho người khác.');
+  throw new ApiError(404,'NOT_FOUND','Không tìm thấy buổi phỏng vấn.');
 });
 
 // C10 assessment (07-interviews.md). Owner: Nguyễn Thái Cường. Checks in the contract's order:
