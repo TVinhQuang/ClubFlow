@@ -235,9 +235,9 @@ Body (JSON, all fields required):
 - `summary`: string, 1–1000 characters after trimming. It is stored trimmed.
 
 Checks, in this order:
-1. `404` `NOT_FOUND`: unknown application, or (once confirmed) an application with no confirmed interview.
-2. `409` `NOT_CONFIRMED`: the schedule is not confirmed yet.
-3. `403` `FORBIDDEN`: the interview is assigned to another interviewer.
+1. `404` `NOT_FOUND`: unknown application; or (once confirmed) an application with no confirmed interview; or (before confirmation) the signed-in Interviewer is not the `interviewerId` of the application's saved draft row in `state.schedule.rows`, including when the application has no saved row. This answer does not reveal whether a schedule exists or is confirmed.
+2. `409` `NOT_CONFIRMED`: the schedule is not confirmed yet. Only the Interviewer of the application's saved draft row reaches this check.
+3. `403` `FORBIDDEN`: the confirmed interview is assigned to another interviewer.
 4. `409` `ALREADY_ASSESSED`: the interview already has an assessment.
 5. `409` `INTERVIEW_IN_PROGRESS`: the mock time is earlier than the interview end time.
 6. `400` `VALIDATION`, with `fields.rating`, `fields.recommendation` and/or `fields.summary`; or `400` `BAD_JSON`.
@@ -338,6 +338,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+2026-12-07 — Before confirmation, an assessment from an Interviewer who is not the one in the application's saved draft row now answers `404 NOT_FOUND` before the `NOT_CONFIRMED` check, so it reveals nothing about the schedule. Reason: PA4 rubric S4, "As int-comms: … submit A01's assessment" must get 403 or 404 every time, and nothing changes. Before this change, int-comms got `409 NOT_CONFIRMED` for A01. The assigned Interviewer still gets `409 NOT_CONFIRMED`. Decided by Cường (owner of C10).
 
 2026-12-07 — The file now creates its own state through the API from a fresh default seed: screening, the 22:01 clock step, generation, the valid save, the successful confirmation and the `409 LOCKED` save. The last two moved here from 06-schedule.md. Agreed by Cường (owner); Quang and Thành informed.
 
