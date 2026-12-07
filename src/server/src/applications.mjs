@@ -13,7 +13,14 @@ const exec = allow('executive');
 const applicant = allow('applicant');
 const denied = () => new ApiError(403,'FORBIDDEN','Không có quyền truy cập hồ sơ.');
 const missing = () => new ApiError(404,'NOT_FOUND','Không tìm thấy hồ sơ.');
-const upload = multer({storage:multer.memoryStorage(), limits:{files:1,fields:20,parts:22,fileSize:MAX_CV_BYTES+1,fieldSize:32768}}).single('cv');
+const parse = multer({storage:multer.memoryStorage(), limits:{files:1,fields:20,parts:22,fileSize:MAX_CV_BYTES+1,fieldSize:32768}}).single('cv');
+// A body busboy cannot parse (for example a NUL in the CV file name: "Malformed part header") is a refused
+// upload like a MulterError, not a server error (S1). Nothing has been stored at this point.
+const upload = (req,res,next) => parse(req,res,error => next(error && !(error instanceof multer.MulterError)
+  ? new ApiError(400,'VALIDATION','Invalid upload.',{cv:'Check file size and fields.'}) : error));
+// Same identifier rule as schedule.mjs: anything else (a NUL byte, a very long id) is 404 before any SQL (S1).
+const ID = /^[A-Za-z0-9_-]{1,80}$/;
+routes.param('id',(_req,_res,next,id) => next(ID.test(id) ? undefined : missing()));
 const baseQuery = `SELECT a.id,a.campaign_id,a.position_id,a.applicant_id,a.profile,a.status,a.submitted_at,
   a.outcome,a.outcome_published,p.name AS position_name,p.department_name,c.confirmed,
   i.starts_at,i.ends_at,i.room_id,i.interviewer_id,u.name AS interviewer_name,
@@ -145,7 +152,7 @@ routes.patch('/applications/:id/screening',exec,async (req,res) => {
   const {status,internalNote} = req.body ?? {};
   const errors = {};
   if (status!==undefined && !['submitted','shortlisted','rejected'].includes(status)) errors.status='Invalid status.';
-  if (internalNote!==undefined && (typeof internalNote!=='string' || internalNote.length>2000)) errors.internalNote='Invalid note.';
+  if (internalNote!==undefined && (typeof internalNote!=='string' || internalNote.length>2000 || internalNote.includes('\u0000'))) errors.internalNote='Invalid note.';
   validate(errors);
   const app = await transaction(async client => {
     const {rows:[campaign]} = await client.query('SELECT c.confirmed FROM campaigns c JOIN applications a ON a.campaign_id=c.id WHERE a.id=$1 FOR UPDATE OF c',[req.params.id]);

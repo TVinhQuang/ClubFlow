@@ -9,6 +9,12 @@ export const outcomes = Router();
 const exec = allow('executive');
 const signedIn = allow('executive', 'applicant', 'interviewer');
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
+// A path id outside the identifier rule (a NUL byte, a very long id) is 404 before any SQL (S1).
+outcomes.param('id', (req, _res, next, id) => {
+  if (ID.test(id)) return next();
+  const notification = req.path.startsWith('/notifications/');
+  next(new ApiError(404, 'NOT_FOUND', notification ? 'Không tìm thấy thông báo.' : 'Không tìm thấy hồ sơ.'));
+});
 const jsonObject = body => {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new ApiError(400, 'BAD_JSON', 'Invalid JSON.');
   return body;

@@ -1,7 +1,9 @@
 // Pure validation is shared by the form and the mock. The mock always rechecks.
+// PostgreSQL text and jsonb cannot hold a NUL character, so a string containing one is invalid input (S1).
+const hasNul = value => typeof value === 'string' && value.includes('\u0000');
 export function loginErrors(body) {
   const fields = {};
-  if (typeof body.email !== 'string' || !body.email.trim() || body.email.trim().length > 254) fields.email = 'Nhập email (tối đa 254 ký tự).';
+  if (typeof body.email !== 'string' || !body.email.trim() || body.email.trim().length > 254 || hasNul(body.email)) fields.email = 'Nhập email (tối đa 254 ký tự).';
   if (typeof body.password !== 'string' || !body.password || body.password.length > 128) fields.password = 'Nhập mật khẩu (tối đa 128 ký tự).';
   return fields;
 }
@@ -20,7 +22,7 @@ export function campaignErrors(campaign, publish, expectedId, interviewStartsAt)
     ids.add(id);
   }
   function text(value, path, limit) {
-    if (typeof value !== 'string' || value.length > limit || (publish && !value.trim())) errors[path] = 'Nhập nội dung hợp lệ (tối đa ' + limit + ' ký tự).';
+    if (typeof value !== 'string' || value.length > limit || (publish && !value.trim()) || hasNul(value)) errors[path] = 'Nhập nội dung hợp lệ (tối đa ' + limit + ' ký tự).';
   }
   function rows(value, path) {
     if (Array.isArray(value) && (!publish || value.length)) return value;
@@ -85,7 +87,7 @@ export function applicationErrors(input, { positions = [], slots = [], file = nu
   const errors = {};
   const str = (key, label, max) => {
     const val = typeof input?.[key] === 'string' ? input[key].trim() : '';
-    if (!val || val.length > max) errors[key] = `Nhập ${label} hợp lệ (tối đa ${max} ký tự).`;
+    if (!val || val.length > max || hasNul(val)) errors[key] = `Nhập ${label} hợp lệ (tối đa ${max} ký tự).`;
     return val;
   };
   str('studentName', 'họ và tên', 120);
@@ -104,7 +106,7 @@ export function applicationErrors(input, { positions = [], slots = [], file = nu
 
   const motivation = typeof input?.motivation === 'string' ? input.motivation.trim() : '';
   const words = countWords(motivation);
-  if (!motivation) {
+  if (!motivation || hasNul(motivation)) {
     errors.motivation = 'Nhập bài giới thiệu động lực.';
   } else if (words > MAX_MOTIVATION_WORDS) {
     errors.motivation = `Bài động lực tối đa ${MAX_MOTIVATION_WORDS} từ (hiện tại ${words} từ).`;
