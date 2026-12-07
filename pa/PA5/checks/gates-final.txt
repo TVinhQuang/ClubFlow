@@ -1,0 +1,316 @@
+# ClubFlow gates on the final commit, fresh clone, 2026-12-07 21:26 +0700
+# commit 6255600, node v24.11.0, PostgreSQL 17 (Docker), disposable database
+
+$ npm --prefix server run seed
+
+> clubflow-server@0.4.0 seed
+> node --env-file-if-exists=.env src/seed.mjs
+
+.env not found. Continuing without it.
+Seeded 9 applications and 5 demo accounts.
+[exit 0]
+
+$ npm run format:check
+
+> clubflow@0.3.0 format:check
+> prettier --check eslint.config.mjs server/src/outcomes.mjs server/test/applications.test.mjs server/test/outcomes.test.mjs
+
+Checking formatting...
+All matched files use Prettier code style!
+[exit 0]
+
+$ npm run lint
+
+> clubflow@0.3.0 lint
+> eslint .
+
+[exit 0]
+
+$ npm test
+
+> clubflow@0.3.0 test
+> node --test checks/*.test.mjs
+
+✔ C5: applicant submission validates PDF <= 5MB, <= 300 words, duplicate and closed campaign (1857.4445ms)
+✔ C7: a filtered empty list and export have zero application rows (470.3237ms)
+✔ C6 and C7: A01 and A02 stay independent, notes stay private, and CV/CSV download works (1061.1828ms)
+contract-check — 70 example(s) in 10 file(s) of docs\api, sent to http://127.0.0.1:60967
+sign-in example: POST /api/auth/login (01-auth.md:6)
+
+PASS  00-demo-clock.md:17  PATCH /api/demo/clock → 200 (168 ms)
+PASS  00-demo-clock.md:32  PATCH /api/demo/clock → 400 (162 ms)
+PASS  00-demo-clock.md:47  PATCH /api/demo/clock → 403 (162 ms)
+PASS  01-auth.md:6  POST /api/auth/login → 200 (168 ms)
+PASS  01-auth.md:20  POST /api/auth/login → 401 (164 ms)
+PASS  02-campaigns.md:8  GET /api/campaigns/current → 200 (159 ms)
+PASS  02-campaigns.md:19  GET /api/campaigns/campaign-media-2026/draft → 200 (158 ms)
+PASS  02-campaigns.md:31  GET /api/campaigns/campaign-media-2026/draft → 403 (162 ms)
+PASS  02-campaigns.md:43  PUT /api/campaigns/campaign-media-2026/draft → 200 (154 ms)
+PASS  02-campaigns.md:58  POST /api/campaigns/campaign-media-2026/publish → 400 (156 ms)
+PASS  02-campaigns.md:73  POST /api/campaigns/campaign-media-2026/publish → 200 (158 ms)
+PASS  03-interview-setup.md:5  GET /api/campaigns/campaign-media-2026/interview-setup → 200 (161 ms)
+PASS  03-interview-setup.md:17  PUT /api/campaigns/campaign-media-2026/interview-setup → 200 (157 ms)
+PASS  04-applications.md:41  GET /api/applications/mine → 200 (166 ms)
+PASS  04-applications.md:53  GET /api/applications/mine → 200 (167 ms)
+PASS  04-applications.md:65  POST /api/applications → 409 (172 ms)
+PASS  04-applications.md:87  POST /api/applications → 400 (178 ms)
+PASS  04-applications.md:109  POST /api/applications → 403 (161 ms)
+PASS  04-applications.md:124  GET /api/applications?status=submitted&sort=oldest&page=1&limit=5 → 200 (175 ms)
+PASS  04-applications.md:138  GET /api/applications/export → 403 (155 ms)
+PASS  04-applications.md:150  GET /api/applications/A01 → 200 (166 ms)
+PASS  04-applications.md:164  GET /api/applications/A01/cv → 403 (167 ms)
+PASS  04-applications.md:176  PATCH /api/applications/A01/screening → 200 (152 ms)
+PASS  04-applications.md:193  PATCH /api/applications/A05/screening → 200 (151 ms)
+PASS  04-applications.md:208  PATCH /api/applications/A07/screening → 200 (153 ms)
+PASS  04-applications.md:223  PATCH /api/applications/A08/screening → 200 (158 ms)
+PASS  04-applications.md:239  GET /api/applications/export?search=A01&sort=oldest → 200 (154 ms)
+        note : the example shows no body, the answer has "Mã hồ sơ","Họ và tên","MSSV","Email","Ngành học","Vị trí","
+PASS  04-applications.md:252  GET /api/applications/A01/cv → 200 (166 ms)
+        note : the example shows no body, the answer has %PDF-1.3 %���� ReportLab Generated PDF document (opensource)
+PASS  04-applications.md:267  POST /api/applications → 201 (157 ms)
+PASS  04-applications.md:283  PATCH /api/applications/A10/screening → 200 (156 ms)
+PASS  04-applications.md:300  PATCH /api/demo/clock → 200 (164 ms)
+PASS  06-schedule.md:9  PATCH /api/applications/A01/screening → 200 (167 ms)
+PASS  06-schedule.md:24  PATCH /api/applications/A05/screening → 200 (170 ms)
+PASS  06-schedule.md:39  PATCH /api/applications/A07/screening → 200 (165 ms)
+PASS  06-schedule.md:54  PATCH /api/applications/A08/screening → 200 (164 ms)
+PASS  06-schedule.md:69  PATCH /api/demo/clock → 200 (162 ms)
+PASS  06-schedule.md:131  GET /api/campaigns/campaign-media-2026/schedule → 200 (157 ms)
+PASS  06-schedule.md:143  GET /api/campaigns/campaign-media-2026/schedule → 403 (155 ms)
+PASS  06-schedule.md:181  POST /api/campaigns/campaign-media-2026/schedule/generate → 400 (161 ms)
+PASS  06-schedule.md:196  POST /api/campaigns/campaign-media-2026/schedule/generate → 200 (156 ms)
+PASS  06-schedule.md:233  PUT /api/campaigns/campaign-media-2026/schedule → 200 (162 ms)
+PASS  06-schedule.md:262  POST /api/campaigns/campaign-media-2026/schedule/confirm → 409 (159 ms)
+PASS  06-schedule.md:279  PUT /api/campaigns/campaign-media-2026/schedule → 200 (153 ms)
+PASS  07-interviews.md:13  PATCH /api/applications/A01/screening → 200 (163 ms)
+PASS  07-interviews.md:28  PATCH /api/applications/A05/screening → 200 (157 ms)
+PASS  07-interviews.md:43  PATCH /api/applications/A07/screening → 200 (163 ms)
+PASS  07-interviews.md:58  PATCH /api/applications/A08/screening → 200 (167 ms)
+PASS  07-interviews.md:73  PATCH /api/demo/clock → 200 (165 ms)
+PASS  07-interviews.md:88  POST /api/campaigns/campaign-media-2026/schedule/generate → 200 (167 ms)
+PASS  07-interviews.md:103  PUT /api/campaigns/campaign-media-2026/schedule → 200 (167 ms)
+PASS  07-interviews.md:118  POST /api/campaigns/campaign-media-2026/schedule/confirm → 200 (167 ms)
+PASS  07-interviews.md:135  PUT /api/campaigns/campaign-media-2026/schedule → 409 (158 ms)
+PASS  07-interviews.md:160  GET /api/interviews → 200 (160 ms)
+PASS  07-interviews.md:172  GET /api/interviews → 200 (154 ms)
+PASS  07-interviews.md:192  GET /api/interviews/A01 → 200 (166 ms)
+PASS  07-interviews.md:204  GET /api/interviews/A02 → 403 (157 ms)
+PASS  07-interviews.md:216  GET /api/interviews/A99 → 404 (159 ms)
+PASS  07-interviews.md:247  POST /api/interviews/A01/assessment → 409 (167 ms)
+PASS  07-interviews.md:264  PATCH /api/demo/clock → 200 (165 ms)
+PASS  07-interviews.md:279  POST /api/interviews/A01/assessment → 400 (166 ms)
+PASS  07-interviews.md:294  POST /api/interviews/A01/assessment → 201 (166 ms)
+PASS  07-interviews.md:309  POST /api/interviews/A01/assessment → 409 (159 ms)
+PASS  07-interviews.md:328  GET /api/applications/A01 → 200 (157 ms)
+PASS  08-outcomes.md:17  PATCH /api/applications/A01/outcome → 200 (170 ms)
+PASS  08-outcomes.md:32  POST /api/applications/outcomes/publish → 200 (152 ms)
+PASS  08-outcomes.md:47  GET /api/applications/A01 → 200 (160 ms)
+PASS  08-outcomes.md:59  GET /api/applications/A02 → 200 (167 ms)
+PASS  08-outcomes.md:71  PATCH /api/applications/A01/outcome → 409 (167 ms)
+PASS  09-notifications.md:10  GET /api/notifications → 200 (164 ms)
+PASS  09-notifications.md:22  PATCH /api/notifications/notif-1/read → 200 (151 ms)
+
+PASS  README.md  every endpoint in the table has an example (26/26)
+
+70/70 examples answered as written; 0 FAIL line(s)
+✔ official contract, including response values (12536.8307ms)
+✔ draft is isolated from publication; invalid publish is atomic (1272.418ms)
+✔ demo clock advances only for an Executive and never moves backwards (773.2199ms)
+✔ same token after restarting in slow, error and empty modes (3085.8018ms)
+✔ schedule confirmation locks campaign writes (0.9226ms)
+✔ team handlers can return a CSV or a Response with a nested list in empty mode (2.0402ms)
+✔ settings: field errors for date, window and duration (4.1786ms)
+✔ first-fit follows the contract and never double-books one student (1.6393ms)
+✔ conflicts name each kind, sorted by application then kind (0.4822ms)
+✔ back-to-back interviews do not overlap (0.3029ms)
+✔ the five unassigned reasons, in the contract order (0.6467ms)
+✔ availability warnings block confirmation without becoming a Conflict (0.34ms)
+✔ CSV export starts with the UTF-8 BOM; assessment fields are checked (0.5353ms)
+✔ valid draft is still blocked until intake is closed and all applications are reviewed (990.4868ms)
+✔ C8 uses one duration with C4 and stale placements cannot be saved or confirmed (1281.373ms)
+✔ demo: conflict on Student A blocks confirmation, the fix confirms and locks everything (7400.1488ms)
+✔ before confirmation: no interviews and no assessment (1430.031ms)
+✔ save and generate errors, wrong roles (2233.4626ms)
+✔ empty mode keeps the documented shapes (452.403ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17768.9008
+[exit 0]
+
+$ npm --prefix server test
+
+> clubflow-server@0.4.0 test
+> node --env-file-if-exists=.env --test --test-concurrency=1 test/*.test.mjs
+
+.env not found. Continuing without it.
+.env not found. Continuing without it.
+✔ R2 a statement over 300 words, an unknown slot or a missing field is refused and nothing is stored; a complete one gets A10 (939.5018ms)
+✔ R2 a CV of 5 MB plus one byte is refused with fields.cv; one of exactly 5 MB is accepted (837.207ms)
+✔ R3 second application for the same position returns 409 with the id of A01; another position is allowed (820.7046ms)
+✔ R4 a decision on A01 leaves A02 as it was and the note stays on A01 (814.106ms)
+✔ S4 studentB cannot read A01, open its CV, list or export applications, or screen; nothing changes (812.2576ms)
+✔ S4 without a token a CV is 401; studentA cannot screen; the A01 note is in no answer to Student A (786.4871ms)
+✔ S5 an HTML file named cv.pdf is refused; a real PDF named ../../index.js is stored under a server-made name (1066.6443ms)
+✔ S1 CSV export keeps the filtered list order across pages, refuses unsupported values and treats input as data (1098.1954ms)
+✔ S1 CSV export neutralizes cells that a spreadsheet would run as formulas (1246.5037ms)
+.env not found. Continuing without it.
+✔ C2 protected Express routes require a signed, current session and return the contract error (1514.4159ms)
+.env not found. Continuing without it.
+▶ Demo clock requires a valid session before changing the time
+  ✔ missing token (59.2718ms)
+  ✔ invalid token (6.0609ms)
+✔ Demo clock requires a valid session before changing the time (466.0823ms)
+.env not found. Continuing without it.
+✔ Demo clock accepts an Executive advance and rejects earlier or invalid times (998.8308ms)
+✔ Demo clock refuses Applicant and Interviewer updates without moving time (889.2907ms)
+✔ Demo clock retains the selected minute across an Express restart (1129.2828ms)
+✔ Demo clock resets to the configured APP_TODAY on each seed (1770.3722ms)
+✔ R2 intake accepts submissions at the deadline and refuses them one minute later (1534.3937ms)
+✔ Interviewer assessment eligibility changes at the scheduled end minute (984.1695ms)
+.env not found. Continuing without it.
+✔ Migration preserves the private draft, public campaign, applications and advanced demo clock on repeated runs (1365.5006ms)
+✔ Foundation replays 00-demo-clock.md against a freshly seeded Express server (1042.6349ms)
+✖ Foundation replays 01-auth.md against a freshly seeded Express server (1379.8871ms)
+✔ Foundation replays 02-campaigns.md against a freshly seeded Express server (1296.555ms)
+✖ Foundation replays 03-interview-setup.md against a freshly seeded Express server (1233.1027ms)
+✔ C4 saved interview settings persist across a server restart without reseeding (1397.0681ms)
+.env not found. Continuing without it.
+✔ C4 rejects 25 minutes and invalid catalog selections without changing saved settings (964.9927ms)
+✔ C4 reads the catalogs and draft positions and persists complete replacement settings (834.0502ms)
+✔ C4 restricts both routes to the Executive and locks writes after confirmation (874.7618ms)
+✔ C4 preserves a generated draft and marks it stale only after a configuration change (802.4798ms)
+.env not found. Continuing without it.
+✔ R8 the assigned interviewer submits one assessment after the interview ends (1189.5227ms)
+✔ R8 no assessment before the schedule is confirmed (968.6081ms)
+✔ S4 int-comms cannot read or assess A01 (1005.6392ms)
+✔ S4 an interviewer lists only the interviews assigned to them (1008.1786ms)
+✔ R8 an applicant or a missing token cannot submit an assessment (1009.7327ms)
+✔ R8 an unknown or unscheduled application returns 404 (1024.1283ms)
+✔ R8 the assessment survives a restart and reaches the Executive (1260.0019ms)
+✔ S4 the A01 screening note never reaches an applicant or an interviewer (1360.902ms)
+✔ S4 opening another interviewer's confirmed interview returns 403 FORBIDDEN (1129.9325ms)
+✔ S4 int-comms submitting A01's assessment before confirmation gets 404 and nothing changes (997.6984ms)
+.env not found. Continuing without it.
+✔ S1 a NUL in a path id answers 404 on applications, campaigns and notifications (966.3168ms)
+✔ S1 a NUL in a JSON string field answers 400 naming the field (866.1189ms)
+✔ S1 a NUL in an application form field or CV file name answers 400 and stores nothing (931.6529ms)
+.env not found. Continuing without it.
+✔ R8 an outcome needs a Shortlisted application with an assessment and a pass or fail value (1106.1879ms)
+✔ R8 publishing shows the result to the applicant with one notification; repeating it adds nothing and locks the outcome (967.5723ms)
+✔ R8 publication checks its body and role, and without applicationIds publishes every saved, assessed outcome (908.5895ms)
+✔ C11 notifications are read and marked only by their owner and survive a restart without seeding (1253.8784ms)
+✔ S4 after publication the A01 note and the assessment appear in no answer to Student A (847.1234ms)
+.env not found. Continuing without it.
+✔ R7 confirmation is refused while a Conflict remains, naming the applications, and nothing changes (1042.754ms)
+✔ R7 confirmation is refused for an Unassigned application or an availability warning (931.118ms)
+✔ R7 confirmation is refused while applications are open (912.7358ms)
+✔ R7 confirmation is refused while an application awaits review (981.9192ms)
+✔ R7 confirmation is refused for a stale draft (935.7623ms)
+✔ R7 a successful confirmation stores the interviews and survives a restart (1444.8487ms)
+✔ R7 after confirmation the campaign, the setup, the applications and the schedule are locked (1023.0401ms)
+✔ S4 only the Executive can confirm the schedule (998.8489ms)
+✔ R5 generate with no Shortlisted application returns 409 NO_SHORTLISTED (915.3125ms)
+✔ R6 broken JSON on generate and PUT returns 400 BAD_JSON, not 500 (842.2114ms)
+.env not found. Continuing without it.
+✔ R5 R6 R7 replay 06-schedule.md against a freshly seeded Express server (1078.5266ms)
+✔ R8 S4 replay 07-interviews.md against a freshly seeded Express server (1204.825ms)
+.env not found. Continuing without it.
+✔ S1 a NUL byte in a schedule or interview path id returns 404, not 500 (872.3868ms)
+✔ R8 a NUL character in the assessment summary returns 400 per field (940.5719ms)
+✔ R6 a body that is not an object returns 400 BAD_JSON even after confirmation (874.6417ms)
+✔ R6 more rows than Shortlisted applications is refused with one rows error (857.2922ms)
+✔ R7 an application rejected after the draft was saved is not confirmed (943.874ms)
+✔ R7 two confirmations at the same time: exactly one succeeds (950.1379ms)
+✔ R8 two assessments at the same time: exactly one is stored (926.0157ms)
+.env not found. Continuing without it.
+✔ R5 generate places only Shortlisted applications with an assigned interviewer, a free room and the campaign duration (913.6848ms)
+✔ R5 every interview of a draft lasts the one campaign duration, which generate writes to C4 (840.6424ms)
+✔ R5 generate never puts the same student in two overlapping interviews (841.079ms)
+✔ R5 an application that cannot be placed is Unassigned with its reason (823.3709ms)
+✔ R5 generate refuses an invalid window or duration with 400 per field (894.1916ms)
+✔ R6 moving A01 and A02 both to 09:00–09:20 makes both Conflict naming each other (845.3461ms)
+✔ R6 one interviewer given two interviews at once makes both Conflict (837.5401ms)
+✔ R6 one room given two interviews at once makes both Conflict (822.4958ms)
+✔ R6 PUT refuses an interviewer of another position, an unknown room and a start off the draft grid with 400 per row field (843.2328ms)
+✔ R6 PUT before any generation returns 409 NO_DRAFT (803.2997ms)
+✔ S4 only the Executive reaches the schedule endpoints (938.8372ms)
+✔ R6 a saved schedule survives a server restart (1200.9549ms)
+.env not found. Continuing without it.
+✔ S1 sign-in and application filters treat punctuation as data and reject unsupported sort fields (991.7212ms)
+✔ S1 literal search values, typed login fields and filter allowlists preserve the seeded list (921.3075ms)
+✔ S1 sign-in selects the exact account for a quoted email address (927.0164ms)
+✔ S1 list search matches percent and underscore literally among similar profiles (790.0102ms)
+✔ S3 public and authenticated responses expose no cross-origin access to an unapproved site (746.4676ms)
+.env not found. Continuing without it.
+✔ Seed preserves PA3 records, all five sign-ins, and the nine-record statistics (1149.6739ms)
+✔ S4 Executive sees the exact note; other roles cannot obtain its key or contents (1106.4998ms)
+✔ Seed restores data and the allocator after real submissions and concurrent requests (1740.9276ms)
+✔ R1 invalid publication reports field errors and preserves both draft and public campaign (906.4364ms)
+✔ R1 saves an incomplete draft privately and publishes a complete campaign to both views (809.1858ms)
+✔ Campaign editor enforces the Executive role, campaign ID and confirmation lock (884.9194ms)
+.env not found. Continuing without it.
+✔ C2 the role middleware requires a positive session lifetime of at most 24 hours (42.5458ms)
+.env not found. Continuing without it.
+✔ S2 the server answers HTTP with a configured key and refuses startup without JWT_SECRET (650.5255ms)
+ℹ tests 91
+ℹ suites 0
+ℹ pass 89
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91512.7771
+
+✖ failing tests:
+
+test at test\foundation-contract.test.mjs:36:3
+✖ Foundation replays 01-auth.md against a freshly seeded Express server (1379.8871ms)
+  Error: Command failed: D:\Program file\Node\node.exe checks/contract-check.mjs --base http://127.0.0.1:63336 --only 01-auth.md --strict-values
+  Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\win\async.c, line 76
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at ChildProcess.exithandler (node:child_process:417:12)
+      at ChildProcess.emit (node:events:508:28)
+      at maybeClose (node:internal/child_process:1101:16)
+      at ChildProcess._handle.onexit (node:internal/child_process:305:5) {
+    code: 3221226505,
+    killed: false,
+    signal: null,
+    cmd: 'D:\\Program file\\Node\\node.exe checks/contract-check.mjs --base http://127.0.0.1:63336 --only 01-auth.md --strict-values',
+    stdout: 'contract-check — 70 example(s) in 10 file(s) of docs\\api, sent to http://127.0.0.1:63336\nsign-in example: POST /api/auth/login (01-auth.md:6)\n\nPASS  01-auth.md:6  POST /api/auth/login → 200 (137 ms)\nPASS  01-auth.md:20  POST /api/auth/login → 401 (61 ms)\n\n\n2/2 examples answered as written; 0 FAIL line(s)\n',
+    stderr: 'Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\\win\\async.c, line 76\r\n'
+  }
+
+test at test\foundation-contract.test.mjs:36:3
+✖ Foundation replays 03-interview-setup.md against a freshly seeded Express server (1233.1027ms)
+  Error: Command failed: D:\Program file\Node\node.exe checks/contract-check.mjs --base http://127.0.0.1:53221 --only 03-interview-setup.md --strict-values
+  Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\win\async.c, line 76
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at ChildProcess.exithandler (node:child_process:417:12)
+      at ChildProcess.emit (node:events:508:28)
+      at maybeClose (node:internal/child_process:1101:16)
+      at ChildProcess._handle.onexit (node:internal/child_process:305:5) {
+    code: 3221226505,
+    killed: false,
+    signal: null,
+    cmd: 'D:\\Program file\\Node\\node.exe checks/contract-check.mjs --base http://127.0.0.1:53221 --only 03-interview-setup.md --strict-values',
+    stdout: 'contract-check — 70 example(s) in 10 file(s) of docs\\api, sent to http://127.0.0.1:53221\nsign-in example: POST /api/auth/login (01-auth.md:6)\n\nPASS  03-interview-setup.md:5  GET /api/campaigns/campaign-media-2026/interview-setup → 200 (14 ms)\nPASS  03-interview-setup.md:17  PUT /api/campaigns/campaign-media-2026/interview-setup → 200 (19 ms)\n\n\n2/2 examples answered as written; 0 FAIL line(s)\n',
+    stderr: 'Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\\win\\async.c, line 76\r\n'
+  }
+[exit 1]
+
+# Note on the two server failures above
+# Both are "Foundation replays 01-auth.md / 03-interview-setup.md". Every example in those
+# files printed PASS; the child process then crashed with the libuv assertion
+# "!(handle->flags & UV_HANDLE_CLOSING)" (src\win\async.c), a Node 24 on Windows issue,
+# not a ClubFlow failure. The same commands pass on CI (Node 22, ubuntu, PostgreSQL 17):
+# https://github.com/TVinhQuang/ClubFlow/actions/runs/47832271843 . See HARNESS.md section 2
+# and SELF_ASSESSMENT_REPORT.md "What we did not manage".
