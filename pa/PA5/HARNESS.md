@@ -168,6 +168,24 @@ For the 5 December foundation audit, Quang authorized routine commits and pushes
 
 **Log reconciliation (Thành, 6 December).** `pa/PA3/AI-LOG.md` was compared with the `AI-LOG.md` inside the PA3 hand-in ZIP (`24127336-24127523-24127540_97.zip`): the text is identical once two Windows line endings in the ZIP copy are ignored, and the ZIP's own commit `a99e59e` holds the same blob as the repository (SHA-256 of the committed file `26179c70…`). `pa/PA2/AI-LOG.md` is byte-identical to `AI-LOG.md` at the PA2 submission commit `b297635`; the PA2 ZIP itself was not available for this check. No earlier entry was edited; corrections stay as new dated entries.
 
+**Cường, 7 December.** Three steps in C8–C10 cannot be undone with one command, and Cường ran each one:
+
+| Step | Why it cannot be undone | Who ran it | Where it is recorded |
+| --- | --- | --- | --- |
+| Confirming the schedule (R7) | The schedule becomes read-only, setup and screening writes return `409 LOCKED`, and there is no unconfirm endpoint. | Tests confirm only in their own disposable schema; on the shared demo database only Cường confirms. | AGENTS.md, "Decisions and version control" rule 2 ("actual schedule confirmations") |
+| Reseeding the demo database (`npm run seed`) | It wipes all data. | Only Cường, on Cường's own demo database; the assistant runs seeds only inside disposable test schemas or databases. | AGENTS.md rule 2 ("shared database resets") |
+| Restarting Express with a different `JWT_SECRET` (S2 manual check) | Every user is signed out. | Cường stopped and restarted the server in Cường's own terminal; the assistant only ran a read-only request script and never read or printed the secret. | [PA4 AI log](../PA4/AI-LOG.md), "2026-12-07 — Manual browser test of C8–C10 (Cường)" |
+
+Cường made every C8–C10 commit after reading the diff, as the commit author shows. Pushes to `main` and the `final` tag belong to Quang (AGENTS.md rule 2). No `.env` file has ever been committed: `git log --all --oneline -- '*.env' ':(glob)**/.env'` prints nothing.
+
+In C8–C10 the assistant proposed and Cường decided. Cường kept every product and contract choice instead of delegating it, because Cường must explain and defend them in PA6: what generation reports when no free slot remains (PA3 brief, Round 1b; [PA3 AI log](../PA3/AI-LOG.md), "2026-11-30 — Round 1b: contract review fixes (Nguyễn Thái Cường)"), which refusals the routes return, when to confirm the schedule, and which audit findings to fix for PA4 and which to leave as handoff items. The [PA4 AI log](../PA4/AI-LOG.md) records these decisions in Cường's 7 December entries:
+
+- "By hand: Cường answered the contract questions in Prompt 1b, reviewed the red run and committed `58bd116`." (R5/R6 schedule tests before implementation)
+- "By hand: Cường reviewed and committed `1d810c2`. The ten confirmation tests passed." (R7 confirm and store interviews in one transaction)
+- "By hand: Cường approved the contract change as owner ("Agreed by Cường (owner); Quang and Thành informed.") and committed the test and the contract separately." (Contract replay alone on a fresh seed, and the contract change)
+- "By hand: Cường chose the findings to fix and committed tests and fix separately." (Code audit (A1) and hardening)
+- "Rejected: The reviewer's brief asked for `409 NO_DRAFT` on a confirmation before any generation. The assistant refused, because 06-schedule.md lists no `NO_DRAFT` for confirm and its mock answers `SCHEDULE_NOT_READY`. We kept `SCHEDULE_NOT_READY`, and the reviewer agreed the brief was wrong." (R7 confirm and store interviews in one transaction)
+
 ## 7. What we would change
 
 We would enable the shared test workflow at the first milestone that has a runnable command, so later contributors can trace a regression from its first failing push to its fix. The team already had runnable PA3 tests before this workflow was enabled during PA4.
