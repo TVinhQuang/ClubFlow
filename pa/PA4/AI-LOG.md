@@ -341,3 +341,31 @@ After every implementation request we ran `git diff HEAD -- src/server/test src/
 No test uses `.skip`, `.only` or `todo`.
 
 By hand throughout: Cường ran every commit, decided the contract questions and set up PostgreSQL 17 in Docker.
+
+### 2026-12-07 — Merge pa4/thanh into one build (Cường)
+
+Tool: Claude (Claude Code).
+Asked for: Cường asked the assistant to create a branch from `pa4/cuong-schedule`, merge `origin/pa4/thanh` and resolve the conflicts.
+Kept: Every log, brief and harness entry of both members, unchanged; Thành's 5–6 December entries come before Cường's 7 December ones.
+Changed: Merge `6ac6232`:
+- `src/server/src/start.mjs` keeps both routers (`/api/campaigns` schedule, `/api` outcomes);
+- `pa/PA4/AI-LOG.md`, `pa/PA4/brief.md` and `pa/PA5/HARNESS.md` keep both sides;
+- in `src/BACKEND.md` the R/S rows are joined: Thành's R2–R4, S1 and S5 rows, Cường's R5–R7 rows, and both owners' evidence in R8 and S4.
+The assistant made the merge commit `42f5dfa` under Cường's git identity with a Co-Authored-By line. It was then amended into `6ac6232`, whose message no longer carries that line. The branch was created as `pa5/cuong-integration` and later renamed to `pa4/integration`.
+Rejected: No rejection recorded for this step.
+By hand: Cường reviewed the result, then ran an independent QA session on it: lint, format, mock 22/22, server 85/87 with the known Windows Node 24 crash (`UV_HANDLE_CLOSING` after 2/2 examples in 01-auth.md and 03-interview-setup.md), the contracts and C1–C11 over HTTP.
+
+### 2026-12-07 — S4 assessment before confirmation answers 404 to an unassigned interviewer (Cường)
+
+Tool: Claude (Claude Code).
+Asked for: Make `POST /api/interviews/A01/assessment` as int-comms before confirmation answer 403 or 404 and change nothing. Do it in three reviewed steps: contract, red test, fix. An independent grading session caught the defect while following the PA4 rubric S4 row ("As int-comms: … submit A01's assessment" must get 403 or 404); Express answered `409 NOT_CONFIRMED` because `lockInterview` checked confirmation before ownership.
+Kept: The assigned interviewer still gets `409 NOT_CONFIRMED` before confirmation, as 07-interviews.md documents. Every other test in `src/server/` is unchanged.
+Changed:
+- Contract `3814ed6`: the check order and `## Changes` of 07-interviews.md.
+- Red test `17ed04d`: `S4 int-comms submitting A01's assessment before confirmation gets 404 and nothing changes`, which failed with `409 !== 404`.
+- Mock check `6ace2a9`.
+- Fix `0b4c818`, in Express and the mock.
+
+The PA3 mock check "before confirmation: no interviews and no assessment" in `src/checks/interviews.test.mjs` changed because the contract rule changed in `3814ed6`. Its assessment request with no saved draft now expects 404 `NOT_FOUND` instead of 409. Its 409 `NOT_CONFIRMED` assertions were kept and now run after a saved draft for A03's draft interviewer, and an iv-comms 404 was added (6 → 12 assertions). That check failed with `409 !== 404` against the mock as committed before `0b4c818` and passed with the fix. After the fix: mock 22/22 with 70/70 examples, server 86/88 with only the two known Windows Node 24 crashes, 07 alone passed, lint and format passed.
+Rejected: Falling back to the C4 position assignment when an application has no saved draft row. It means "eligible", not "assigned", and needed two rules.
+By hand: Cường chose the saved draft row as the source of "assigned", reviewed each step and committed the four commits.
