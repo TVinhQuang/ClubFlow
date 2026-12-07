@@ -27,6 +27,7 @@ These rules apply to all three contributors and to agents working on their behal
 ## Tests and evidence
 
 - Write real HTTP tests in `server/test/` against a dedicated PostgreSQL database. Start English rule-test names with their R/S identifier. Pair a refusal with a successful request when a missing endpoint could also satisfy the negative case. For a defect, observe the failed assertion and commit its test before the fix. Record a regression that passes on its first run as green from the start. Preserve assertions and seed data. Do not skip, focus or mark tests as pending to obtain a pass.
+- Before implementing a route, give every refusal in its contract and in the rubric's S4 matrix a test with the exact status and code; a contract reading or a manual probe is not enough.
 - To test a foreign key, change one column of one application at a time and assert PostgreSQL code `23503`. A bulk update can also violate the unique applicant–position pair.
 - Write invisible characters (byte-order marks, zero-width spaces) as escapes such as `\uFEFF`. Run `npm run lint` and `npm run format:check` from `src/` before each commit; CI runs both before the tests.
 - Run `npm test` from `src/` for the mock and PA3 contracts. Run `npm test` from `src/server/` with a disposable `DATABASE_URL` for Express. CI runs both gates with PostgreSQL 17 and two seed runs on each push. When adding format, lint or Express gates, update the workflow and the command table in `pa/PA5/HARNESS.md` in the same commit.
