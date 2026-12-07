@@ -138,7 +138,9 @@ function Workspace({initial}) {
     } catch (err) {
       say(err.message,true);
       if (err.status===409 && Object.keys(err.fields||{}).length) setNotReady(err.fields);
-      else if (err.status===409) refresh();
+      // The stored draft may have changed behind the page: show the server's rows. Confirm only runs
+      // with no unsaved edits, and load() keeps the notReady list and the message.
+      if (err.status===409) refresh();
     } finally {setBusy('');}
   }
 
