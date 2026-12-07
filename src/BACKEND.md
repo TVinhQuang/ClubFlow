@@ -350,6 +350,19 @@ Applicants send a PDF of at most 5 MiB. The server checks the PDF signature (`%P
 
 Trần Vinh Quang approved the seed data and the shared demo clock as team decisions on 5 December. The clock contract gives only the Executive permission to advance time, resets it to `APP_TODAY` when seeding, and preserves the selected time in PostgreSQL across Express restarts. The course brief and PA4 rubric remain the assignment sources. The handoff cites Quang's recorded instructions for these two decisions. [Decision record](../pa/PA4/brief.md) · [Clock contract and examples](docs/api/00-demo-clock.md)
 
+## Not done
+
+State of the integrated build on 7 December 2026 (`pa4/integration`, CI green at `373980f`):
+
+- `08-outcomes.md` and `09-notifications.md` pass only when replayed after 06 and 07 on the same server; alone on a fresh seed they answer 2/5 and 0/2 (owner Thành).
+- `PUT /api/campaigns/:id/draft` and `POST /api/campaigns/:id/publish` store and publish fields the contract does not define; a NUL inside such a field still answers 500 (owner Quang). Every other NUL input answers 400 or 404 since `373980f`.
+- With `--strict-values`, the CSV and PDF examples of `04-applications.md` (lines 239 and 252) are flagged because they show headers without a body; without the flag the file passes 18/18.
+- The Executive UI does not show an assessment's rating or recommendation, the applicant's page does not show the interviewer's name, "Phê duyệt & xác nhận lịch" has no confirmation dialog, and some table cells break mid-word at 375 px.
+- A malformed JSON body answers "Invalid JSON." in English.
+- R1–R4 in "Rules and checks" name their tests but do not list http request pairs.
+
+The items below are the working handoff notes kept from integration; some describe the state before `pa4/thanh` was merged.
+
 ## Open handoff items
 
 - **Foundation replay.** From the application root, run `npm --prefix server ci --ignore-scripts`, `npm --prefix client ci` and `npm run build`. Set `DATABASE_URL` to a disposable PostgreSQL 17 database. With Playwright and Chromium installed as in the workflow, run `node --test checks/express-foundation.mjs`. This test owns its schema, Express process and preview. It changes a draft, publishes it, saves the interview duration, rotates the signing key and signs in again on the original page. For the earlier C2 regression, use `node checks/session-expiry.mjs http://127.0.0.1:4173` with a running preview and seeded Express on port 3001. [Workflow and browser dependencies](../.github/workflows/clubflow.yml) · [C2 hosted replay](https://github.com/TVinhQuang/ClubFlow/actions/runs/47539701310/job/145734957097)
