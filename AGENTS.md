@@ -2,6 +2,14 @@
 
 These rules apply to all three contributors and to agents working on their behalf. Trần Vinh Quang owns the Express foundation, campaigns and interview setup. Lê Tấn Thành owns applications, CVs, outcomes and CSV export verification. Nguyễn Thái Cường owns scheduling and assessments. The [team roster](README.md) gives the full PA4 and PA5 assignments.
 
+## Never
+
+- Never commit `.env`, a real `JWT_SECRET` or a database URL with a password; `server/.env.example` lists the variables without values.
+- Never edit, delete, `.skip` or loosen a test, a lint rule or a CI step to make a gate pass; fix the code, or record the reason in HARNESS.md and the commit message.
+- Never change the database schema outside `server/src/schema.sql` and `npm run migrate`, and never reset or reseed a shared or demo database; use a disposable one.
+- Never put a real student's CV, name or personal data in a prompt, a test, the seed or the mock data.
+- Never confirm a real schedule, publish a real outcome, push to `main` or create the `final` tag on a member's behalf.
+
 ## Documents and language
 
 - Keep application code in `src/` on the development branch. Update `AI-LOG.md` and `SELF_ASSESSMENT_REPORT.md` in the active milestone directory, such as `pa/PA4/`. Collect PA5 evidence as each PA4 change lands.
@@ -32,6 +40,8 @@ These rules apply to all three contributors and to agents working on their behal
 - Write invisible characters (byte-order marks, zero-width spaces) as escapes such as `\uFEFF`. Run `npm run lint` and `npm run format:check` from `src/` before each commit; CI runs both before the tests.
 - Run `npm test` from `src/` for the mock and PA3 contracts. Run `npm test` from `src/server/` with a disposable `DATABASE_URL` for Express. CI runs both gates with PostgreSQL 17 and two seed runs on each push. When adding format, lint or Express gates, update the workflow and the command table in `pa/PA5/HARNESS.md` in the same commit.
 - Record real requests and decisions while working. Each dated AI log entry has Tool, Asked for, Kept, Changed, Rejected and By hand fields. When a check catches a defect, record its name, failing commit or CI link, repair commit and resulting team rule in HARNESS. Capture observed failures and passes. For PA5, document at least three evidenced incidents across at least two milestones, including an automated catch. Trace at least two rules to incidents or log entries.
+
+- In the submission layout (the `submit/*` branches and the `final` tag) the application is at the repository root. There the four gates are `npm run format:check`, `npm run lint`, `npm test` and `npm --prefix server test`, run from the root, as in HARNESS.md section 3.
 
 ## Acceptance and packaging
 
