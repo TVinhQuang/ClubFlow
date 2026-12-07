@@ -7,6 +7,12 @@ import { campaignErrors, setupErrors } from '../../shared/validation.js';
 
 export const campaigns = Router();
 const executive = allow('executive');
+// Same identifier rule as schedule.mjs: anything else (a NUL byte, a very long id) is an unknown campaign,
+// 404 before any SQL (S1). "current" matches the rule.
+const ID = /^[A-Za-z0-9_-]{1,80}$/;
+campaigns.param('id', (_req, _res, next, id) => {
+  next(ID.test(id) ? undefined : new ApiError(404, 'NOT_FOUND', 'Không tìm thấy đợt tuyển.'));
+});
 
 async function loadCampaign(client, id, writing = false) {
   const query = "SELECT id, draft, published, setup, confirmed FROM campaigns WHERE $1 = 'current' OR id = $1 ORDER BY id LIMIT 1";

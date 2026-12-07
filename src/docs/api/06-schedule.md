@@ -2,9 +2,88 @@
 
 Covers steps C8 (generate and adjust a draft schedule) and C9 (approve and confirm it). Executive only: every endpoint returns `401` without a valid token and `403` for the Applicant and Interviewer roles. No query parameters. For `:id`, use the active campaign ID or the alias `current`. Any other ID gives `404`. Dates and times are local Vietnam time. The schedule covers one interview date per campaign.
 
+## Set-up from a fresh seed
+
+The Executive shortlists A01, rejects A05, A07 and A08, and advances the shared clock past the application deadline. The answers are the same on a fresh seed and after [04-applications](04-applications.md).
+
+```http
+PATCH /api/applications/A01/screening
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status":"shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A01","status":"shortlisted", …}}
+```
+
+```http
+PATCH /api/applications/A05/screening
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status":"rejected"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A05","status":"rejected", …}}
+```
+
+```http
+PATCH /api/applications/A07/screening
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status":"rejected"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A07","status":"rejected", …}}
+```
+
+```http
+PATCH /api/applications/A08/screening
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status":"rejected"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A08","status":"rejected", …}}
+```
+
+```http
+PATCH /api/demo/clock
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"now":"2026-11-30T22:01"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"now":"2026-11-30T22:01"}
+```
+
 ## Storage and computed fields
 
-To replay this file from a fresh default seed, first run the examples in [04-applications](04-applications.md) against the same server. They finish screening and use the Executive account to advance the clock to `2026-11-30T22:01`, one minute after intake closes. Then run this file on that data. On Express the selected time survives a restart. [Demo clock](00-demo-clock.md)
+This file runs on its own from a fresh default seed. Its set-up examples above create the state it needs through the API: the screening decisions and the clock step of [04-applications](04-applications.md), which advance the clock to `2026-11-30T22:01`, one minute after intake closes. After 04-applications they answer the same. The file ends with a saved, unconfirmed draft; the successful confirmation is part of the set-up of [07-interviews](07-interviews.md). On Express the selected time survives a restart. [Demo clock](00-demo-clock.md)
 
 - Only **placed rows** are stored, in `state.schedule.rows`, each as `{applicationId, startsAt, endsAt, roomId, interviewerId}`. `state.schedule` also keeps `settings` (`{date, windowStart, windowEnd, duration}` of the last generation, or `null`), `savedAt` and `confirmedAt`. The mock starts from `{settings: null, rows: [], savedAt: null, confirmedAt: null}`.
 - Every answer lists **one row per Shortlisted application**, in ascending application ID. A Shortlisted application without a stored row is `unassigned`. `state`, `reason`, `conflicts` and `warnings` are **computed on every read** from the stored rows, the applications and the interview setup. They are never stored, so a later change to the applications or the setup shows up on the next read.
@@ -195,7 +274,7 @@ Content-Type: application/json
 {"error":{"code":"SCHEDULE_NOT_READY","message":"…","fields":{"A01":"…","A02":"…"}}}
 ```
 
-Moving A01 to 09:40 in I.23 removes the overlap. A03 ends at 09:40 in the same room with the same interviewer. 09:40–10:00 is inside Student A's window for A01. The successful confirm example uses the clock and screening decisions from `04-applications.md`.
+Moving A01 to 09:40 in I.23 removes the overlap. A03 ends at 09:40 in the same room with the same interviewer. 09:40–10:00 is inside Student A's window for A01. The successful confirmation of this draft, and the read-only save after it, are in the set-up of [07-interviews](07-interviews.md).
 
 ```http
 PUT /api/campaigns/campaign-media-2026/schedule
@@ -212,39 +291,9 @@ Content-Type: application/json
 {"schedule":{"settings":{"date":"2026-12-01","windowStart":"09:00","windowEnd":"11:00","duration":20},"savedAt":"…","confirmedAt":null,"needsRegeneration":false},"defaults":{…},"rows":[{"applicationId":"A01","applicantId":"u-studenta","studentName":"Student A","positionId":"position-content","positionName":"Sáng tạo nội dung","slotIds":["slot-am1"],"startsAt":"2026-12-01T09:40","endsAt":"2026-12-01T10:00","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","interviewerId":"iv-content","interviewerName":"Võ Khánh Linh","state":"proposed","reason":null,"conflicts":[],"warnings":[]},{"applicationId":"A02","applicantId":"u-studenta","studentName":"Student A","positionId":"position-comms","positionName":"Truyền thông","slotIds":["slot-am2"],"startsAt":"2026-12-01T10:00","endsAt":"2026-12-01T10:20","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","interviewerId":"iv-comms","interviewerName":"Đặng Hoài Nam","state":"proposed","reason":null,"conflicts":[],"warnings":[]},{"applicationId":"A03","applicantId":"u-app-3","studentName":"Nguyễn Hoàng Bảo Ngọc","positionId":"position-content","positionName":"Sáng tạo nội dung","slotIds":["slot-am1","slot-am2"],"startsAt":"2026-12-01T09:20","endsAt":"2026-12-01T09:40","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","interviewerId":"iv-content","interviewerName":"Võ Khánh Linh","state":"proposed","reason":null,"conflicts":[],"warnings":[]},{"applicationId":"A04","applicantId":"u-app-4","studentName":"Phạm Quốc Bảo","positionId":"position-comms","positionName":"Truyền thông","slotIds":["slot-am1"],"startsAt":"2026-12-01T09:00","endsAt":"2026-12-01T09:20","roomId":"room-i24","roomName":"Phòng I.24 · Nhà I","interviewerId":"iv-comms","interviewerName":"Đặng Hoài Nam","state":"proposed","reason":null,"conflicts":[],"warnings":[]}],"rooms":[…],"interviewers":[…],"slots":[…],"review":{…},"confirmed":false}
 ```
 
-```http
-POST /api/campaigns/campaign-media-2026/schedule/confirm
-Authorization: Bearer {{token:exec}}
-Content-Type: application/json
-
-{}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{"schedule":{"settings":{"date":"2026-12-01","windowStart":"09:00","windowEnd":"11:00","duration":20},"savedAt":"…","confirmedAt":"…","needsRegeneration":false},"defaults":{…},"rows":[{"applicationId":"A01","applicantId":"u-studenta","studentName":"Student A","positionId":"position-content","positionName":"Sáng tạo nội dung","slotIds":["slot-am1"],"startsAt":"2026-12-01T09:40","endsAt":"2026-12-01T10:00","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","interviewerId":"iv-content","interviewerName":"Võ Khánh Linh","state":"proposed","reason":null,"conflicts":[],"warnings":[]},{"applicationId":"A02","applicantId":"u-studenta","studentName":"Student A","positionId":"position-comms","positionName":"Truyền thông","slotIds":["slot-am2"],"startsAt":"2026-12-01T10:00","endsAt":"2026-12-01T10:20","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","interviewerId":"iv-comms","interviewerName":"Đặng Hoài Nam","state":"proposed","reason":null,"conflicts":[],"warnings":[]},{"applicationId":"A03","applicantId":"u-app-3","studentName":"Nguyễn Hoàng Bảo Ngọc","positionId":"position-content","positionName":"Sáng tạo nội dung","slotIds":["slot-am1","slot-am2"],"startsAt":"2026-12-01T09:20","endsAt":"2026-12-01T09:40","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","interviewerId":"iv-content","interviewerName":"Võ Khánh Linh","state":"proposed","reason":null,"conflicts":[],"warnings":[]},{"applicationId":"A04","applicantId":"u-app-4","studentName":"Phạm Quốc Bảo","positionId":"position-comms","positionName":"Truyền thông","slotIds":["slot-am1"],"startsAt":"2026-12-01T09:00","endsAt":"2026-12-01T09:20","roomId":"room-i24","roomName":"Phòng I.24 · Nhà I","interviewerId":"iv-comms","interviewerName":"Đặng Hoài Nam","state":"proposed","reason":null,"conflicts":[],"warnings":[]}],"rooms":[…],"interviewers":[…],"slots":[…],"review":{…},"confirmed":true}
-```
-
-After confirmation the schedule is read-only:
-
-```http
-PUT /api/campaigns/campaign-media-2026/schedule
-Authorization: Bearer {{token:exec}}
-Content-Type: application/json
-
-{"rows":[{"applicationId":"A01","startsAt":"2026-12-01T09:40","roomId":"room-i23","interviewerId":"iv-content"},{"applicationId":"A02","startsAt":"2026-12-01T10:00","roomId":"room-i23","interviewerId":"iv-comms"},{"applicationId":"A03","startsAt":"2026-12-01T09:20","roomId":"room-i23","interviewerId":"iv-content"},{"applicationId":"A04","startsAt":"2026-12-01T09:00","roomId":"room-i24","interviewerId":"iv-comms"}]}
-```
-
-```http
-HTTP/1.1 409 Conflict
-Content-Type: application/json
-
-{"error":{"code":"LOCKED","message":"…","fields":{}}}
-```
-
 ## Changes
+
+2026-12-07 — The file now creates its own state through the API from a fresh default seed: it starts with the screening decisions and the 22:01 clock step of 04-applications.md. The successful confirmation and the `409 LOCKED` save after it moved to the set-up of 07-interviews.md, so this file ends with a saved, unconfirmed draft. Agreed by Cường (owner); Quang and Thành informed.
 
 2026-12-05 — Use the shared Executive clock for the intake-closed check on both backends. Advancing time satisfies only the time condition; screening and placement still have their own checks.
 

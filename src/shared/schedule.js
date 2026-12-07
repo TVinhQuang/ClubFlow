@@ -233,5 +233,6 @@ export function assessmentErrors(body) {
   if (!['pass', 'fail'].includes(input.recommendation)) errors.recommendation = 'Chọn đề xuất Đạt hoặc Không đạt.';
   const summary = typeof input.summary === 'string' ? input.summary.trim() : '';
   if (!summary || summary.length > MAX_SUMMARY) errors.summary = 'Nhập nhận xét (1–' + MAX_SUMMARY + ' ký tự).';
+  else if (summary.includes('\u0000')) errors.summary = 'Nhận xét chứa ký tự không hợp lệ.';
   return errors;
 }

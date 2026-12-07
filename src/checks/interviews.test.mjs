@@ -320,9 +320,21 @@ test('before confirmation: no interviews and no assessment', () => withMock('nor
   assert.deepEqual(list, {status: 200, data: {interviews: [], confirmed: false}});
   assert.equal((await call('iv-content', 'GET', '/api/interviews/A03')).status, 404);
   assert.equal((await call('iv-content', 'GET', '/api/applications/A03/cv')).status, 403);
-  const early = await call('iv-content', 'POST', '/api/interviews/A03/assessment', {rating: 4, recommendation: 'pass', summary: 'Tốt'});
+  const assessment = {rating: 4, recommendation: 'pass', summary: 'Tốt'};
+  // 07-interviews.md (2026-12-07, S4): before confirmation only the interviewer of the application's
+  // saved draft row learns that the schedule is unconfirmed; with no saved row, everyone gets 404.
+  const noDraft = await call('iv-content', 'POST', '/api/interviews/A03/assessment', assessment);
+  assert.equal(noDraft.status, 404);
+  assert.equal(noDraft.data.error.code, 'NOT_FOUND');
+  const generated = await call('u-exec', 'POST', S + '/generate', settings);
+  assert.equal(generated.status, 200);
+  assert.equal(row(generated.data.rows, 'A03').interviewerId, 'iv-content');
+  const early = await call('iv-content', 'POST', '/api/interviews/A03/assessment', assessment);
   assert.equal(early.status, 409);
   assert.equal(early.data.error.code, 'NOT_CONFIRMED');
+  const other = await call('iv-comms', 'POST', '/api/interviews/A03/assessment', assessment);
+  assert.equal(other.status, 404);
+  assert.equal(other.data.error.code, 'NOT_FOUND');
   assert.equal((await call('iv-content', 'POST', '/api/interviews/A99/assessment', {})).status, 404);
 }));
 

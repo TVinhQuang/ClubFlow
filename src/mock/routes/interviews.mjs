@@ -51,6 +51,8 @@ export default [
     const app = findApplication(state, params.applicationId);
     const row = rowFor(state, app.id);
     if (confirmed(state) && !row) throw noInterview();
+    // Before confirmation only the interviewer of the saved draft row learns that it is unconfirmed (S4).
+    if (!confirmed(state) && row?.interviewerId !== user.id) throw noInterview();
     if (!confirmed(state)) throw new ApiError(409, 'NOT_CONFIRMED', 'Lịch phỏng vấn chưa được xác nhận.');
     if (row.interviewerId !== user.id) throw notYours();
     if (app.assessment) throw new ApiError(409, 'ALREADY_ASSESSED', 'Buổi phỏng vấn này đã có đánh giá.');

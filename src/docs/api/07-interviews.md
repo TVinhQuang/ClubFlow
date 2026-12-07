@@ -4,7 +4,148 @@ Covers step C10. Interviewer only: every endpoint returns `401` without a valid 
 
 Each application has at most one interview and one assessment. The assessment is stored on the application as `application.assessment`, so the Executive reads it through `GET /api/applications` (C11). Applicants never see it.
 
-To replay this file from a fresh default seed, run [04-applications](04-applications.md) and then [06-schedule](06-schedule.md) against the same server. This prepares A01 with a confirmed interview ending at 10:00 on 1 December. Keep that state for the early-assessment example below.
+This file runs on its own from a fresh default seed. Its set-up examples below create the confirmed schedule through the API: the screening decisions and clock step of [04-applications](04-applications.md), then the draft of [06-schedule](06-schedule.md), saved and confirmed. After those two files they answer the same. This prepares A01 with a confirmed interview ending at 10:00 on 1 December. Keep that state for the early-assessment example below.
+
+## Set-up from a fresh seed
+
+The Executive shortlists A01, rejects A05, A07 and A08, advances the shared clock past the application deadline, generates the draft, saves it with A01 at 09:40 in I.23 and confirms it.
+
+```http
+PATCH /api/applications/A01/screening
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status":"shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A01","status":"shortlisted", …}}
+```
+
+```http
+PATCH /api/applications/A05/screening
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status":"rejected"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A05","status":"rejected", …}}
+```
+
+```http
+PATCH /api/applications/A07/screening
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status":"rejected"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A07","status":"rejected", …}}
+```
+
+```http
+PATCH /api/applications/A08/screening
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status":"rejected"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A08","status":"rejected", …}}
+```
+
+```http
+PATCH /api/demo/clock
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"now":"2026-11-30T22:01"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"now":"2026-11-30T22:01"}
+```
+
+```http
+POST /api/campaigns/campaign-media-2026/schedule/generate
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"date":"2026-12-01","windowStart":"09:00","windowEnd":"11:00","duration":20}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule":{"settings":{"date":"2026-12-01","windowStart":"09:00","windowEnd":"11:00","duration":20},"savedAt":"…","confirmedAt":null,"needsRegeneration":false},"defaults":{…},"rows":[…],"rooms":[…],"interviewers":[…],"slots":[…],"review":{…},"confirmed":false}
+```
+
+```http
+PUT /api/campaigns/campaign-media-2026/schedule
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"rows":[{"applicationId":"A01","startsAt":"2026-12-01T09:40","roomId":"room-i23","interviewerId":"iv-content"},{"applicationId":"A02","startsAt":"2026-12-01T10:00","roomId":"room-i23","interviewerId":"iv-comms"},{"applicationId":"A03","startsAt":"2026-12-01T09:20","roomId":"room-i23","interviewerId":"iv-content"},{"applicationId":"A04","startsAt":"2026-12-01T09:00","roomId":"room-i24","interviewerId":"iv-comms"}]}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule":{"settings":{"date":"2026-12-01","windowStart":"09:00","windowEnd":"11:00","duration":20},"savedAt":"…","confirmedAt":null,"needsRegeneration":false},"defaults":{…},"rows":[…],"rooms":[…],"interviewers":[…],"slots":[…],"review":{…},"confirmed":false}
+```
+
+```http
+POST /api/campaigns/campaign-media-2026/schedule/confirm
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule":{"settings":{"date":"2026-12-01","windowStart":"09:00","windowEnd":"11:00","duration":20},"savedAt":"…","confirmedAt":"…","needsRegeneration":false},"defaults":{…},"rows":[{"applicationId":"A01","applicantId":"u-studenta","studentName":"Student A","positionId":"position-content","positionName":"Sáng tạo nội dung","slotIds":["slot-am1"],"startsAt":"2026-12-01T09:40","endsAt":"2026-12-01T10:00","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","interviewerId":"iv-content","interviewerName":"Võ Khánh Linh","state":"proposed","reason":null,"conflicts":[],"warnings":[]},{"applicationId":"A02","applicantId":"u-studenta","studentName":"Student A","positionId":"position-comms","positionName":"Truyền thông","slotIds":["slot-am2"],"startsAt":"2026-12-01T10:00","endsAt":"2026-12-01T10:20","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","interviewerId":"iv-comms","interviewerName":"Đặng Hoài Nam","state":"proposed","reason":null,"conflicts":[],"warnings":[]},{"applicationId":"A03","applicantId":"u-app-3","studentName":"Nguyễn Hoàng Bảo Ngọc","positionId":"position-content","positionName":"Sáng tạo nội dung","slotIds":["slot-am1","slot-am2"],"startsAt":"2026-12-01T09:20","endsAt":"2026-12-01T09:40","roomId":"room-i23","roomName":"Phòng I.23 · Nhà I","interviewerId":"iv-content","interviewerName":"Võ Khánh Linh","state":"proposed","reason":null,"conflicts":[],"warnings":[]},{"applicationId":"A04","applicantId":"u-app-4","studentName":"Phạm Quốc Bảo","positionId":"position-comms","positionName":"Truyền thông","slotIds":["slot-am1"],"startsAt":"2026-12-01T09:00","endsAt":"2026-12-01T09:20","roomId":"room-i24","roomName":"Phòng I.24 · Nhà I","interviewerId":"iv-comms","interviewerName":"Đặng Hoài Nam","state":"proposed","reason":null,"conflicts":[],"warnings":[]}],"rooms":[…],"interviewers":[…],"slots":[…],"review":{…},"confirmed":true}
+```
+
+After confirmation the schedule is read-only:
+
+```http
+PUT /api/campaigns/campaign-media-2026/schedule
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"rows":[{"applicationId":"A01","startsAt":"2026-12-01T09:40","roomId":"room-i23","interviewerId":"iv-content"},{"applicationId":"A02","startsAt":"2026-12-01T10:00","roomId":"room-i23","interviewerId":"iv-comms"},{"applicationId":"A03","startsAt":"2026-12-01T09:20","roomId":"room-i23","interviewerId":"iv-content"},{"applicationId":"A04","startsAt":"2026-12-01T09:00","roomId":"room-i24","interviewerId":"iv-comms"}]}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error":{"code":"LOCKED","message":"…","fields":{}}}
+```
 
 ## Fields
 
@@ -94,9 +235,9 @@ Body (JSON, all fields required):
 - `summary`: string, 1–1000 characters after trimming. It is stored trimmed.
 
 Checks, in this order:
-1. `404` `NOT_FOUND`: unknown application, or (once confirmed) an application with no confirmed interview.
-2. `409` `NOT_CONFIRMED`: the schedule is not confirmed yet.
-3. `403` `FORBIDDEN`: the interview is assigned to another interviewer.
+1. `404` `NOT_FOUND`: unknown application; or (once confirmed) an application with no confirmed interview; or (before confirmation) the signed-in Interviewer is not the `interviewerId` of the application's saved draft row in `state.schedule.rows`, including when the application has no saved row. This answer does not reveal whether a schedule exists or is confirmed.
+2. `409` `NOT_CONFIRMED`: the schedule is not confirmed yet. Only the Interviewer of the application's saved draft row reaches this check.
+3. `403` `FORBIDDEN`: the confirmed interview is assigned to another interviewer.
 4. `409` `ALREADY_ASSESSED`: the interview already has an assessment.
 5. `409` `INTERVIEW_IN_PROGRESS`: the mock time is earlier than the interview end time.
 6. `400` `VALIDATION`, with `fields.rating`, `fields.recommendation` and/or `fields.summary`; or `400` `BAD_JSON`.
@@ -197,6 +338,10 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+2026-12-07 — Before confirmation, an assessment from an Interviewer who is not the one in the application's saved draft row now answers `404 NOT_FOUND` before the `NOT_CONFIRMED` check, so it reveals nothing about the schedule. Reason: PA4 rubric S4, "As int-comms: … submit A01's assessment" must get 403 or 404 every time, and nothing changes. Before this change, int-comms got `409 NOT_CONFIRMED` for A01. The assigned Interviewer still gets `409 NOT_CONFIRMED`. Decided by Cường (owner of C10).
+
+2026-12-07 — The file now creates its own state through the API from a fresh default seed: screening, the 22:01 clock step, generation, the valid save, the successful confirmation and the `409 LOCKED` save. The last two moved here from 06-schedule.md. Agreed by Cường (owner); Quang and Thành informed.
 
 2026-12-05 — The 10:00 clock example also applies on Express. Interviewers read assessment eligibility at the Executive-selected time, including after an Express restart.
 
