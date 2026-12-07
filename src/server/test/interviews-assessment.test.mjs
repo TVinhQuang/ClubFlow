@@ -239,3 +239,18 @@ test("S4 opening another interviewer's confirmed interview returns 403 FORBIDDEN
   assert.equal(own.applicationId, 'A01');
   assert.equal(own.startsAt, '2026-12-01T09:40');
 });
+
+test("S4 int-comms submitting A01's assessment before confirmation gets 404 and nothing changes", async () => {
+  // 07-interviews.md (2026-12-07): before confirmation, only the interviewer of the saved draft row
+  // (int-content for A01) may learn that the schedule is not confirmed; anyone else gets 404.
+  const exec = await savedSchedule({ now: '2026-12-01T10:00' });
+  const comms = await tokenOf('int-comms');
+  const content = await tokenOf('int-content');
+  await refused(await assess('A01', validAssessment, comms), 404, 'NOT_FOUND', 'int-comms assesses A01 before confirmation');
+  await refused(await assess('A01', validAssessment, content), 409, 'NOT_CONFIRMED', 'int-content assesses A01 before confirmation');
+  await confirmSchedule(exec);
+  const interview = await interviewOf('A01', content);
+  assert.equal(interview.assessment, null, 'nothing stored by the refused requests');
+  assert.equal(interview.canAssess, true);
+  await assertAssessed(await assess('A01', validAssessment, content));
+});
