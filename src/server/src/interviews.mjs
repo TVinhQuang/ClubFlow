@@ -45,13 +45,20 @@ interviews.get('/:id',async (req,res) => {
 // C10 assessment (07-interviews.md). Owner: Nguyễn Thái Cường. Checks in the contract's order:
 // NOT_FOUND → NOT_CONFIRMED → FORBIDDEN → ALREADY_ASSESSED → INTERVIEW_IN_PROGRESS → VALIDATION / BAD_JSON.
 // The interviews row is locked so that two concurrent submissions cannot both succeed.
-async function lockInterview(client, applicationId) {
+// Before confirmation only the interviewer of the application's saved draft row may learn that the
+// schedule is not confirmed; anyone else gets the same 404 as for a missing interview (07-interviews.md, S4).
+async function lockInterview(client, applicationId, userId) {
   const {rows:[application]} = await client.query(
-    'SELECT a.id, c.confirmed FROM applications a JOIN campaigns c ON c.id=a.campaign_id WHERE a.id=$1',[applicationId]);
+    `SELECT a.id, c.confirmed,
+       (SELECT r->>'interviewerId' FROM jsonb_array_elements(COALESCE(c.schedule_draft->'rows','[]'::jsonb)) r
+        WHERE r->>'applicationId'=a.id LIMIT 1) AS draft_interviewer
+     FROM applications a JOIN campaigns c ON c.id=a.campaign_id WHERE a.id=$1`,[applicationId]);
   if (!application) throw new ApiError(404,'NOT_FOUND','Không tìm thấy hồ sơ ứng tuyển.');
   const {rows:[interview]} = await client.query(
     'SELECT interviewer_id, ends_at, assessment FROM interviews WHERE application_id=$1 FOR UPDATE',[applicationId]);
-  if (application.confirmed && !interview) throw new ApiError(404,'NOT_FOUND','Hồ sơ này chưa có buổi phỏng vấn đã xác nhận.');
+  const noInterview = new ApiError(404,'NOT_FOUND','Hồ sơ này chưa có buổi phỏng vấn đã xác nhận.');
+  if (application.confirmed && !interview) throw noInterview;
+  if (!application.confirmed && application.draft_interviewer !== userId) throw noInterview;
   if (!application.confirmed) throw new ApiError(409,'NOT_CONFIRMED','Lịch phỏng vấn chưa được xác nhận.');
   return interview;
 }
@@ -61,7 +68,7 @@ async function demoMinute(client) {
 }
 interviews.post('/:id/assessment',async (req,res) => {
   const interview = await transaction(async client => {
-    const row = await lockInterview(client,req.params.id);
+    const row = await lockInterview(client,req.params.id,req.user.id);
     if (row.interviewer_id !== req.user.id) throw new ApiError(403,'FORBIDDEN','Buổi phỏng vấn này được giao cho người khác.');
     if (row.assessment) throw new ApiError(409,'ALREADY_ASSESSED','Buổi phỏng vấn này đã có đánh giá.');
     const minute = await demoMinute(client);
