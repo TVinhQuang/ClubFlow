@@ -369,3 +369,25 @@ Changed:
 The PA3 mock check "before confirmation: no interviews and no assessment" in `src/checks/interviews.test.mjs` changed because the contract rule changed in `3814ed6`. Its assessment request with no saved draft now expects 404 `NOT_FOUND` instead of 409. Its 409 `NOT_CONFIRMED` assertions were kept and now run after a saved draft for A03's draft interviewer, and an iv-comms 404 was added (6 → 12 assertions). That check failed with `409 !== 404` against the mock as committed before `0b4c818` and passed with the fix. After the fix: mock 22/22 with 70/70 examples, server 86/88 with only the two known Windows Node 24 crashes, 07 alone passed, lint and format passed.
 Rejected: Falling back to the C4 position assignment when an application has no saved draft row. It means "eligible", not "assigned", and needed two rules.
 By hand: Cường chose the saved draft row as the source of "assigned", reviewed each step and committed the four commits.
+
+### 2026-12-07 — NUL characters reached PostgreSQL, fixed in Quang's and Thành's routes (Cường)
+
+Tool: Claude (Claude Code).
+Asked for: A red test, then the smallest central fix, after an independent QA probe found 28 requests answering 500 on a NUL.
+Kept: Valid requests to the same routes answer as before; the C8–C10 routes, which already had the identifier guard, are unchanged.
+Changed:
+- Red test `ae5b084`: `src/server/test/nul-input.test.mjs`, which failed with `500 !== 404` and `500 !== 400`.
+- Fix `373980f`: the identifier guard on the applications, campaigns and outcomes/notifications routers; `hasNul` in `src/shared/validation.js`; the screening note; a Multer parse error answers 400.
+
+The assistant first wrote literal NUL bytes into two files and replaced them with the `\u0000` escape required by AGENTS.md before the checks were rerun.
+Rejected: Silently stripping NUL characters, and leaving the unknown campaign fields as they are without recording them (they are listed under BACKEND.md "Not done", owner Quang).
+By hand: Cường informed Quang and Thành, reviewed both diffs and committed them.
+
+### 2026-12-07 — PA5 rules from incidents (Cường)
+
+Tool: Claude (Claude Code).
+Asked for: Three rules-file lines traced to incidents, one commit each, then the HARNESS timeline.
+Kept: Every other AGENTS.md rule; the "Tests and evidence" defect rule was not repeated.
+Changed: `9b50732`, `4eae1d4`, `379d933` and the HARNESS commit `2ad0be9`.
+Rejected: A separate NUL bullet that repeated "Validate bodies, paths and queries"; the line was merged into that bullet instead.
+By hand: Cường chose the wording and committed each change.
