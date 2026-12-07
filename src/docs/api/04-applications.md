@@ -17,9 +17,9 @@ Quang's PA4 seed keeps A01–A08. Student B owns A09 for Content, already reject
   - `major` (string, required, 1–120 chars).
   - `motivation` (string, required, 1–300 words).
   - `slotIds` (JSON array string or repeated fields, required, at least 1 valid slot ID from `campaign.slots`).
-  - `cv` (PDF file upload, required, `.pdf` and `application/pdf`, max 5 MB / 5,242,880 bytes).
+  - `cv` (PDF file upload, required, max 5 MB / 5,242,880 bytes). The server decides by content: the file must start with `%PDF-`. Its name and declared type are not trusted. It is stored under a name the server makes up inside `UPLOAD_DIR`, and only the base name of the upload is kept as `cvFileName` for display.
   - Returns `409` (`CAMPAIGN_CLOSED`) if no published campaign exists or current time is outside `[opensAt, closesAt]`.
-  - Returns `409` (`DUPLICATE`) with `fields.positionId` if the signed-in applicant already submitted for that `positionId`.
+  - Returns `409` (`DUPLICATE`) with `fields.positionId` naming the existing application (for Student A and Content, `A01`) if the signed-in applicant already submitted for that `positionId`.
   - Returns `400` (`VALIDATION`) with field-level messages for missing/invalid fields, >300 words, non-PDF or >5 MB CV.
 - **Applicant reads (`GET /api/applications/mine`, `GET /api/applications/:id`)**:
   - Applicants see only their own applications (`403` when reading another applicant's application).
@@ -28,10 +28,10 @@ Quang's PA4 seed keeps A01–A08. Student B owns A09 for Content, already reject
   - `outcome` (`"pass"` | `"fail"` | `null`) is hidden (`null`) from Applicants until `outcomePublished` is `true`.
 - **Executive list & CSV (`GET /api/applications`, `GET /api/applications/export`)**:
   - Query params: `search` (matches name, studentId, id), `status` (`all` | `submitted` | `shortlisted` | `rejected`), `positionId` (`all` or position ID), `sort` (`newest` | `oldest` | `name`), `page` (int >= 1, default 1), `limit` (int 1–50, default 10).
-  - The CSV uses the same search, status, position and sort. It exports all matching rows across pages.
+  - The CSV uses the same search, status, position and sort, with the same checks: an unsupported value returns `400` (`VALIDATION`) with that field. It exports all matching rows across pages in the list's order. With no match it holds only the header row. Cells that start with `=`, `+`, `-` or `@` are prefixed with `'` so a spreadsheet does not run them.
   - `stats` counts `{ total, submitted, shortlisted, rejected, pass, fail, uniqueApplicants }` across all applications of the campaign. In the mock's empty mode, the list and CSV have no records and all counts are zero.
 - **CV download (`GET /api/applications/:id/cv`)**:
-  - Allowed for Executive, the owning Applicant, or the Interviewer assigned to that application's confirmed interview. Returns `application/pdf`.
+  - Allowed for Executive, the owning Applicant, or the Interviewer assigned to that application's confirmed interview. Returns `application/pdf` with `X-Content-Type-Options: nosniff`, never HTML.
   - The inline disposition includes the UTF-8 filename and an ASCII fallback based on the application ID.
 - **Screening (`PATCH /api/applications/:id/screening`)**:
   - Executive only. Body: `{ status?: "submitted" | "shortlisted" | "rejected", internalNote?: string }`.
@@ -313,6 +313,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+2026-12-06 — Thành (owner of C5–C7): the server checks the CV by its first bytes, not its name or declared type, and serves it with `nosniff`. The CSV export checks its query like the list, keeps the list order across pages, holds only the header row when nothing matches and neutralizes formula cells. The duplicate answer names the existing application.
 
 2026-12-05 — The 22:01 clock step applies on Express. Run this file from the default seed so that its application-submission examples start during intake.
 

@@ -12,7 +12,7 @@ Executive only. The path identifies an application. Accepts a JSON body containi
 
 ## POST /api/applications/outcomes/publish
 
-Executive only. Accepts a JSON object with optional `applicationIds`, an array of application IDs. Omitting it publishes all saved, unpublished outcomes with assessments. The answer is `{publishedCount, applications}`. Each newly published application creates one in-app notification. Repeating the request leaves published records and their notifications as they were. Returns `400 BAD_JSON` for a malformed JSON object, `401` for missing or invalid credentials, and `403` for the wrong role.
+Executive only. Accepts a JSON object with optional `applicationIds`, an array of application ID strings (`400 VALIDATION` with `fields.applicationIds` otherwise). Omitting it publishes all saved, unpublished outcomes with assessments. The answer is `{publishedCount, applications}`. Each newly published application creates one in-app notification. Repeating the request leaves published records and their notifications as they were. Returns `400 BAD_JSON` for a malformed JSON object, `401` for missing or invalid credentials, and `403` for the wrong role.
 
 ```http
 PATCH /api/applications/A01/outcome
@@ -84,5 +84,7 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+2026-12-06 — Thành (owner of C11): a non-array `applicationIds` returns 400 with that field. The examples still follow 07-interviews.md on the same server, like 07 follows 06.
 
 2026-11-30 — Moved the runnable outcomes examples after schedule confirmation and assessment. Require an assessment before recording the outcome and keep published outcomes read-only.

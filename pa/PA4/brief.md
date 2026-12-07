@@ -62,6 +62,10 @@ Quang requested a rules-only commit delegating small commits on the assigned bra
 
 Quang asked for the root working agreement to apply to all three members, for regression coverage of the PA4 S1 inputs on implemented endpoints and for Thành to own CSV export verification. He requested a review and a push to the team branch, with the first observed test result recorded honestly. He clarified the translation scope in a follow-up: “English for the documentation only. There is no need to translate the interface” (English translation). [Team rules](../../AGENTS.md) · [S1 coverage and remaining checks](../../src/BACKEND.md#reproduce-s1s3)
 
+## 2026-12-06 — Thành's applications, outcomes and notifications
+
+Lê Tấn Thành asked Claude (Claude app, repository folder connected), after pulling Quang's foundation: “giúp tôi làm PA4, PA5 theo phân công trong README” (“help me do PA4 and PA5 according to the assignment in the README”). Earlier the same day he chose to commit under his own name and set aside an earlier full-server draft so that each owner builds their own module. The work follows the README roster and the [team working agreement](../../AGENTS.md): C5–C7 and C11, R2–R4, S4–S5, outcome publication under R8 and S1 for CSV export on branch `pa4/thanh`; format and lint checks, log reconciliation and human gates for PA5. Contract and schema changes are recorded for review by the affected owners before merging.
+
 ## 2026-12-07 — Cường: scheduling and assessments (C8–C10)
 
 Nguyễn Thái Cường gave these prompts to Claude Code in this order, on branch `pa4/cuong-schedule`. Each block is pasted verbatim. Prompt B1 went to a separate QA session that did not write the code. The headings are added here; the text inside each block is unchanged.
