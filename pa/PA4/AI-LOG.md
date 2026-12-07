@@ -173,3 +173,144 @@ Kept: The Vietnamese UI, API response examples, seed and production handlers. Th
 Changed: Test commit `2dc7898` adds a real sign-in for a fictional quoted address with a near-match refusal, and a literal search across three similar profiles. The first CI run passed on PostgreSQL 17. The backend guide records the test names, replay command and precise scope.
 Rejected: Recording a Red or marking the rubric's exact attack-string checks or Express CSV verification as passed.
 By hand: Quang clarified the language scope, assigned CSV to Thành and authorized the push. Codex wrote the tests and documentation, reviewed the parameterized email lookup and fixed list query, and verified CI. [First PostgreSQL run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47546426451/job/145755954473)
+
+### 2026-12-07 — R5/R6 schedule tests before implementation (Cường)
+
+Tool: Claude Code (Claude Opus 5.5) for the coding session. Claude Code (prompt writing and review) wrote the request and reviewed the result.
+Asked for: `server/test/schedule.test.mjs` only, red for the right reason, with set-up through the API (A01 shortlisted, A05/A07/A08 rejected, clock 22:01). No change to server code, contract, shared rules, mock, seed or other tests.
+Kept: The ten listed tests. After review (Prompt 1b) one more: `R5 every interview of a draft lasts the one campaign duration, which generate writes to C4`.
+Changed: Nothing outside the test file. Commit `58bd116` adds 290 lines to one file.
+Rejected: No rejection recorded for this step.
+By hand: Cường answered the contract questions in Prompt 1b, reviewed the red run and committed `58bd116`. A rerun of that commit on 7 December failed 12/12, each on the missing route: for example `R5 generate places only Shortlisted applications with an assigned interviewer, a free room and the campaign duration` with `404 !== 200`.
+
+### 2026-12-07 — R5/R6 generate, read and save on Express (Cường)
+
+Tool: Claude Code (Claude Opus 5.5). Claude Code (prompt writing and review) wrote the request and reviewed the diff.
+Asked for: GET, generate and PUT in a new `server/src/schedule.mjs`. Use the shared rules in `shared/schedule.js`, store the draft in `campaigns.schedule_draft`, write in transactions with `FOR UPDATE`, answer `409 LOCKED` after confirmation. No schema change, no new package.
+Kept: Only placed rows are stored. State, reason, conflicts and warnings are computed on each read with the same functions as the mock.
+Changed: `2ea115e` adds `server/src/schedule.mjs` and mounts it in `server/src/start.mjs`, 165 lines. `git diff HEAD -- src/server/test src/docs/api src/shared src/mock` was empty.
+Rejected: No rejection recorded for this step.
+By hand: Cường reviewed the diff, ran the twelve tests green and committed `2ea115e`.
+
+### 2026-12-07 — R7 confirmation tests before implementation (Cường)
+
+Tool: Claude Code (Claude Opus 5.5). Claude Code (prompt writing and review) wrote the request.
+Asked for: `server/test/schedule-confirm.test.mjs` only, with the ten listed tests for refused confirmations, a successful one that survives a restart, the lock that follows, S4 and BAD_JSON.
+Kept: All ten tests in `d23751c`.
+Changed: Nothing outside the test file.
+Rejected: No rejection recorded for this step.
+By hand: Cường committed `d23751c`. A rerun of that commit failed 8 of 10, for example `R7 confirmation is refused while a Conflict remains, naming the applications, and nothing changes` with `404 !== 409`. The two that passed, `R5 generate with no Shortlisted application returns 409 NO_SHORTLISTED` and `R6 broken JSON on generate and PUT returns 400 BAD_JSON, not 500`, cover generate and PUT, which already existed. We record them as green from the start.
+
+### 2026-12-07 — R7 confirm and store interviews in one transaction (Cường)
+
+Tool: Claude Code (Claude Opus 5.5). Claude Code (prompt writing and review) wrote the request and reviewed the diff.
+Asked for: `POST /api/campaigns/:id/schedule/confirm` in the mock's order of checks. Stop if the C4 interviewer IDs are not user IDs. Do not touch `campaigns.mjs` or `applications.mjs`.
+Kept: The contract's order: `SCHEDULE_STALE`, `NO_SHORTLISTED`, `SCHEDULE_NOT_READY` with one field per application, `APPLICATIONS_OPEN`, `REVIEW_INCOMPLETE`. Then the interviews are written and the campaign is marked confirmed in one transaction. The seed's interviewer IDs `iv-content` and `iv-comms` are user IDs, so no stop was needed.
+Changed: `1d810c2` changes only `server/src/schedule.mjs` (+53/−1).
+Rejected: The reviewer's brief asked for `409 NO_DRAFT` on a confirmation before any generation. The assistant refused, because 06-schedule.md lists no `NO_DRAFT` for confirm and its mock answers `SCHEDULE_NOT_READY`. We kept `SCHEDULE_NOT_READY`, and the reviewer agreed the brief was wrong.
+By hand: Cường reviewed and committed `1d810c2`. The ten confirmation tests passed.
+
+### 2026-12-07 — R8 assessment and S4 interviewer tests before implementation (Cường)
+
+Tool: Claude Code (Claude Opus 5.5). Claude Code (prompt writing and review) wrote the request.
+Asked for: `server/test/interviews-assessment.test.mjs` only, with eight tests for one assessment after the interview ends, refusals before confirmation, roles, 404s, persistence and the A01 screening note.
+Kept: The eight tests in `0702b7e`.
+Changed: Nothing outside the test file.
+Rejected: No rejection recorded for this step.
+By hand: Cường committed `0702b7e`. A rerun of that commit failed 8/8 on the missing route, for example `S4 int-comms cannot read or assess A01` with `404 !== 403`.
+
+### 2026-12-07 — R8 submit one assessment per confirmed interview (Cường)
+
+Tool: Claude Code (Claude Opus 5.5). Claude Code (prompt writing and review) wrote the request and reviewed the diff.
+Asked for: `POST /api/interviews/:applicationId/assessment` in `server/src/interviews.mjs` in the contract's order. The interviewer comes from the token, never from the body. Do not touch other members' files.
+Kept: The order `FORBIDDEN`, `ALREADY_ASSESSED`, `INTERVIEW_IN_PROGRESS`, then validation by `assessmentErrors`. The interview row is locked with `FOR UPDATE`.
+Changed: `0576a48` changes only `server/src/interviews.mjs` (+47/−5). `git diff HEAD -- src/server/test src/docs/api src/shared src/mock` was empty.
+Rejected: No rejection recorded for this step.
+By hand: Cường reviewed and committed `0576a48`.
+
+### 2026-12-07 — S4 403 for another interviewer's confirmed interview (Cường)
+
+Tool: Claude Code (Claude Opus 5.5). Claude Code (prompt writing and review) wrote the request.
+Asked for: One red test added at the end of `server/test/interviews-assessment.test.mjs` (additions only), then the fix in `server/src/interviews.mjs` only.
+Kept: The contract. `GET /api/interviews/A02` as int-content answered 404, but `07-interviews.md:63` (line number at that commit) expects 403 `FORBIDDEN`. The new test `S4 opening another interviewer's confirmed interview returns 403 FORBIDDEN` (commit `bc2206f`, +15/−0) failed with `int-content opens A02 of int-comms` / `404 !== 403`.
+Changed: `7da29d2` answers 403 only when a confirmed interview of that application belongs to another interviewer, and returns none of its data. Unknown applications and unconfirmed schedules still answer 404.
+Rejected: Keeping the foundation's answer of 404 for every interview the caller does not own. The assistant found the mismatch while reading 07-interviews.md, and the contract example decided it.
+By hand: Cường committed the test alone before asking for the fix, then replayed 04 → 06 → 07 in sequence on the demo database: 0 FAIL lines.
+
+### 2026-12-07 — Contract replay alone on a fresh seed, and the contract change (Cường)
+
+Tool: Claude Code (Claude Opus 5.5). Claude Code (prompt writing and review) wrote the requests.
+Asked for: First a red test, `server/test/schedule-contract.test.mjs`, that replays 06 and 07 each alone on a freshly seeded Express server with `--strict-values`, the way the marker does. Then the smallest change that makes both pass, tried on copies first.
+Kept: The server code. The sequence 04 → 06 → 07 had passed with 0 FAIL lines, but each file alone failed: `06-schedule.md: 2/9 examples answered as written; 7 FAIL line(s)` and `07-interviews.md: 2/11 examples answered as written; 9 FAIL line(s)` at `4ba491d`. The files relied on the screening and clock steps of 04, and 07 on the confirmation in 06.
+Changed: Contract only, in `6771438`: 06 gained "Set-up from a fresh seed" (screening and the 22:01 clock) and now ends with a saved, unconfirmed draft. The successful confirm and the `409 LOCKED` save moved to the set-up of 07. Every other example stayed byte for byte, with dated `## Changes` lines. Afterwards 06 passed 12/12 and 07 20/20 alone. The mock suite still passed 22/22 with 70/70 examples replayed in sequence.
+Rejected: Changing server code or the seed to fit a sequential replay.
+By hand: Cường approved the contract change as owner ("Agreed by Cường (owner); Quang and Thành informed.") and committed the test and the contract separately.
+
+### 2026-12-07 — Code audit (A1) and hardening (Cường)
+
+Tool: Claude Code (Claude Opus 5.5). Claude Code (prompt writing and review) wrote the requests and reviewed the report.
+Asked for: A1, a line-by-line audit of `schedule.mjs`, `interviews.mjs` and the shared rules, report only. Then F1a, red tests for the chosen findings, and F1b, the fixes.
+Kept: Cường's decisions: fix #1–#4 and #8, test #10–#12, document #5–#7 and #14. NUL bytes in other members' routes went to Quang and Thành, not into their files.
+Changed: `806c11a` adds `server/test/schedule-hardening.test.mjs` (7 tests). It also adds one stricter assertion (`error.fields` is a non-null, non-array object) to the `refused()` helper of the three earlier test files; no assertion was removed. Four tests failed first, for the expected reasons:
+- a NUL byte in a path id answered 500 instead of 404;
+- a NUL in the summary answered 500 instead of 400;
+- `[]` as the body after confirmation answered 409 `LOCKED` instead of 400 `BAD_JSON`;
+- a PUT with 10 000 rows returned 648917 bytes, against a 10 KB limit.
+The other three passed on their first run and are recorded as green from the start: the application rejected after the save, two parallel confirmations, two parallel assessments. `a54ceac` fixes the four:
+- `router.param` returns 404 for an id outside `/^[A-Za-z0-9_-]{1,80}$/` before any SQL;
+- `assessmentErrors` refuses NUL;
+- the body is checked before the lock;
+- a PUT with more rows than Shortlisted applications gets one `rows` error.
+It also adds `ORDER BY id` and comments for #6 and #7. Results: 40/40 in the five files, 71/73 on the server with only the two known Windows Node 24 checker crashes, mock 22/22.
+Rejected: The brief kept shared `rowsErrors` unchanged, so the row cap went into the route. The audit's findings #5, #6, #7 and #14 were marked "document only", not code changes; #6 and #7 became code comments in `a54ceac`.
+By hand: Cường chose the findings to fix and committed tests and fix separately.
+
+### 2026-12-07 — Integration build with pa4/thanh (A2) and the lint fix (Cường)
+
+Tool: Claude Code (Claude Opus 5.5). Claude Code (prompt writing and review) wrote the requests.
+Asked for: A local merge of `origin/pa4/thanh` into a separate worktree and branch, not pushed, then the lint and format gates, tests, each contract file alone on a fresh seed and the build.
+Kept: The merge had one expected conflict in `server/src/start.mjs`; both mounts were kept. Format check passed, mock 22/22 with 70/70 examples. The server suite passed 86/87; the one failure was the known 01-auth checker crash. The client build succeeded. Replays alone with `--strict-values`:
+- 00 3/3, 01 2/2, 02 6/6, 03 2/2, 06 12/12 and 07 20/20;
+- 04 16/18, with only the CSV and PDF bodies flagged; 18/18 without `--strict-values`;
+- 08 1/5 and 09 0/2.
+Changed: Thành's new ESLint gate caught `server/test/schedule-confirm.test.mjs 6:16 error 'get' is defined but never used no-unused-vars`. `6658be6` removes the import and changes nothing else (+1/−1); ESLint is then clean on all eight of Cường's files.
+Rejected: Fixing Thành's 08/09 replays or files.
+By hand: Cường reviewed the report and committed `6658be6`. The integration branch stays local.
+
+### 2026-12-07 — Independent QA session (B1) and the QA-05 fix (Cường)
+
+Tool: Claude Code, a separate session given Prompt B1 that did not write the code. Claude Code (Claude Opus 5.5) made the QA-05 fix.
+Asked for: B1, to find defects in the merged build (`a54ceac` + `549a896`) without editing the repository.
+Kept: The QA report's results:
+- npm test 85/87, the 2 failures being the known Node 24 crashes;
+- R5 143/143, R6 15/15, R7 40/40, R8 67/67, S4 75/75, S1 11/11, persistence 16/16, robustness 79/91, front end 8/9;
+- 10 parallel confirmations and 10 parallel assessments each stored exactly one.
+Defects and owners:
+- QA-01 (High): 08 and 09 fail alone on a fresh seed. Thành.
+- QA-02 (Medium): NUL in application and notification ids gives 500. Thành.
+- QA-03 (Medium): NUL in campaign ids gives 500. Quang.
+- QA-04 (Medium): NUL in `internalNote` gives 500. Thành.
+- QA-05 (Low): after a refused confirmation, the schedule table and counters keep the old draft until a reload. Cường.
+QA-01 to QA-04 were handed to their owners.
+Changed: `e0ed635` reloads the stored schedule after every 409 on confirm and keeps the server's list of applications to fix (+3/−1 in `client/src/features/schedule/SchedulePage.jsx`). Confirm runs only with no unsaved edits, so the reload cannot drop any. In the browser on Express, after the stored draft was changed behind the page, the refusal showed "1 đề xuất · 0 chưa xếp · 3 xung đột" with A01, A02 and A04 in conflict. Mock 22/22, build succeeded.
+Rejected: No rejection recorded for this step.
+By hand: Cường ran the QA session separately and committed `e0ed635`. Observed during the check: after Thành's seed had run on the shared demo database, the seed of `pa4/cuong-schedule` could no longer reset it ("cannot truncate a table referenced in a foreign key constraint", table `notifications`).
+
+### 2026-12-07 — Manual browser test of C8–C10 (Cường)
+
+Tool: Claude Code (browser pane and PowerShell checks).
+Asked for: C8–C10 through the React build on Express and PostgreSQL 17, plus API edge cases, restart and session-expiry checks.
+Kept: More than 280 API edge cases in 14 scripts kept outside the repository, with 0 defects in the C8–C10 code. Data was kept after a restart without reseeding (10 API responses byte-identical before and after). The expired-session redirect to `/login` with its notice was confirmed.
+Changed: No code change. The UI gaps found are listed under "Open handoff items" in `src/BACKEND.md` and were handed to their owners.
+Rejected: No rejection recorded for this step.
+By hand: Cường restarted the server, once with a different `JWT_SECRET`, and judged each screen.
+
+### 2026-12-07 — How the tests were protected (Cường)
+
+After every implementation request we ran `git diff HEAD -- src/server/test src/docs/api src/shared src/mock`. For test, contract and mock files it was empty at every implementation step: `2ea115e`, `1d810c2`, `0576a48`, `7da29d2`, `a54ceac` and `e0ed635`. The one change to `src/shared` was the requested NUL check in `assessmentErrors` (`a54ceac`, one added line). Changes to existing test files were made in test-only commits and removed no assertion:
+- the 403 test, additions only (`bc2206f`, +15/−0);
+- one stricter assertion in each of three `refused()` helpers (`806c11a`);
+- the unused import flagged by lint (`6658be6`).
+No test uses `.skip`, `.only` or `todo`.
+
+By hand throughout: Cường ran every commit, decided the contract questions and set up PostgreSQL 17 in Docker.
