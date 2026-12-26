@@ -43,7 +43,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round
 @media (hover: hover) {
   .button:not(:disabled):hover > .icon:last-child:not(:first-child) { transform: translateX(3px); }
 }
-.icon-button { width: 44px; min-height: 44px; padding: var(--space-3); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--muted); background: transparent; transition: background var(--dur-fast), color var(--dur-fast), transform var(--dur-fast) var(--ease-out); }
+.icon-button { width: 44px; height: 44px; flex-shrink: 0; padding: 0; font-size: 20px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--muted); background: transparent; transition: background var(--dur-fast), color var(--dur-fast), transform var(--dur-fast) var(--ease-out); }
 .icon-button:not(:disabled):hover { background: var(--mint); color: var(--link); }
 .icon-button:not(:disabled):active { background: var(--mint-strong); transform: scale(.94); }
 select, summary, label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { cursor: pointer; }
