@@ -518,6 +518,13 @@ async function teamFlow() {
   await button('Lưu thay đổi').click();
   await page.getByText('Đã lưu bản nháp.',{exact:true}).waitFor();
   await button('Phê duyệt & xác nhận lịch').click();
+  const lockDialog=page.getByRole('dialog');
+  await lockDialog.waitFor();
+  assert.match(await lockDialog.innerText(),/không thể hoàn tác/i);
+  await lockDialog.getByRole('button',{name:'Hủy'}).click();
+  assert.equal(await button('Phê duyệt & xác nhận lịch').isEnabled(),true);
+  await button('Phê duyệt & xác nhận lịch').click();
+  await lockDialog.getByRole('button',{name:'Xác nhận và khóa lịch'}).click();
   await page.getByText('Đã phê duyệt và xác nhận lịch phỏng vấn.').waitFor();
   await checkDownload('Xuất CSV',/"A01"[\s\S]*"A02"/);
   await page.reload();
@@ -564,6 +571,12 @@ async function teamFlow() {
   await row('A02').getByRole('button',{name:'Không đạt (Fail)',exact:true}).click();
   await page.getByText(/Đã ghi nhận kết quả.*A02/).waitFor();
   await button('Công bố kết quả (2)').click();
+  const publishDialog=page.getByRole('dialog');
+  await publishDialog.waitFor();
+  assert.match(await publishDialog.innerText(),/2 thông báo/);
+  assert.match(await publishDialog.innerText(),/A01/);
+  assert.match(await publishDialog.innerText(),/A02/);
+  await publishDialog.getByRole('button',{name:'Xác nhận công bố'}).click();
   await page.getByText(/Đã công bố kết quả cho 2 hồ sơ/).waitFor();
   await logout();
 
