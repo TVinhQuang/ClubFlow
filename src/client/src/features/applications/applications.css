@@ -339,3 +339,51 @@
     flex: 1;
   }
 }
+
+.apps-assessment { display: grid; gap: var(--space-2); overflow-wrap: anywhere; }
+.apps-assessment p { margin: 0; white-space: pre-line; font-size: .9rem; }
+.apps-assessment-score { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; font-size: .875rem; }
+.apps-assessment-score b { border-radius: var(--radius-sm); background: var(--mint); color: var(--link); padding: 3px 8px; }
+.apps-expand { justify-self: start; padding: 0; color: var(--link); border: none; background: transparent; }
+.apps-publication-list { display: grid; padding: 0; gap: var(--space-3); }
+.apps-publication-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.apps-publication-list .apps-pill { flex-shrink: 0; }
+.apps-table td { word-break: normal; overflow-wrap: break-word; }
+.apps-table td small { display: block; color: var(--muted); }
+.apps-outcomes td { font-size: .91rem; }
+.apps-outcomes .apps-assessment { min-width: 175px; }
+.apps-outcomes .button { width: 100%; }
+.apps-outcomes .actions { min-width: 130px; }
+.apps-table .apps-person-btn { overflow-wrap: anywhere; }
+.apps-table td, .apps-person-btn { max-width: 30rem; }
+.apps-table .apps-pill { white-space: normal; }
+.apps-table .apps-assessment p { overflow-wrap: anywhere; }
+.apps-outcomes td:first-child { white-space: nowrap; }
+@media (min-width: 768px) {
+  .apps-outcomes td:nth-child(4) { width: 25%; }
+  .apps-outcomes td:last-child { width: 160px; }
+}
+
+/* Keep header associations for assistive technology when stacking rows on small screens. */
+@media (max-width: 767px) {
+  .apps-table, .apps-table tbody { display: block; }
+  .apps-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .apps-table tr {
+    display: grid; gap: var(--space-2); padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .apps-table tr.is-selected { padding-inline: var(--space-3); border-radius: var(--radius); }
+  .apps-table td {
+    display: grid; grid-template-columns: minmax(75px, 30%) minmax(0,1fr);
+    gap: 0 var(--space-3); align-items: start; padding: 0; border: 0;
+    max-width: none; overflow-wrap: anywhere;
+  }
+  .apps-table td::before { content: attr(data-label); color: var(--muted); font-size: .825rem; font-weight: 600; grid-row: 1 / span 3; }
+  .apps-table td > * { min-width: 0; justify-self: start; }
+  .apps-table td .apps-assessment, .apps-table td .actions { min-width: 0; }
+  .apps-table .button, .apps-expand { min-height: 44px; }
+  .apps-drawer, .apps-cv-box { overflow-wrap: anywhere; }
+  .apps-drawer-head, .apps-cv-box, .apps-pagination { flex-wrap: wrap; }
+  .apps-pagination .actions { width: 100%; }
+  .apps-pagination .button { flex: 1; padding-inline: var(--space-2); }
+}

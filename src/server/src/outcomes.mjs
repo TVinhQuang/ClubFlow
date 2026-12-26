@@ -16,7 +16,8 @@ outcomes.param('id', (req, _res, next, id) => {
   next(new ApiError(404, 'NOT_FOUND', notification ? 'Không tìm thấy thông báo.' : 'Không tìm thấy hồ sơ.'));
 });
 const jsonObject = body => {
-  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new ApiError(400, 'BAD_JSON', 'Invalid JSON.');
+  if (!body || typeof body !== 'object' || Array.isArray(body))
+    throw new ApiError(400, 'BAD_JSON', 'Dữ liệu JSON không hợp lệ.');
   return body;
 };
 

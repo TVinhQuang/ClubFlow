@@ -6,6 +6,7 @@ import {Page,Resource,dateTime} from './shared/ui.jsx';
 import {PublicPage} from './pages/Public.jsx';
 import {Login} from './pages/Login.jsx';
 import {Campaign} from './pages/Campaign.jsx';
+import {DemoClock} from './shared/DemoClock.jsx';
 import avatar from './design/avatar.png';
 import './design/fonts/fonts.css';
 import './design/tokens.css';
@@ -37,10 +38,13 @@ const steps=[
 ];
 function ExecutiveWorkflow({pathname}) {
   return <div className="workspace-context">
+    <div className="workspace-heading">
     <nav className="workspace-breadcrumb" aria-label="Vị trí hiện tại">
       <Link to="/">Khám phá CLB</Link><span aria-hidden="true">›</span>
       <Link to="/executive">Không gian quản lý</Link>
     </nav>
+    <DemoClock/>
+    </div>
     <nav className="workflow-tabs" aria-label="Các bước tuyển thành viên">
       {steps.map(({step,name,description},index)=>{
         const path=pages.find(page=>page.role==='executive' && page.step===step)?.path;

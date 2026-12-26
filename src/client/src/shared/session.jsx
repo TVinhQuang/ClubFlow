@@ -13,6 +13,7 @@ function readSession() {
 export function SessionProvider({children}) {
   const location = useLocation();
   const [session,setSession] = useState(readSession);
+  const [demoMinute,setDemoMinute] = useState(null);
   const activeSession = useRef(session);
   const api = useCallback(async (path, options) => {
     try {
@@ -30,10 +31,15 @@ export function SessionProvider({children}) {
   useEffect(() => {
     if (session?.expired && location.pathname === '/login') setSession(null);
   },[session,location.pathname]);
+  async function advanceClock(now) {
+    const result = await api('/api/demo/clock',{method:'PATCH',body:{now}});
+    if (activeSession.current === session) setDemoMinute(result.now);
+  }
   async function signIn(body) {
     const result = await request('/api/auth/login',{method:'POST',body});
     sessionStorage.setItem(key,JSON.stringify(result));
     activeSession.current = result;
+    setDemoMinute(null);
     setSession(result);
     return result.user;
   }
@@ -46,7 +52,7 @@ export function SessionProvider({children}) {
     const from = location.pathname + location.search + location.hash;
     return <Navigate replace to="/login" state={{from,sessionExpired:true}}/>;
   }
-  return <Session.Provider value={{user:session?.user,signedOutAt:session?.signedOutAt,api,signIn,signOut}}>{children}</Session.Provider>;
+  return <Session.Provider value={{user:session?.user,signedOutAt:session?.signedOutAt,api,signIn,signOut,demoMinute,advanceClock}}>{children}</Session.Provider>;
 }
 export const useSession = () => useContext(Session);
 export function Guard({role,children}) {

@@ -1,5 +1,6 @@
 // Small controls shared by the C8–C10 screens. Owner: Nguyễn Thái Cường — 24127336.
-import {useEffect,useId,useRef} from 'react';
+import {useId} from 'react';
+export {Dialog} from '../../shared/Dialog.jsx';
 
 /** A labelled <select> whose error sits next to it and is tied with aria-describedby. */
 export function Select({label,value,onChange,options,error,disabled,hint}) {
@@ -14,33 +15,4 @@ export function Select({label,value,onChange,options,error,disabled,hint}) {
     {hint && <small className="sch-hint" id={id+'-hint'}>{hint}</small>}
     {error && <small className="invalid" id={id+'-error'}>{error}</small>}
   </div>;
-}
-
-/**
- * Native modal <dialog>. Escape (the browser's cancel) closes it through onClose, and focus goes back
- * to the element in returnFocus.current, the button that opened it.
- */
-export function Dialog({open,onClose,title,children,returnFocus}) {
-  const ref=useRef(null);
-  const titleId=useId();
-  const closeRef=useRef(onClose);
-  closeRef.current=onClose;
-  useEffect(()=>{
-    const dialog=ref.current;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  },[open]);
-  useEffect(()=>{
-    const dialog=ref.current;
-    const handle=()=>{closeRef.current(); returnFocus?.current?.focus?.();};
-    dialog.addEventListener('close',handle);
-    return ()=>dialog.removeEventListener('close',handle);
-  },[returnFocus]);
-  return <dialog ref={ref} className="sch-dialog" aria-labelledby={titleId}>
-    {open && <>
-      <div className="dialog-head"><h2 id={titleId}>{title}</h2>
-        <button type="button" className="icon-button" aria-label="Đóng" onClick={()=>ref.current.close()}>✕</button></div>
-      {children}
-    </>}
-  </dialog>;
 }

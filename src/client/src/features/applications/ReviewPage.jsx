@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useSession } from '../../shared/session.jsx';
 import { dateTime, Notice, Page, Resource } from '../../shared/ui.jsx';
 import { CvPreview } from './CvPreview.jsx';
+import { Dialog } from '../../shared/Dialog.jsx';
+import { Assessment } from './Assessment.jsx';
 import './applications.css';
 
 const STATUS_LABELS = {
@@ -33,6 +35,7 @@ function ReviewList({campaign}) {
   const [selectedId, setSelectedId] = useState(null);
   const [noteText, setNoteText] = useState('');
   const [noteDirty, setNoteDirty] = useState(false);
+  const [leaveDrawer, setLeaveDrawer] = useState(null);
   const [noteError, setNoteError] = useState('');
 
   const [data, setData] = useState(null);
@@ -66,6 +69,7 @@ function ReviewList({campaign}) {
       api(buildPath(), { signal: controller.signal }).then(appsRes => {
         if (controller.signal.aborted) return;
         setData(appsRes);
+        setPage(appsRes.page);
         setLoading(false);
       }).catch(err => {
         if (controller.signal.aborted) return;
@@ -80,6 +84,14 @@ function ReviewList({campaign}) {
   }, [api, buildPath, version]);
 
   const applications = data?.applications || [];
+  const currentPage = data?.page ?? page;
+
+  useEffect(() => {
+    if (!noteDirty) return;
+    const warn = event => { event.preventDefault(); event.returnValue = true; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [noteDirty]);
   const selectedApp = applications.find(a => a.id === selectedId) || null;
 
   useEffect(() => {
@@ -96,7 +108,16 @@ function ReviewList({campaign}) {
 
   const positions = (campaign?.departments || []).flatMap(d => d.positions || []);
 
-  function openDrawer(app, opener) {
+  function openDrawer(app, opener, discard = false) {
+    if (actionBusy) return;
+    if (selectedId === app.id) {
+      drawerTitle.current?.focus();
+      return;
+    }
+    if (noteDirty && !discard) {
+      setLeaveDrawer({ app, opener });
+      return;
+    }
     drawerOpener.current = opener;
     setSelectedId(app.id);
     setNoteText(app.internalNote || '');
@@ -105,7 +126,12 @@ function ReviewList({campaign}) {
     setFeedback('');
   }
 
-  function closeDrawer() {
+  function closeDrawer(discard = false) {
+    if (actionBusy) return;
+    if (noteDirty && !discard) {
+      setLeaveDrawer({});
+      return;
+    }
     setSelectedId(null);
     setNoteDirty(false);
     drawerOpener.current?.focus();
@@ -114,6 +140,7 @@ function ReviewList({campaign}) {
   async function updateScreening(appId, payload, successMessage) {
     if (actionBusy || data?.confirmed) return;
     setNoteError('');
+    if (noteDirty) payload = { ...payload, internalNote: noteText };
     if (payload.internalNote?.length > 2000) {
       setNoteError('Ghi chú nội bộ tối đa 2000 ký tự.');
       return;
@@ -132,6 +159,7 @@ function ReviewList({campaign}) {
         return { ...prev, applications: nextList };
       });
       setNoteDirty(false);
+      setNoteText(res.application.internalNote || '');
       setFeedback(successMessage);
       setVersion(v => v + 1);
     } catch (err) {
@@ -225,76 +253,79 @@ function ReviewList({campaign}) {
 
           <div className={'apps-review-grid' + (selectedApp ? '' : ' drawer-closed')}>
             <section className="panel apps-list-panel" aria-label="Danh sách hồ sơ">
-              <div className="apps-toolbar">
-                <div className="field">
-                  <label htmlFor="review-search">Tìm kiếm</label>
-                  <input
-                    id="review-search"
-                    type="search"
-                    placeholder="Tên, MSSV, mã hồ sơ…"
-                    value={query}
-                    onChange={e => {
-                      setQuery(e.target.value);
-                      setPage(1);
-                    }}
-                  />
+              <fieldset aria-label="Tùy chọn hiển thị danh sách" className="form-fields" disabled={actionBusy || noteDirty}>
+                <div className="apps-toolbar">
+                  <div className="field">
+                    <label htmlFor="review-search">Tìm kiếm</label>
+                    <input
+                      id="review-search"
+                      type="search"
+                      placeholder="Tên, MSSV, mã hồ sơ…"
+                      value={query}
+                      onChange={e => {
+                        setQuery(e.target.value);
+                        setPage(1);
+                      }}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="review-position">Lọc vị trí</label>
+                    <select
+                      id="review-position"
+                      value={positionFilter}
+                      onChange={e => {
+                        setPositionFilter(e.target.value);
+                        setPage(1);
+                      }}
+                    >
+                      <option value="all">Tất cả vị trí</option>
+                      {positions.map(p => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="review-sort">Sắp xếp</label>
+                    <select
+                      id="review-sort"
+                      value={sort}
+                      onChange={e => {
+                        setSort(e.target.value);
+                        setPage(1);
+                      }}
+                    >
+                      <option value="newest">Mới nhất</option>
+                      <option value="oldest">Cũ nhất</option>
+                      <option value="name">Tên A–Z</option>
+                    </select>
+                  </div>
                 </div>
-                <div className="field">
-                  <label htmlFor="review-position">Lọc vị trí</label>
-                  <select
-                    id="review-position"
-                    value={positionFilter}
-                    onChange={e => {
-                      setPositionFilter(e.target.value);
-                      setPage(1);
-                    }}
-                  >
-                    <option value="all">Tất cả vị trí</option>
-                    {positions.map(p => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="field">
-                  <label htmlFor="review-sort">Sắp xếp</label>
-                  <select
-                    id="review-sort"
-                    value={sort}
-                    onChange={e => {
-                      setSort(e.target.value);
-                      setPage(1);
-                    }}
-                  >
-                    <option value="newest">Mới nhất</option>
-                    <option value="oldest">Cũ nhất</option>
-                    <option value="name">Tên A–Z</option>
-                  </select>
-                </div>
-              </div>
 
-              <div className="apps-tabs" role="group" aria-label="Lọc theo trạng thái">
-                {[
-                  ['all', 'Tất cả', stats.total],
-                  ['submitted', 'Chờ duyệt', stats.submitted],
-                  ['shortlisted', 'Qua vòng CV', stats.shortlisted],
-                  ['rejected', 'Đã loại', stats.rejected]
-                ].map(([key, label, count]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className={'apps-tab' + (statusFilter === key ? ' active' : '')}
-                    aria-pressed={statusFilter === key}
-                    onClick={() => {
-                      setStatusFilter(key);
-                      setPage(1);
-                    }}
-                  >
-                    <span>{label}</span>
-                    <span>({count})</span>
-                  </button>
-                ))}
-              </div>
+                <div className="apps-tabs" role="group" aria-label="Lọc theo trạng thái">
+                  {[
+                    ['all', 'Tất cả', stats.total],
+                    ['submitted', 'Chờ duyệt', stats.submitted],
+                    ['shortlisted', 'Qua vòng CV', stats.shortlisted],
+                    ['rejected', 'Đã loại', stats.rejected]
+                  ].map(([key, label, count]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={'apps-tab' + (statusFilter === key ? ' active' : '')}
+                      aria-pressed={statusFilter === key}
+                      onClick={() => {
+                        setStatusFilter(key);
+                        setPage(1);
+                      }}
+                    >
+                      <span>{label}</span>
+                      <span>({count})</span>
+                    </button>
+                  ))}
+                </div>
 
+              </fieldset>
+              {noteDirty && <p className="apps-subtitle">Hãy lưu ghi chú hoặc đóng chi tiết trước khi đổi bộ lọc.</p>}
               {!applications.length ? (
                 <div style={{ padding: '24px 0', textAlign: 'center', color: 'var(--muted)' }}>
                   <p>Không có hồ sơ nào phù hợp với điều kiện hiện tại.</p>
@@ -327,7 +358,7 @@ function ReviewList({campaign}) {
                     <tbody>
                       {applications.map(app => (
                         <tr key={app.id} className={selectedId === app.id ? 'is-selected' : ''}>
-                          <td>
+                          <td data-label="Ứng viên">
                             <button
                               type="button"
                               className="apps-person-btn"
@@ -337,16 +368,16 @@ function ReviewList({campaign}) {
                               <small>{app.studentId} · {app.id}</small>
                             </button>
                           </td>
-                          <td>
+                          <td data-label="Vị trí">
                             <strong>{app.positionName}</strong>
                             <div style={{ fontSize: '0.8125rem', color: 'var(--muted)' }}>{app.departmentName}</div>
                           </td>
-                          <td>
+                          <td data-label="Trạng thái">
                             <span className={'apps-pill ' + app.status}>
                               {STATUS_LABELS[app.status] || app.status}
                             </span>
                           </td>
-                          <td>
+                          <td data-label="Chi tiết">
                             <button
                               type="button"
                               className="button secondary small"
@@ -370,16 +401,16 @@ function ReviewList({campaign}) {
                   <button
                     type="button"
                     className="button secondary small"
-                    disabled={page <= 1}
-                    onClick={() => setPage(p => Math.max(1, p - 1))}
+                    disabled={actionBusy || noteDirty || loading || currentPage <= 1}
+                    onClick={() => setPage(currentPage - 1)}
                   >
                     Trang trước
                   </button>
                   <button
                     type="button"
                     className="button secondary small"
-                    disabled={page >= (data?.totalPages || 1)}
-                    onClick={() => setPage(p => p + 1)}
+                    disabled={actionBusy || noteDirty || loading || currentPage >= (data?.totalPages || 1)}
+                    onClick={() => setPage(currentPage + 1)}
                   >
                     Trang sau
                   </button>
@@ -389,11 +420,15 @@ function ReviewList({campaign}) {
 
             {selectedApp && (
               <aside className="panel apps-drawer" aria-labelledby="review-drawer-title" onKeyDown={event => {
-                if (event.key === 'Escape') closeDrawer();
+                if (event.key === 'Escape') {
+                  // Do not let this Escape also cancel the discard dialog it just opened.
+                  event.preventDefault();
+                  closeDrawer();
+                }
               }}>
                 <div className="apps-drawer-head">
                   <h2 id="review-drawer-title" tabIndex={-1} ref={drawerTitle}>{selectedApp.id} · {selectedApp.studentName}</h2>
-                  <button type="button" className="button quiet small" onClick={closeDrawer}>
+                  <button type="button" className="button quiet small" disabled={actionBusy} onClick={() => closeDrawer()}>
                     Đóng chi tiết
                   </button>
                 </div>
@@ -417,6 +452,10 @@ function ReviewList({campaign}) {
                   <CvPreview key={selectedApp.id} applicationId={selectedApp.id} fileName={selectedApp.cvFileName}/>
                 </div>
 
+                {selectedApp.assessment && <div className="apps-detail-section">
+                  <h3>Đánh giá phỏng vấn</h3>
+                  <Assessment key={selectedApp.id} value={selectedApp.assessment} />
+                </div>}
                 <div className="apps-detail-section">
                   <div className="field" style={{ marginBottom: '8px' }}>
                     <label htmlFor="drawer-internal-note">Ghi chú nội bộ</label>
@@ -424,16 +463,17 @@ function ReviewList({campaign}) {
                       id="drawer-internal-note"
                       rows={3}
                       value={noteText}
-                      disabled={data?.confirmed}
+                      disabled={actionBusy || data?.confirmed}
                       aria-invalid={Boolean(noteError)}
                       aria-describedby={noteError ? 'drawer-note-error' : undefined}
                       placeholder="Nhập nhận xét cho hồ sơ này…"
                       onChange={e => {
                         setNoteText(e.target.value);
-                        setNoteDirty(true);
+                        setNoteDirty(e.target.value !== (selectedApp.internalNote || ''));
                         setNoteError('');
                       }}
                     />
+                    {noteDirty && <small>Ghi chú sẽ được lưu khi bạn duyệt hoặc loại hồ sơ.</small>}
                     {noteError && <small className="invalid" id="drawer-note-error">{noteError}</small>}
                   </div>
                   <button
@@ -468,6 +508,17 @@ function ReviewList({campaign}) {
             )}
           </div>
 
+          <Dialog open={Boolean(leaveDrawer)} onClose={() => setLeaveDrawer(null)} title="Bỏ ghi chú chưa lưu?">
+            <div className="dialog-body">Ghi chú vừa sửa cho hồ sơ {selectedId} sẽ bị mất.</div>
+            <div className="dialog-actions">
+              <button type="button" className="button secondary" onClick={() => setLeaveDrawer(null)}>Tiếp tục sửa</button>
+              <button type="button" className="button danger" onClick={() => {
+                if (leaveDrawer.app) openDrawer(leaveDrawer.app, leaveDrawer.opener, true);
+                else closeDrawer(true);
+                setLeaveDrawer(null);
+              }}>Bỏ thay đổi</button>
+            </div>
+          </Dialog>
           <section className="panel apps-footer-bar">
             <span>
               {stats.shortlisted > 0

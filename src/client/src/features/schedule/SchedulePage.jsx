@@ -42,7 +42,7 @@ function RowNotes({row,rows,errors}) {
 }
 
 function Workspace({initial}) {
-  const {api}=useSession();
+  const {api,demoMinute}=useSession();
   const [view,setView]=useState(initial);
   const [placements,setPlacements]=useState(()=>placementsOf(initial.rows));
   const [form,setForm]=useState(()=>formFrom(initial));
@@ -54,6 +54,7 @@ function Workspace({initial}) {
   const [notReady,setNotReady]=useState(null);
   const [slot,setSlot]=useState(null);
   const [regenerate,setRegenerate]=useState(false);
+  const [confirming,setConfirming]=useState(false);
   const opener=useRef(null);
   const generateButton=useRef(null);
   // Hoàn tác and Lưu thay đổi disable themselves on success; focus then moves to the save-bar status.
@@ -131,6 +132,7 @@ function Workspace({initial}) {
 
   async function confirm() {
     if (busy||!canConfirm) return;
+    setConfirming(false);
     setBusy('confirm');say('');setNotReady(null);
     try {
       load(await api(PATH+'/confirm',{method:'POST',body:{}}));
@@ -154,13 +156,14 @@ function Workspace({initial}) {
   }
 
   const awaiting=view.review.awaitingReview;
+  const closed=view.review.applicationsClosed || Boolean(demoMinute && view.review.closesAt && demoMinute>view.review.closesAt);
   const confirmBlock=confirmed?'Lịch đã được xác nhận.'
     :stale?STALE_DRAFT
     :!settings?'Hãy tạo lịch nháp trước.'
     :!rows.length?'Chưa có hồ sơ nào qua vòng CV.'
     :dirty?'Lưu thay đổi trước khi xác nhận.'
     :blockingIds.length?'Còn '+blockingIds.length+' hồ sơ có lịch chưa hợp lệ: '+blockingIds.join(', ')+'.'
-    :!view.review.applicationsClosed?'Chỉ xác nhận lịch sau khi đợt tuyển đóng nhận hồ sơ.'
+    :!closed?'Chỉ xác nhận lịch sau khi đợt tuyển đóng nhận hồ sơ.'
     :awaiting.length?'Còn hồ sơ chưa duyệt: '+awaiting.join(', ')+'.':'';
   const canConfirm=!confirmBlock;
   const perInterviewer=view.interviewers.map(iv=>({iv,count:rows.filter(row=>row.startsAt&&row.interviewerId===iv.id).length}));
@@ -194,7 +197,7 @@ function Workspace({initial}) {
       </form>
     </section>
 
-    <Stats rows={rows}/>
+    {!stale && <Stats rows={rows}/>}
 
     <section className="panel" aria-labelledby="sch-table-title">
       <div className="sch-table-head">
@@ -213,8 +216,13 @@ function Workspace({initial}) {
             <td data-label="Thời gian">{span(row)}</td>
             <td data-label="Phòng">{row.roomName||'—'}</td>
             <td data-label="Người phỏng vấn">{row.interviewerName||'—'}</td>
-            <td data-label="Trạng thái"><span className={'sch-pill '+(confirmed&&row.state==='proposed'?'confirmed':row.state)}>{confirmed&&row.state==='proposed'?'Đã xác nhận':STATE_LABELS[row.state]}</span></td>
-            <td data-label="Ghi chú"><div><RowNotes row={row} rows={rows} errors={rowErrors[row.applicationId]}/></div></td>
+            <td data-label="Trạng thái">{stale
+              ? <span className="sch-pill unassigned">Cần xếp lại</span>
+              : <span className={'sch-pill '+(confirmed&&row.state==='proposed'?'confirmed':row.state)}>{confirmed&&row.state==='proposed'?'Đã xác nhận':STATE_LABELS[row.state]}</span>}
+            </td>
+            <td data-label="Ghi chú"><div>{stale
+              ? <p className="sch-reason">{row.roomId && !row.roomName ? 'Phòng đã bị gỡ khỏi cấu hình.' : 'Cấu hình đã thay đổi. Hãy tạo lại lịch.'}</p>
+              : <RowNotes row={row} rows={rows} errors={rowErrors[row.applicationId]}/>}</div></td>
             {!confirmed&&<td data-label="Thao tác"><button type="button" className="button secondary small" disabled={!settings||Boolean(busy)||stale}
               aria-label={label+' '+row.applicationId} onClick={e=>openSlot(e,row,mode)}>{label}</button></td>}
           </tr>;
@@ -239,7 +247,7 @@ function Workspace({initial}) {
         <div><dt>Thời lượng</dt><dd>{settings?settings.duration+' phút':'—'}</dd></div>
         <div><dt>Phòng</dt><dd>{view.rooms.length?view.rooms.map(room=>room.name).join(', '):'Chưa chọn phòng'}</dd></div>
         <div><dt>Số buổi theo người phỏng vấn</dt><dd>{perInterviewer.length?<ul>{perInterviewer.map(({iv,count})=><li key={iv.id}>{iv.name}: {count}</li>)}</ul>:'Chưa phân công'}</dd></div>
-        <div><dt>Trạng thái</dt><dd>{(()=>{const s=countStates(rows);return s.proposed+' đề xuất · '+s.unassigned+' chưa xếp · '+s.conflict+' xung đột';})()}</dd></div>
+        <div><dt>Trạng thái</dt><dd>{stale ? 'Cần tạo lại lịch' : (()=>{const s=countStates(rows);return s.proposed+' đề xuất · '+s.unassigned+' chưa xếp · '+s.conflict+' xung đột';})()}</dd></div>
       </dl>
       {!confirmed && blockingIds.length>0 && <div className="sch-blocking">
         <h3>Hồ sơ cần xử lý trước khi xác nhận</h3>
@@ -253,16 +261,28 @@ function Workspace({initial}) {
         <h3>Điều kiện về hồ sơ trước khi xác nhận</h3>
         <ul>
           <li>{awaiting.length?awaiting.length+' hồ sơ chưa duyệt CV: '+awaiting.join(', ')+'.':'Mọi hồ sơ đã được duyệt CV.'}</li>
-          <li>{view.review.applicationsClosed?'Đợt tuyển đã đóng nhận hồ sơ.':'Đợt tuyển vẫn đang nhận hồ sơ'+(view.review.closesAt?' đến '+dateTime(view.review.closesAt):'')+'.'}</li>
+          <li>{closed?'Đợt tuyển đã đóng nhận hồ sơ.':'Đợt tuyển vẫn đang nhận hồ sơ'+(view.review.closesAt?' đến '+dateTime(view.review.closesAt):'')+'.'}</li>
         </ul>
       </div>}
       {!confirmed && <div className="actions">
-        <button type="button" className="button primary" onClick={confirm} disabled={!canConfirm||Boolean(busy)}
+        <button type="button" className="button primary" onClick={event=>{opener.current=event.currentTarget;setConfirming(true);}} disabled={!canConfirm||Boolean(busy)}
           aria-describedby={confirmBlock?'sch-confirm-why':undefined}>{busy==='confirm'?'Đang xác nhận…':'Phê duyệt & xác nhận lịch'}</button>
         {confirmBlock && <p className="sch-muted" id="sch-confirm-why">{confirmBlock}</p>}
       </div>}
     </section>
 
+    <Dialog open={confirming} onClose={()=>setConfirming(false)} returnFocus={opener} title="Xác nhận lịch phỏng vấn?">
+      <div className="dialog-body">
+        <p><strong>{rows.length} buổi phỏng vấn · {dateText(settings?.date)}</strong></p>
+        <p>{settings?.windowStart} – {settings?.windowEnd} · {settings?.duration} phút mỗi buổi</p>
+        <p>Ứng viên và người phỏng vấn sẽ thấy lịch của mình. Cấu hình đợt tuyển, duyệt hồ sơ và lịch phỏng vấn sẽ bị khóa.</p>
+        <p className="apps-warning">Thao tác này không thể hoàn tác.</p>
+      </div>
+      <div className="dialog-actions">
+        <button type="button" className="button secondary" onClick={()=>setConfirming(false)}>Hủy</button>
+        <button type="button" className="button primary" disabled={!canConfirm||Boolean(busy)} onClick={confirm}>Xác nhận và khóa lịch</button>
+      </div>
+    </Dialog>
     <Dialog open={Boolean(slot)} onClose={()=>setSlot(null)} returnFocus={opener} title={slot?slotTitle(slot.mode):''}>
       {slot&&slotRow&&<SlotForm key={slot.key} view={view} placements={placements} row={slotRow} mode={slot.mode}
         errors={rowErrors[slotRow.applicationId]}
