@@ -18,3 +18,4 @@ marking.env
 /pa/**/*rubric*.pdf
 /pa/**/ClubFlow-final-project-brief.pdf
 /src/server/uploads/
+.tours/
