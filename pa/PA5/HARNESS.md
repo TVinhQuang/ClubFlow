@@ -14,6 +14,7 @@ Working record for PA5. The first CI runs below belong to PA4 development.
 
 | Check | Tool and command | Where it runs | History | Failure evidence |
 | --- | --- | --- | --- | --- |
+| PA6 campaign fields and application contracts | From `src/` with a disposable `DATABASE_URL`, run `node --test server/test/seed.test.mjs server/test/application-contract.test.mjs`. | Local and included in the existing Express suite | R1 tests in `f110019`, fix in `6053f7b`, replay instructions in `5cf15dc`. | [Local failures and rerun](#pa6-campaign-validation-and-application-contracts) |
 | Recruitment flow on the PA3 mock, including API response examples | Node test runner, `npm test` from the application folder | Locally and on each push to a branch containing the workflow | Foundation tests introduced in `834394f`. GitHub Actions enabled in `933efb4`. | The PA3 log records local regression failures before `89454e6`. See section 5. |
 | Approved seed, repeatable reset, applicant/position FKs, allocation under concurrent submissions and note visibility across roles | `npm ci --ignore-scripts`, then `npm test` in `server/` with PostgreSQL 17 | GitHub Actions and any development checkout with a test database | Gate and HTTP tests added in `602d194`, before implementation in `0e7eb60`. | [First red run](https://github.com/TVinhQuang/ClubFlow/actions/runs/47512661074). |
 | R1 draft isolation, atomic publication and Executive-only editing | Same Express/PostgreSQL test command | GitHub Actions on `pa4/backend` | Test `fb3f840`, implementation `228c427`. | [Express red, mock green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516171890) and [both jobs green](https://github.com/TVinhQuang/ClubFlow/actions/runs/47516258856). |
@@ -163,6 +164,18 @@ The assistant wrote `lockInterview` in `src/server/src/interviews.mjs` to check 
 This is the automated catch. The assistant-written auth, campaign, application and notification routes passed raw strings and path ids to SQL. An automated QA probe run by an independent QA session (about 1,190 requests across every module; its script and logs stayed outside the repository) found 28 answering 500 (`invalid byte sequence for encoding UTF8: 0x00`). The red test `nul-input.test.mjs`, committed alone in `ae5b084`, failed with `500 !== 404` and `500 !== 400`; each refusal is paired with a valid request to the same route. Fix `373980f` gives those routers the identifier guard already used by the C8–C10 routes (404 before any SQL) and makes the shared validation refuse a NUL with 400 on the named field. [CI green at `373980f`](https://github.com/TVinhQuang/ClubFlow/actions/runs/47832271843). Still open: fields the contract does not define in campaign draft and publish, where a NUL still answers 500 ([BACKEND.md, "Not done"](../../src/BACKEND.md#not-done)). Team rule that follows: `379d933`.
 
 The PA3 deadline regression, the PA4 foreign-key test and the PA4 C2 redirect above give Cường three documented incidents across two milestones. The planned R1 and demo-clock red runs also show the test-first gates in action.
+
+### PA6 campaign validation and application contracts
+
+On 26 December, the new R1 tests in `f110019` sent `qaLabel` in an otherwise valid draft and publication. Both received 200 instead of 400. The strict 02 replay failed too. From `src/` with a disposable PostgreSQL 17 database, the focused command was
+
+```sh
+node --test --test-concurrency=1 server/test/seed.test.mjs server/test/foundation-contract.test.mjs
+```
+
+It passed 11/14 before `6053f7b` and 14/14 after it. The shared validator now enforces the supported-fields rule at the campaign, department and position levels before any writes. For both operations, test the refusal, reread the draft, public snapshot and interview setup, then verify a valid write.
+
+The original strict checker on a bare seed reported 16/18 for 04, 1/5 for 08 and 0/2 for 09. The [three additional tests](../../src/server/test/application-contract.test.mjs) passed on their first run. Each uses a fresh seed. For 04 the test compares the CSV and PDF with the documented bytes in addition to checking the HTTP examples. For 08 and 09 it runs the prerequisite requests through the unmodified checker with strict values. Running the 09 test alone also passed. These are local results. The original checker still needs the setup requests and cannot compare binary downloads as JSON.
 
 ## 6. Human gates
 
