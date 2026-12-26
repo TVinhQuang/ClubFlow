@@ -234,7 +234,10 @@ Content-Type: application/json
 
 {"application":{"id":"A08","status":"rejected", …}}
 ```
-Successful responses carry a file body. The response blocks show status and headers because the supplied checker parses example bodies as JSON. The Node integration tests verify the actual files and headers.
+
+## Download examples
+
+Run `node --test --test-name-pattern=04-applications server/test/application-contract.test.mjs` from `src/` with a disposable PostgreSQL `DATABASE_URL`. This starts a fresh Express instance, runs the examples in order and checks both file downloads byte for byte. The course checker treats a body in an HTTP answer block as JSON. Its `--strict-values` option reports a mismatch for each nonempty download even when the documented headers and bytes match.
 
 ```http
 GET /api/applications/export?search=A01&sort=oldest
@@ -247,7 +250,12 @@ Content-Type: text/csv; charset=utf-8
 Content-Disposition: attachment; filename="clubflow-applications.csv"
 ```
 
-The CSV contains the header and the matching A01 record.
+The body is UTF-8 with a leading `\uFEFF`, a single CRLF between the two rows and no trailing newline. At this point A01 has passed screening.
+
+```csv
+"Mã hồ sơ","Họ và tên","MSSV","Email","Ngành học","Vị trí","Ban","Trạng thái CV","Kết quả","Ngày nộp"
+"A01","Student A","24127001","studenta@clubflow.test","Công nghệ thông tin","Sáng tạo nội dung","Ban Nội dung","Qua vòng CV","Chưa có","2026-11-22T09:15"
+```
 
 ```http
 GET /api/applications/A01/cv
@@ -258,9 +266,12 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/pdf
 Content-Disposition: inline; filename="A01.pdf"; filename*=UTF-8''StudentA_Content_CV.pdf
+X-Content-Type-Options: nosniff
 ```
 
-The response body is the demo PDF.
+The response body is byte-for-byte identical to [the seeded PDF](../../mock/data/sample-cv.pdf), 1,637 bytes beginning with `%PDF-`.
+
+## Submit and screen a second position
 
 Student B can apply for a different position. This example runs while intake is open. Review the resulting application before continuing to the scheduling walkthrough.
 
@@ -313,6 +324,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+2026-12-26 — Added the exact CSV rows, a reference to the PDF bytes and a fresh-database replay command. The two GET requests still exercise real downloads.
 
 2026-12-06 — Thành (owner of C5–C7): the server checks the CV by its first bytes, not its name or declared type, and serves it with `nosniff`. The CSV export checks its query like the list, keeps the list order across pages, holds only the header row when nothing matches and neutralizes formula cells. The duplicate answer names the existing application.
 

@@ -1,6 +1,20 @@
 # Recruitment outcomes
 
-The Executive records results per shortlisted application after the assigned Interviewer has submitted an assessment. The Applicant sees the outcome after publication. The examples run after `07-interviews.md`, which submits the assessment for A01.
+The Executive records results per shortlisted application after the assigned Interviewer has submitted an assessment. The Applicant sees the outcome after publication.
+
+## Replay from a fresh seed
+
+From `src/` with a disposable PostgreSQL `DATABASE_URL`, run `node --test --test-name-pattern=08-outcomes server/test/application-contract.test.mjs`. The test starts its own Express server and runs the following steps using the documented API. No earlier test run is required.
+
+1. Replay [07-interviews.md](07-interviews.md) on the fresh server. It shortlists A01, rejects A05, A07 and A08 and advances the clock to 22:01 on 30 November. It generates, saves and confirms the schedule. At 10:00 on 1 December it records the Content interviewer's assessment of A01.
+2. Keep the same server and run the examples below. Only A01 receives a result. A02 remains unpublished.
+
+For a manual replay on a fresh disposable server, run these commands in order. If the full course checker already ran 07 in this sequence, continue directly with 08. The confirmation lock prevents repeating setup.
+
+```sh
+node checks/contract-check.mjs --base http://localhost:3001 --only 07-interviews.md --strict-values
+node checks/contract-check.mjs --base http://localhost:3001 --only 08-outcomes.md --strict-values
+```
 
 ## PATCH /api/applications/:id/outcome
 
@@ -84,6 +98,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+2026-12-26 — Documented and automated the assessment prerequisite for a fresh database. The five requests below setup keep their original success and refusal expectations.
 
 2026-12-06 — Thành (owner of C11): a non-array `applicationIds` returns 400 with that field. The examples still follow 07-interviews.md on the same server, like 07 follows 06.
 
