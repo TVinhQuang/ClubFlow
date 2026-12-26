@@ -46,6 +46,17 @@ The `interviews` table holds confirmed interviews only. Confirmation writes it o
 
 ## Demo clock on Express
 
+### Using the Executive screen
+
+Use an isolated demo database. In the Executive workspace, open **Đồng hồ demo** near the breadcrumb. A preset fills the Vietnam time field. **Áp dụng thời gian** sends the change to Express for everyone using that database. Time can only move forward.
+
+1. Finish the applications first. Choose **Sau hạn nộp** to move one minute past the published deadline. With the seed this is 22:01 on 30 November. Check the schedule, resolve conflicts and finish screening before confirming.
+2. Once the schedule is confirmed, choose **Sau phỏng vấn**. This uses the last confirmed interview end plus one minute. Refresh the interviewer windows before entering assessments.
+
+The label records the last successful change in this window. Reloading clears the label and leaves the stored minute intact. A custom minute is also available. The clock keeps the existing role and workflow checks. It cannot confirm a schedule, submit an assessment or publish an outcome.
+
+### Persistence and API checks
+
 For an existing database, run `npm run migrate` in `server/`. The migration initializes a missing clock from `APP_TODAY` and preserves an existing selection. A seed resets the clock alongside the nine applications in the same transaction. Both commands default to `2026-11-30T12:00` when the variable is omitted. Express reads the minute from PostgreSQL on each business operation.
 
 Sign in as Executive and send `PATCH /api/demo/clock` with `{"now":"2026-11-30T22:01"}`. A conditional PostgreSQL update compares and writes the minute together, so concurrent requests cannot move it backwards. Application submission reads and locks the clock while it checks the deadline and records the submission. The interview detail query compares the scheduled end with the same clock. Cường can use `SELECT minute FROM demo_clock WHERE singleton FOR SHARE` inside the C9 confirmation and C10 assessment transactions. JWT expiration uses wall time.
