@@ -116,6 +116,43 @@ function writeCampaign(action, campaign, token, id = 'current') {
   });
 }
 
+for (const action of ['draft', 'publish']) {
+  test('R1 ' + action + ' rejects unknown fields before changing campaign or interview setup', async () => {
+    const { token } = await login('exec');
+    const published = await json(campaignPath);
+    const privateDraft = { ...published.campaign, name: 'Private draft' };
+    assert.equal((await writeCampaign('draft', privateDraft, token)).status, 200);
+    const setup = await json(campaignPath + '/interview-setup', token);
+
+    for (const [field, add] of [
+      ['qaLabel', c => { c.qaLabel = 'unpublished'; }],
+      ['departments.0.extra', c => { c.departments[0].extra = false; }],
+      ['departments.0.positions.0.internalNote', c => { c.departments[0].positions[0].internalNote = null; }],
+      ['__proto__', c => Object.defineProperty(c, '__proto__', { enumerable: true, value: 1 })],
+      ['unexpected', c => { c.unexpected = 'bad\u0000value'; }]
+    ]) {
+      const candidate = structuredClone(published.campaign);
+      // A wrongly accepted write would also prune the second interviewer's assignment.
+      candidate.departments.pop();
+      add(candidate);
+      const response = await writeCampaign(action, candidate, token);
+      assert.equal(response.status, 400, action + ' ' + field);
+      const { error } = await response.json();
+      assert.equal(error.code, 'VALIDATION');
+      assert.deepEqual(Object.keys(error.fields), [field]);
+      assert.ok(error.fields[field]);
+      assert.deepEqual((await json(campaignPath + '/draft', token)).campaign, privateDraft);
+      assert.deepEqual(await json(campaignPath), published);
+      assert.deepEqual(await json(campaignPath + '/interview-setup', token), setup);
+    }
+
+    const valid = { ...privateDraft, name: 'Approved changes' };
+    assert.equal((await writeCampaign(action, valid, token)).status, 200);
+    assert.deepEqual((await json(campaignPath + '/draft', token)).campaign, valid);
+    assert.deepEqual((await json(campaignPath)).campaign, action === 'publish' ? valid : published.campaign);
+  });
+}
+
 test('R1 invalid publication reports field errors and preserves both draft and public campaign', async () => {
   const token = (await login('exec')).token;
   const original = campaignFixture.published;
