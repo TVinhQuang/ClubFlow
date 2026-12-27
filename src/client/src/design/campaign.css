@@ -11,15 +11,18 @@
 .form-panel h2 { margin: 0; font-size: 23px; font-weight: 600; line-height: 1.5; letter-spacing: -.015em; }
 .form-panel > p, .positions-head p { margin: var(--space-2) 0 var(--space-6); font-size: 16px; line-height: 1.8; color: var(--muted); }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-7) var(--space-7); }
-.field { display: flex; flex-direction: column; min-width: 0; gap: var(--space-3); }
+.field { display: flex; flex-direction: column; align-content: start; min-width: 0; gap: var(--space-3); }
 .full-width { grid-column: 1 / -1; }
 .field label, .field-label { font-size: 16px; font-weight: 500; line-height: 1.5; }
 .required { margin-left: var(--space-1); color: var(--danger); }
 .field input, .field textarea, .field select { display: block; width: 100%; min-width: 0; min-height: 54px; padding: var(--space-4) var(--space-4); color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font-size: 16px; line-height: 1.65; transition: border-color var(--dur-fast), box-shadow var(--dur-fast); }
+/* As tall as a text input: one line of text, padding and border. Narrow screens use less padding. */
+@media (min-width: 768px) { .field select { min-height: calc(1.65em + 2 * var(--space-4) + 2px); } }
 .field input:hover:enabled:not([readonly]), .field textarea:hover:enabled:not([readonly]), .field select:hover:enabled { border-color: var(--muted); }
 .field input:focus-visible, .field textarea:focus-visible, .field select:focus-visible { border-color: var(--primary); outline-offset: 1px; }
 .field textarea { min-height: 112px; resize: vertical; }
 .field small { font-size: 14px; line-height: 1.7; color: var(--muted); }
+.field small.invalid { color: var(--danger); }
 .field [aria-invalid="true"] { border-color: var(--danger); background: var(--danger-bg); }
 .field-error { font-size: 14px; line-height: 1.7; color: var(--danger); }
 .error-summary { margin-bottom: var(--space-6); padding: var(--space-5) var(--space-6); border: 1px solid var(--danger); border-radius: 9px; color: var(--danger); background: var(--danger-bg); }
