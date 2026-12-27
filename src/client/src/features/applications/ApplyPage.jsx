@@ -34,6 +34,7 @@ function ApplyForm({ campaign, slots, existingApplications }) {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState([]);
+  const [mine, setMine] = useState(existingApplications);
 
   if (!campaign || !positions.length) {
     return (
@@ -46,7 +47,7 @@ function ApplyForm({ campaign, slots, existingApplications }) {
     );
   }
 
-  const existing = existingApplications.find(a => a.positionId === form.positionId);
+  const existing = mine.find(a => a.positionId === form.positionId);
   const createdApplication = created.find(a => a.positionId === form.positionId);
   const activeApplication = createdApplication ?? existing;
 
@@ -103,6 +104,20 @@ function ApplyForm({ campaign, slots, existingApplications }) {
       setFailed(false);
       setMessage('Đã gửi hồ sơ ứng tuyển thành công.');
     } catch (err) {
+      if (err.status === 409 && err.code === 'DUPLICATE') {
+        try {
+          const { applications } = await api('/api/applications/mine');
+          if (applications.some(app => app.positionId === form.positionId)) {
+            setMine(applications);
+            setFailed(false);
+            return;
+          }
+        } catch (refreshError) {
+          setFailed(true);
+          setMessage(refreshError.message || 'Chưa thể mở hồ sơ đã nộp. Hãy tải lại trang.');
+          return;
+        }
+      }
       setFailed(true);
       setMessage(err.message || 'Không thể gửi hồ sơ. Vui lòng thử lại.');
       setServerErrors(err.fields || {});
@@ -124,6 +139,7 @@ function ApplyForm({ campaign, slots, existingApplications }) {
           <label htmlFor="apply-position">Vị trí ứng tuyển</label>
           <select
             id="apply-position"
+            disabled={busy}
             value={form.positionId}
             aria-invalid={Boolean(errors.positionId)}
             aria-describedby={errors.positionId ? 'apply-position-error' : undefined}

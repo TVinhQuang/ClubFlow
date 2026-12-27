@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSession } from '../../shared/session.jsx';
 import { Notice, Page } from '../../shared/ui.jsx';
+import { Dialog } from '../../shared/Dialog.jsx';
+import { Assessment } from './Assessment.jsx';
 import './applications.css';
 
 export function OutcomesPage() {
@@ -10,6 +12,9 @@ export function OutcomesPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [version, setVersion] = useState(0);
+  const [page, setPage] = useState(1);
+  const [batch, setBatch] = useState(null);
+  const path = '/api/applications?status=shortlisted&limit=10&page=' + page;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [failed, setFailed] = useState(false);
@@ -23,7 +28,7 @@ export function OutcomesPage() {
     const controller = new AbortController();
     setLoading(true);
     setLoadError(null);
-    api('/api/applications?status=shortlisted&limit=50', { signal: controller.signal })
+    api(path, { signal: controller.signal })
       .then(res => {
         if (controller.signal.aborted) return;
         setData(res);
@@ -35,7 +40,14 @@ export function OutcomesPage() {
         setLoading(false);
       });
     return () => controller.abort();
-  }, [api, version]);
+  }, [api, version, path]);
+
+  function changePage(next) {
+    setLoading(true);
+    setMessage('');
+    setFieldError(null);
+    setPage(next);
+  }
 
   async function recordOutcome(appId, outcome) {
     if (busy) return;
@@ -66,14 +78,23 @@ export function OutcomesPage() {
   }
 
   async function publishOutcomes() {
-    if (busy) return;
+    if (busy || !batch?.length) return;
     setBusy(true);
     setMessage('');
     setFailed(false);
     try {
+      // Check the decisions in the dialog again. A different window may have edited this page.
+      const latest = await api(path);
+      if (!batch.every(({id, outcome}) => latest.applications.some(app =>
+        app.id === id && app.outcome === outcome && !app.outcomePublished))) {
+        setData(latest);
+        setFailed(true);
+        setMessage('Kết quả đã thay đổi. Hãy kiểm tra lại danh sách trước khi công bố.');
+        return;
+      }
       const res = await api('/api/applications/outcomes/publish', {
         method: 'POST',
-        body: {}
+        body: { applicationIds: batch.map(app => app.id) }
       });
       setFailed(false);
       setMessage(
@@ -81,37 +102,60 @@ export function OutcomesPage() {
           ? `Đã công bố kết quả cho ${res.publishedCount} hồ sơ và gửi thông báo đến ứng viên.`
           : 'Không có hồ sơ mới cần công bố.'
       );
+      setLoading(true);
       load();
     } catch (err) {
       setFailed(true);
       setMessage(err.message || 'Không công bố được kết quả.');
     } finally {
+      setBatch(null);
       setBusy(false);
     }
   }
 
   const applications = data?.applications || [];
-  const pendingPublishCount = applications.filter(a => a.outcome && !a.outcomePublished).length;
+  const pending = applications.filter(a => a.outcome && !a.outcomePublished);
+  const passCount = batch?.filter(app => app.outcome === 'pass').length ?? 0;
 
   return (
     <Page title="Công bố kết quả tuyển chọn">
       <div className="apps-header">
         <p className="apps-subtitle">
-          Ghi nhận kết quả Đạt / Không đạt sau khi hồ sơ có đánh giá phỏng vấn. Khi công bố, ứng viên sẽ nhận thông báo.
+          Chỉ công bố những kết quả đã ghi nhận trên trang này. Mỗi hồ sơ sẽ nhận một thông báo.
         </p>
         <div className="actions">
           <Link className="button secondary" to="/executive/applications">Quay lại Duyệt hồ sơ</Link>
           <button
             type="button"
             className="button primary"
-            disabled={busy || loading || pendingPublishCount === 0}
-            onClick={publishOutcomes}
+            disabled={busy || loading || Boolean(loadError) || !pending.length}
+            onClick={() => setBatch(pending)}
           >
-            Công bố kết quả ({pendingPublishCount})
+            Công bố kết quả ({pending.length})
           </button>
         </div>
       </div>
 
+      <Dialog open={Boolean(batch)} title="Công bố kết quả tuyển chọn?" busy={busy} onClose={() => setBatch(null)}>
+        {batch && <>
+          <div className="dialog-body">
+            <p><strong>{passCount} đạt · {batch.length - passCount} không đạt · {batch.length} thông báo</strong></p>
+            <ul className="apps-publication-list">
+              {batch.map(app => <li key={app.id}>
+                <span><strong>{app.id} · {app.studentName}</strong><br />{app.positionName}</span>
+                <span className={'apps-pill ' + app.outcome}>{app.outcome === 'pass' ? 'Đạt' : 'Không đạt'}</span>
+              </li>)}
+            </ul>
+            <p className="apps-warning">Kết quả sẽ hiển thị cho ứng viên ngay và không thể sửa sau khi công bố.</p>
+          </div>
+          <div className="dialog-actions">
+            <button type="button" className="button secondary" disabled={busy} onClick={() => setBatch(null)}>Hủy</button>
+            <button type="button" className="button primary" disabled={busy} onClick={publishOutcomes}>
+              {busy ? 'Đang công bố…' : 'Xác nhận công bố'}
+            </button>
+          </div>
+        </>}
+      </Dialog>
       <Notice error={failed}>{message}</Notice>
 
       {loading && !data ? (
@@ -129,7 +173,7 @@ export function OutcomesPage() {
       ) : (
         <section className="panel">
           <div className="apps-table-wrap">
-            <table className="apps-table">
+            <table className="apps-table apps-outcomes">
               <thead>
                 <tr>
                   <th scope="col">Mã</th>
@@ -144,23 +188,23 @@ export function OutcomesPage() {
               <tbody>
                 {applications.map(app => (
                   <tr key={app.id}>
-                    <td><strong>{app.id}</strong></td>
-                    <td>
+                    <td data-label="Mã"><strong>{app.id}</strong></td>
+                    <td data-label="Ứng viên">
                       <strong>{app.studentName}</strong>
                       <div style={{ fontSize: '0.8125rem', color: 'var(--muted)' }}>{app.studentId}</div>
                     </td>
-                    <td>
+                    <td data-label="Vị trí">
                       <strong>{app.positionName}</strong>
                       <div style={{ fontSize: '0.8125rem', color: 'var(--muted)' }}>{app.departmentName}</div>
                     </td>
-                    <td>
+                    <td data-label="Đánh giá PV">
                       {app.assessment ? (
-                        <span>{app.assessment.summary || app.assessment.recommendation || 'Đã đánh giá'}</span>
+                        <Assessment value={app.assessment} />
                       ) : (
                         <span style={{ color: 'var(--muted)' }}>Chưa có đánh giá</span>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Kết quả">
                       {app.outcome ? (
                         <span className={'apps-pill ' + app.outcome}>
                           {app.outcome === 'pass' ? 'Đạt (Pass)' : 'Không đạt (Fail)'}
@@ -169,19 +213,19 @@ export function OutcomesPage() {
                         <span className="apps-pill neutral">Chưa chọn</span>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Trạng thái">
                       {app.outcomePublished ? (
                         <span className="apps-pill pass">Đã công bố</span>
                       ) : (
                         <span className="apps-pill neutral">Chưa công bố</span>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Ghi nhận">
                       <div className="actions">
                         <button
                           type="button"
                           className="button secondary small"
-                          disabled={busy || !app.assessment || app.outcomePublished || app.outcome === 'pass'}
+                          disabled={busy || loading || !app.assessment || app.outcomePublished || app.outcome === 'pass'}
                           aria-describedby={fieldError?.appId === app.id ? 'outcome-error-' + app.id : undefined}
                           onClick={() => recordOutcome(app.id, 'pass')}
                         >
@@ -190,7 +234,7 @@ export function OutcomesPage() {
                         <button
                           type="button"
                           className="button danger small"
-                          disabled={busy || !app.assessment || app.outcomePublished || app.outcome === 'fail'}
+                          disabled={busy || loading || !app.assessment || app.outcomePublished || app.outcome === 'fail'}
                           aria-describedby={fieldError?.appId === app.id ? 'outcome-error-' + app.id : undefined}
                           onClick={() => recordOutcome(app.id, 'fail')}
                         >
@@ -204,6 +248,15 @@ export function OutcomesPage() {
               </tbody>
             </table>
           </div>
+          {data.totalPages > 1 && <div className="apps-pagination">
+            <span>Trang {data.page} / {data.totalPages} · {data.total} hồ sơ</span>
+            <div className="actions">
+              <button type="button" className="button secondary small" disabled={loading || busy || data.page <= 1}
+                onClick={() => changePage(data.page - 1)}>Trang trước</button>
+              <button type="button" className="button secondary small" disabled={loading || busy || data.page >= data.totalPages}
+                onClick={() => changePage(data.page + 1)}>Trang sau</button>
+            </div>
+          </div>}
         </section>
       )}
     </Page>

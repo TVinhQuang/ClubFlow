@@ -75,6 +75,7 @@ function ApplicationDetailContent({ application }) {
         {application.interview ? (
           <p>
             <strong>Lịch phỏng vấn:</strong> {dateTime(application.interview.startsAt)} – {application.interview.endsAt.slice(11, 16)} · {application.interview.roomName}
+            {application.interview.interviewerName && <><br /><strong>Người phỏng vấn:</strong> {application.interview.interviewerName}</>}
           </p>
         ) : (
           <p style={{ color: 'var(--muted)' }}>Chưa có lịch phỏng vấn được xác nhận.</p>

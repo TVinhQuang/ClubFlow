@@ -15,7 +15,14 @@ export function validDate(value) {
 }
 
 export function campaignErrors(campaign, publish, expectedId, interviewStartsAt) {
-  const errors = {};
+  // Unknown keys are supplied by the caller, including names such as "__proto__".
+  const errors = Object.create(null);
+  function checkKeys(record, allowed, prefix = '') {
+    if (!record || typeof record !== 'object' || Array.isArray(record)) return;
+    for (const key of Object.keys(record)) {
+      if (!allowed.includes(key)) errors[prefix + key] = 'Trường không được hỗ trợ.';
+    }
+  }
   const ids = new Set();
   function identifier(id, path) {
     if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(id) || ids.has(id)) errors[path] = 'Mã phải hợp lệ và duy nhất.';
@@ -29,6 +36,7 @@ export function campaignErrors(campaign, publish, expectedId, interviewStartsAt)
     errors[path] = 'Thêm ít nhất một dòng.';
     return [];
   }
+  checkKeys(campaign, ['id', 'name', 'club', 'description', 'opensAt', 'closesAt', 'instructions', 'departments']);
   identifier(campaign.id, 'id');
   if (campaign.id !== expectedId) errors.id = 'Sai mã đợt tuyển.';
   for (const field of ['name', 'club']) text(campaign[field], field, 120);
@@ -42,10 +50,12 @@ export function campaignErrors(campaign, publish, expectedId, interviewStartsAt)
   }
   rows(campaign.departments, 'departments').forEach((department, i) => {
     const path = 'departments.' + i;
+    checkKeys(department, ['id', 'name', 'positions'], path + '.');
     identifier(department?.id, path + '.id');
     text(department?.name, path + '.name', 120);
     rows(department?.positions, path + '.positions').forEach((position, j) => {
       const key = path + '.positions.' + j;
+      checkKeys(position, ['id', 'name', 'quota', 'description', 'requirements'], key + '.');
       identifier(position?.id, key + '.id');
       text(position?.name, key + '.name', 120);
       for (const field of ['description','requirements']) text(position?.[field], key + '.' + field, 2000);

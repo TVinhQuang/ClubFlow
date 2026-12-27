@@ -46,6 +46,17 @@ The `interviews` table holds confirmed interviews only. Confirmation writes it o
 
 ## Demo clock on Express
 
+### Using the Executive screen
+
+Use an isolated demo database. In the Executive workspace, open **Đồng hồ demo** near the breadcrumb. A preset fills the Vietnam time field. **Áp dụng thời gian** sends the change to Express for everyone using that database. Time can only move forward.
+
+1. Finish the applications first. Choose **Sau hạn nộp** to move one minute past the published deadline. With the seed this is 22:01 on 30 November. Check the schedule, resolve conflicts and finish screening before confirming.
+2. Once the schedule is confirmed, choose **Sau phỏng vấn**. This uses the last confirmed interview end plus one minute. Refresh the interviewer windows before entering assessments.
+
+The label records the last successful change in this window. Reloading clears the label and leaves the stored minute intact. A custom minute is also available. The clock keeps the existing role and workflow checks. It cannot confirm a schedule, submit an assessment or publish an outcome.
+
+### Persistence and API checks
+
 For an existing database, run `npm run migrate` in `server/`. The migration initializes a missing clock from `APP_TODAY` and preserves an existing selection. A seed resets the clock alongside the nine applications in the same transaction. Both commands default to `2026-11-30T12:00` when the variable is omitted. Express reads the minute from PostgreSQL on each business operation.
 
 Sign in as Executive and send `PATCH /api/demo/clock` with `{"now":"2026-11-30T22:01"}`. A conditional PostgreSQL update compares and writes the minute together, so concurrent requests cannot move it backwards. Application submission reads and locks the clock while it checks the deadline and records the submission. The interview detail query compares the scheduled end with the same clock. Cường can use `SELECT minute FROM demo_clock WHERE singleton FOR SHARE` inside the C9 confirmation and C10 assessment transactions. JWT expiration uses wall time.
@@ -57,6 +68,8 @@ From `server/`, run `node --env-file-if-exists=.env --test test/demo-clock-acces
 For an existing database, run `npm run migrate` from `src/server/` before starting the updated server. This copies the previous public campaign to its initial draft and preserves applications and CVs. A new demo database gets both snapshots through the usual `npm run seed`.
 
 Sign in as `exec`, read `GET /api/campaigns/current/draft`, and use its `campaign` object for both writes. Save an empty campaign name with `PUT /api/campaigns/current/draft` and read the public campaign at `GET /api/campaigns/current`. Only the editor should show the empty name. Publishing that draft with `POST /api/campaigns/current/publish` should return HTTP 400 with an error under `error.fields.name`. Restore a complete name and publish again. The public and editor reads should then show the same campaign. See the [campaign contract and complete examples](docs/api/02-campaigns.md).
+
+The [shared validator](shared/validation.js) checks allowed keys at every level before the server changes interviewer assignments, positions or campaign snapshots. Adding `qaLabel` to an otherwise valid body returns `400 VALIDATION` with `error.fields.qaLabel` on both writes. Nested keys return paths such as `departments.0.positions.0.internalNote`. This change requires no schema migration and leaves existing snapshots untouched. The [R1 tests](server/test/seed.test.mjs) exercise both refusals and successful writes.
 
 ## Interview setup (C4)
 
@@ -350,7 +363,23 @@ Applicants send a PDF of at most 5 MiB. The server checks the PDF signature (`%P
 
 Trần Vinh Quang approved the seed data and the shared demo clock as team decisions on 5 December. The clock contract gives only the Executive permission to advance time, resets it to `APP_TODAY` when seeding, and preserves the selected time in PostgreSQL across Express restarts. The course brief and PA4 rubric remain the assignment sources. The handoff cites Quang's recorded instructions for these two decisions. [Decision record](../pa/PA4/brief.md) · [Clock contract and examples](docs/api/00-demo-clock.md)
 
-## Not done
+## Replaying the application contracts on PostgreSQL 17
+
+From the application root (`src/` on the development branch), set `DATABASE_URL` to a disposable database and run
+
+```sh
+node --test server/test/application-contract.test.mjs
+```
+
+Each test seeds its own schema and starts Express. To select one file, insert `--test-name-pattern=08-outcomes` just after `--test`, using the relevant filename without its extension.
+
+- [04](docs/api/04-applications.md#download-examples) checks all 18 examples and compares both downloads with the documented bytes. The course checker parses response bodies as JSON. Its strict mode flags both successful downloads when the answer block contains only headers.
+- [08](docs/api/08-outcomes.md#replay-from-a-fresh-seed) runs 07 to screen, schedule and assess A01 before checking the five outcome examples.
+- [09](docs/api/09-notifications.md#replay-from-a-fresh-seed) runs 07 and 08 to create the notification before checking both examples. For a manual replay, use the commands in each file once on the same fresh test server. Repeating setup after confirmation hits the schedule lock.
+
+On 26 December the unmodified checker passed 72/72 in sequence by default and 70/72 with `--strict-values`. With `--only` and strict values on a fresh seed without prerequisites, the counts were 16/18, 1/5 and 0/2 respectively. The additional tests run in the existing server test suite. See the [local evidence](../pa/PA5/HARNESS.md#pa6-campaign-validation-and-application-contracts).
+
+## Integration notes from 7 December 2026
 
 State of the integrated build on 7 December 2026 (`pa4/integration`, CI green at `373980f`):
 

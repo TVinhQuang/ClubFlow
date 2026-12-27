@@ -105,23 +105,24 @@ export function MyApplicationsPage() {
                   <tbody>
                     {applications.map(app => (
                       <tr key={app.id}>
-                        <td><strong>{app.id}</strong></td>
-                        <td>
+                        <td data-label="Mã"><strong>{app.id}</strong></td>
+                        <td data-label="Vị trí ứng tuyển">
                           <strong>{app.positionName}</strong>
                           <div style={{ fontSize: '0.875rem', color: 'var(--muted)' }}>{app.departmentName}</div>
                         </td>
-                        <td>
+                        <td data-label="Vòng CV">
                           <span className={'apps-pill ' + app.status}>
                             {STATUS_LABEL[app.status] || app.status}
                           </span>
                         </td>
-                        <td>
+                        <td data-label="Lịch phỏng vấn">
                           {confirmed && app.interview ? (
                             <div>
                               <strong>{dateTime(app.interview.startsAt)}</strong>
                               <div style={{ fontSize: '0.875rem', color: 'var(--muted)' }}>
                                 {app.interview.roomName}
                               </div>
+                              {app.interview.interviewerName && <small>Người phỏng vấn: {app.interview.interviewerName}</small>}
                             </div>
                           ) : (
                             <span style={{ color: 'var(--muted)' }}>
@@ -129,7 +130,7 @@ export function MyApplicationsPage() {
                             </span>
                           )}
                         </td>
-                        <td>
+                        <td data-label="Kết quả">
                           {app.outcomePublished && app.outcome ? (
                             <span className={'apps-pill ' + app.outcome}>
                               {OUTCOME_LABEL[app.outcome]}
@@ -138,7 +139,7 @@ export function MyApplicationsPage() {
                             <span className="apps-pill neutral">Chưa công bố</span>
                           )}
                         </td>
-                        <td>
+                        <td data-label="Thao tác">
                           <Link className="button secondary small" to={'/applicant/applications/' + app.id}>
                             Chi tiết
                           </Link>

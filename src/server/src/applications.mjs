@@ -17,7 +17,7 @@ const parse = multer({storage:multer.memoryStorage(), limits:{files:1,fields:20,
 // A body busboy cannot parse (for example a NUL in the CV file name: "Malformed part header") is a refused
 // upload like a MulterError, not a server error (S1). Nothing has been stored at this point.
 const upload = (req,res,next) => parse(req,res,error => next(error && !(error instanceof multer.MulterError)
-  ? new ApiError(400,'VALIDATION','Invalid upload.',{cv:'Check file size and fields.'}) : error));
+  ? new ApiError(400,'VALIDATION','Không thể tải CV lên.',{cv:'Kiểm tra tệp PDF (tối đa 5 MB) và các trường trong hồ sơ.'}) : error));
 // Same identifier rule as schedule.mjs: anything else (a NUL byte, a very long id) is 404 before any SQL (S1).
 const ID = /^[A-Za-z0-9_-]{1,80}$/;
 routes.param('id',(_req,_res,next,id) => next(ID.test(id) ? undefined : missing()));
@@ -59,18 +59,19 @@ const normalize = value => value.normalize('NFD').replace(/\p{M}/gu,'').replace(
 function listQuery(query) {
   const {search='',status='all',positionId='all',sort='newest',page='1',limit='10'} = query;
   const errors = {};
-  if (!['all','submitted','shortlisted','rejected'].includes(status)) errors.status='Invalid status.';
-  if (!['newest','oldest','name'].includes(sort)) errors.sort='Invalid sort.';
-  if (typeof search !== 'string' || search.length>256) errors.search='Invalid search.';
-  if (typeof positionId !== 'string' || positionId.length>80) errors.positionId='Invalid position.';
+  if (!['all','submitted','shortlisted','rejected'].includes(status)) errors.status='Trạng thái hồ sơ không hợp lệ.';
+  if (!['newest','oldest','name'].includes(sort)) errors.sort='Cách sắp xếp không hợp lệ.';
+  if (typeof search !== 'string' || search.length>256) errors.search='Nhập từ khóa tìm kiếm tối đa 256 ký tự.';
+  if (typeof positionId !== 'string' || positionId.length>80) errors.positionId='Vị trí ứng tuyển không hợp lệ.';
   for (const [key,value,max] of [['page',page,Number.MAX_SAFE_INTEGER],['limit',limit,50]]) {
-    if (typeof value!=='string' || !/^\d+$/.test(value) || +value<1 || +value>max) errors[key]='Invalid pagination.';
+    if (typeof value!=='string' || !/^\d+$/.test(value) || +value<1 || +value>max) errors[key]='Tham số phân trang không hợp lệ.';
   }
   validate(errors);
   return {search,status,positionId,sort,page:+page,limit:+limit};
 }
 async function filteredRows({search,status,positionId,sort}) {
-  const {rows} = await pool.query(queryFor('executive'));
+  // Keep pages stable when applications share a submission minute or display name.
+  const {rows} = await pool.query(queryFor('executive')+' ORDER BY a.id');
   const filtered = rows.filter(r => (status==='all' || status===r.status) && (positionId==='all' || positionId===r.position_id)
     && normalize([r.profile.studentName,r.profile.studentId,r.id,r.position_name,r.profile.major].join(' ')).includes(normalize(search.trim())));
   filtered.sort((a,b) => sort === 'name' ? a.profile.studentName.localeCompare(b.profile.studentName,'vi')
@@ -133,7 +134,7 @@ routes.post('/applications',applicant,upload,async (req,res) => {
       // The shared rules check name and type for the browser. The server decides on the first bytes instead (S5).
       const errors = applicationErrors(fields,{positions,slots:c.setup.slots,
         file:file && {name:'cv.pdf',type:'application/pdf',size:file.size}});
-      if (!errors.cv && !file.buffer.subarray(0,5).equals(Buffer.from('%PDF-'))) errors.cv='CV must be a PDF.';
+      if (!errors.cv && !file.buffer.subarray(0,5).equals(Buffer.from('%PDF-'))) errors.cv='Hãy chọn tệp CV có nội dung PDF hợp lệ.';
       validate(errors);
       const position = fields.positionId.trim();
       const {rows:[duplicate]} = await client.query('SELECT id FROM applications WHERE campaign_id=$1 AND applicant_id=$2 AND position_id=$3',[c.id,req.user.id,position]);
@@ -151,8 +152,8 @@ routes.post('/applications',applicant,upload,async (req,res) => {
 routes.patch('/applications/:id/screening',exec,async (req,res) => {
   const {status,internalNote} = req.body ?? {};
   const errors = {};
-  if (status!==undefined && !['submitted','shortlisted','rejected'].includes(status)) errors.status='Invalid status.';
-  if (internalNote!==undefined && (typeof internalNote!=='string' || internalNote.length>2000 || internalNote.includes('\u0000'))) errors.internalNote='Invalid note.';
+  if (status!==undefined && !['submitted','shortlisted','rejected'].includes(status)) errors.status='Trạng thái hồ sơ không hợp lệ.';
+  if (internalNote!==undefined && (typeof internalNote!=='string' || internalNote.length>2000 || internalNote.includes('\u0000'))) errors.internalNote='Ghi chú không hợp lệ hoặc vượt quá 2.000 ký tự.';
   validate(errors);
   const app = await transaction(async client => {
     const {rows:[campaign]} = await client.query('SELECT c.confirmed FROM campaigns c JOIN applications a ON a.campaign_id=c.id WHERE a.id=$1 FOR UPDATE OF c',[req.params.id]);
