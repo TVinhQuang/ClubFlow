@@ -25,6 +25,7 @@
 .sch-table th { font-size: .875rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
 .sch-table td strong { display: block; }
 .sch-table td small { color: var(--muted); }
+.sch-table td .button { white-space: nowrap; }
 .sch-table tr.is-conflict { background: var(--danger-bg); }
 .sch-table tr.is-unassigned { background: var(--amber-bg); }
 .sch-table tr.is-conflict td, .sch-table tr.is-unassigned td { color: var(--ink); }

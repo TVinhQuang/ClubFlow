@@ -352,7 +352,7 @@
 .apps-table td small { display: block; color: var(--muted); }
 .apps-outcomes td { font-size: .91rem; }
 .apps-outcomes .apps-assessment { min-width: 175px; }
-.apps-outcomes .button { width: 100%; }
+.apps-outcomes .button { width: 100%; white-space: nowrap; }
 .apps-outcomes .actions { min-width: 130px; }
 .apps-table .apps-person-btn { overflow-wrap: anywhere; }
 .apps-table td, .apps-person-btn { max-width: 30rem; }
